@@ -1,7 +1,7 @@
-import { HISTORICAL_RETIREMENTS } from '../data/historicalRetirements';
-import { HISTORICAL_TRADES } from '../data/historicalTrades';
-import { PLAYER_MAP, PLAYERS_DATABASE } from '../data/rosters1992';
-import { SEASONS, TEAMS_1992 } from '../data/teams1992';
+import { HISTORICAL_RETIREMENTS } from '../data/era';
+import { HISTORICAL_TRADES } from '../data/era';
+import { PLAYER_MAP, PLAYERS_DATABASE } from '../data/era';
+import { ERA, SEASONS, TEAMS } from '../data/era';
 import {
   DepartedPlayerEntry,
   LeagueLedgerState,
@@ -12,16 +12,18 @@ import {
   TeamRosterSnapshot,
 } from '../types/nba';
 
-const SEASON_ORDER: Record<SeasonId, number> = Object.fromEntries(
-  SEASONS.map((s, idx) => [s.id, idx])
-) as Record<SeasonId, number>;
+// Season order for the active era (recomputed per call: the era can change at runtime).
+function seasonIndex(season: SeasonId): number {
+  const idx = SEASONS.findIndex((s) => s.id === season);
+  return idx === -1 ? Number.MAX_SAFE_INTEGER : idx;
+}
 
 export function isSeasonIncluded(entrySeason: SeasonId, activeSeason: SeasonId): boolean {
-  return SEASON_ORDER[entrySeason] <= SEASON_ORDER[activeSeason];
+  return seasonIndex(entrySeason) <= seasonIndex(activeSeason);
 }
 
 export function isTeamActiveInSeason(teamId: string, activeSeason: SeasonId): boolean {
-  const team = TEAMS_1992.find((t) => t.id === teamId);
+  const team = TEAMS.find((t) => t.id === teamId);
   if (!team) return false;
   if (!team.expansionSeason) return true;
   return isSeasonIncluded(team.expansionSeason, activeSeason);
@@ -36,8 +38,8 @@ export function resolvePlayer(
 }
 
 /**
- * Computes the live league rosters without ever mutating the immutable 2K27 Jordan Era (1991-92) baseline.
- * Starts from 1991-92 Opening Night rosters (plus any custom roster players added by the user),
+ * Computes the live league rosters without ever mutating the active era's immutable 2K27 baseline.
+ * Starts from the era's Opening Night rosters (plus any custom roster players added by the user),
  * adds draftees up through `activeSeason`, applies all executed historical + custom trades,
  * and removes players retired via the Historical Retirement Queue or manual team retirement.
  */
@@ -54,7 +56,7 @@ export function computeLeagueRosters(
 
   const snapshots: Record<string, TeamRosterSnapshot> = {};
 
-  for (const team of TEAMS_1992) {
+  for (const team of TEAMS) {
     snapshots[team.id] = {
       team,
       activePlayers: [],
@@ -77,7 +79,7 @@ export function computeLeagueRosters(
 
   for (const player of allPlayers) {
     if (mode === 'baseline-2k27') {
-      if (player.entrySeason === '1991-92') {
+      if (player.entrySeason === ERA.startSeason) {
         currentLocation[player.id] = {
           teamId: player.originTeamId,
           status: 'original-2k27',
@@ -86,8 +88,8 @@ export function computeLeagueRosters(
       continue;
     }
 
-    const activeIdx = SEASON_ORDER[state.activeSeason];
-    const entryIdx = SEASON_ORDER[player.entrySeason];
+    const activeIdx = seasonIndex(state.activeSeason);
+    const entryIdx = seasonIndex(player.entrySeason);
     const inSeason = entryIdx <= activeIdx;
 
     const movedInExecutedTrade =
@@ -103,7 +105,7 @@ export function computeLeagueRosters(
     if (inSeason || movedInExecutedTrade) {
       currentLocation[player.id] = {
         teamId: player.originTeamId,
-        status: player.entrySeason === '1991-92' ? 'original-2k27' : 'drafted-later',
+        status: player.entrySeason === ERA.startSeason ? 'original-2k27' : 'drafted-later',
       };
     }
   }
@@ -176,7 +178,7 @@ export function computeLeagueRosters(
           currentLocation[playerId] = {
             teamId: leg.receivingTeamId,
             status:
-              player.entrySeason === '1991-92' && leg.receivingTeamId === player.originTeamId
+              player.entrySeason === ERA.startSeason && leg.receivingTeamId === player.originTeamId
                 ? 'original-2k27'
                 : 'acquired-via-trade',
             acquiredFromTeamId: fromTeamId,
