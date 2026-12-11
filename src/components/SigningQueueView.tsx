@@ -114,14 +114,14 @@ export function SigningQueueView({
             )}
           </div>
 
-          <div className="scroll-row flex flex-nowrap sm:flex-wrap items-center gap-2 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0 sm:overflow-visible">
-            <div className="inline-flex items-center p-1 bg-slate-100 rounded-md shrink-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex items-center p-1 bg-slate-100 rounded-md w-full sm:w-auto">
               {(['season', 'all'] as const).map((sc) => (
                 <button
                   key={sc}
                   type="button"
                   onClick={() => setScope(sc)}
-                  className={`px-3 py-1.5 min-h-9 text-xs font-medium rounded transition-colors whitespace-nowrap cursor-pointer ${
+                  className={`flex-1 sm:flex-initial px-3 py-1.5 min-h-10 sm:min-h-8 text-xs font-medium rounded transition-colors whitespace-nowrap cursor-pointer text-center ${
                     scope === sc ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -129,7 +129,7 @@ export function SigningQueueView({
                 </button>
               ))}
             </div>
-            <div className="inline-flex items-center p-1 bg-slate-100 rounded-md shrink-0">
+            <div className="inline-flex items-center p-1 bg-slate-100 rounded-md w-full sm:w-auto">
               {(
                 [
                   { id: 'all', label: 'All' },
@@ -142,7 +142,7 @@ export function SigningQueueView({
                   key={item.id}
                   type="button"
                   onClick={() => setStatusFilter(item.id)}
-                  className={`px-2.5 py-1.5 min-h-9 text-xs font-medium rounded transition-colors whitespace-nowrap cursor-pointer ${
+                  className={`flex-1 sm:flex-initial px-2.5 py-1.5 min-h-10 sm:min-h-8 text-xs font-medium rounded transition-colors whitespace-nowrap cursor-pointer text-center ${
                     statusFilter === item.id ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -154,7 +154,7 @@ export function SigningQueueView({
               aria-label={t('Filter by trade significance')}
               value={tierFilter}
               onChange={(e) => setTierFilter(e.target.value as 'all' | TradeSignificance)}
-              className="h-10 sm:h-9 px-3 rounded-md border border-slate-200 bg-white text-xs font-medium text-slate-700 focus:outline-none focus:border-slate-400 shrink-0"
+              className="h-10 sm:h-10 sm:h-9 w-full sm:w-auto px-3 rounded-md border border-slate-200 bg-white text-xs font-medium text-slate-700 focus:outline-none focus:border-slate-400"
             >
               <option value="all">{t('All Tiers')}</option>
               <option value="Blockbuster">{t('Blockbuster Only')}</option>
