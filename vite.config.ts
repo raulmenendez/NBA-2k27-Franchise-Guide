@@ -21,6 +21,7 @@ export default defineConfig(() => {
           'pwa-192x192.png',
           'pwa-512x512.png',
           'pwa-maskable-512x512.png',
+          'favicon-48.png',
         ],
         manifest: {
           id: base,
@@ -28,8 +29,8 @@ export default defineConfig(() => {
           short_name: '2K27 Guide',
           description:
             'Manual NBA 2K27 MyNBA Jordan Era (1991–2002) trade commissioner and live roster tracker.',
-          theme_color: '#0f172a',
-          background_color: '#f8fafc',
+          theme_color: '#13233F',
+          background_color: '#13233F',
           display: 'standalone',
           orientation: 'portrait-primary',
           start_url: base,
@@ -103,8 +104,8 @@ export default defineConfig(() => {
           if (error) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
+          const distDir = path.resolve(import.meta.dirname, 'dist');
+          const srcAssets = path.resolve(import.meta.dirname, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
@@ -114,7 +115,7 @@ export default defineConfig(() => {
     ],
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': path.resolve(import.meta.dirname, '.'),
       },
     },
     server: {
