@@ -15,7 +15,7 @@ import { TimelineView } from './components/TimelineView';
 import { ActiveTab, TopBar } from './components/TopBar';
 import { TradeQueueView } from './components/TradeQueueView';
 import { TransactionLogView } from './components/TransactionLogView';
-import { HISTORICAL_RETIREMENTS } from './data/historicalRetirements';
+import { ERA, HISTORICAL_RETIREMENTS, SEASONS } from './data/era';
 import { usePWAInstall } from './hooks/usePWAInstall';
 import { usePrefs } from './i18n/PreferencesContext';
 import {
@@ -24,73 +24,63 @@ import {
   LeagueLedgerState,
   Player,
   RetiredPlayerEntry,
+  SeasonId,
   TradeDecisionStatus,
 } from './types/nba';
 import { resolvePlayer } from './utils/rosterEngine';
 
-const STORAGE_KEY = 'jordan-era-trade-ledger-v3';
-const LEGACY_V2_STORAGE_KEY = 'jordan-era-trade-ledger-v2';
-const LEGACY_STORAGE_KEY = 'jordan-era-trade-ledger-v1';
+function defaultState(): LeagueLedgerState {
+  return {
+    activeSeason: ERA.startSeason,
+    decisions: {},
+    decisionTimestamps: {},
+    retirementDecisions: {},
+    retirementTimestamps: {},
+    manualRetirements: {},
+    customTrades: [],
+    customPlayers: [],
+    usingCustomBaseRoster: true,
+    includePreTipoffTrades: false,
+  };
+}
 
-const DEFAULT_STATE: LeagueLedgerState = {
-  activeSeason: '1991-92',
-  decisions: {},
-  decisionTimestamps: {},
-  retirementDecisions: {},
-  retirementTimestamps: {},
-  manualRetirements: {},
-  customTrades: [],
-  customPlayers: [],
-  usingCustomBaseRoster: true,
-  includePreTipoffTrades: false,
-};
+function isEraSeason(season: unknown): season is SeasonId {
+  return SEASONS.some((s) => s.id === season);
+}
+
+function normalizeState(parsed: Partial<LeagueLedgerState>): LeagueLedgerState {
+  return {
+    activeSeason: isEraSeason(parsed.activeSeason) ? parsed.activeSeason : ERA.startSeason,
+    decisions: parsed.decisions ?? {},
+    decisionTimestamps: parsed.decisionTimestamps ?? {},
+    retirementDecisions: parsed.retirementDecisions ?? {},
+    retirementTimestamps: parsed.retirementTimestamps ?? {},
+    manualRetirements: parsed.manualRetirements ?? {},
+    customTrades: Array.isArray(parsed.customTrades) ? parsed.customTrades : [],
+    customPlayers: Array.isArray(parsed.customPlayers) ? parsed.customPlayers : [],
+    usingCustomBaseRoster: parsed.usingCustomBaseRoster ?? true,
+    includePreTipoffTrades: Boolean(parsed.includePreTipoffTrades),
+  };
+}
 
 function loadInitialState(): LeagueLedgerState {
   try {
-    const v3Raw = localStorage.getItem(STORAGE_KEY);
-    if (v3Raw) {
-      const parsed = JSON.parse(v3Raw) as Partial<LeagueLedgerState>;
-      return {
-        activeSeason: parsed.activeSeason ?? '1991-92',
-        decisions: parsed.decisions ?? {},
-        decisionTimestamps: parsed.decisionTimestamps ?? {},
-        retirementDecisions: parsed.retirementDecisions ?? {},
-        retirementTimestamps: parsed.retirementTimestamps ?? {},
-        manualRetirements: parsed.manualRetirements ?? {},
-        customTrades: Array.isArray(parsed.customTrades) ? parsed.customTrades : [],
-        customPlayers: Array.isArray(parsed.customPlayers) ? parsed.customPlayers : [],
-        usingCustomBaseRoster: parsed.usingCustomBaseRoster ?? true,
-        includePreTipoffTrades: Boolean(parsed.includePreTipoffTrades),
-      };
-    }
+    const raw = localStorage.getItem(ERA.storageKey);
+    if (raw) return normalizeState(JSON.parse(raw) as Partial<LeagueLedgerState>);
 
-    const legacyRaw =
-      localStorage.getItem(LEGACY_V2_STORAGE_KEY) ??
-      localStorage.getItem(LEGACY_STORAGE_KEY);
-    if (!legacyRaw) return DEFAULT_STATE;
+    // Jordan Era only: migrate saves from older app versions.
+    const legacyRaw = ERA.legacyStorageKeys
+      .map((k) => localStorage.getItem(k))
+      .find((v): v is string => Boolean(v));
+    if (!legacyRaw) return defaultState();
 
     const parsed = JSON.parse(legacyRaw) as Partial<LeagueLedgerState>;
-    const decisions = parsed.decisions ?? {};
-    const hasDecisions = Object.keys(decisions).length > 0;
-    const migratedActiveSeason =
-      !hasDecisions || parsed.activeSeason === '1992-93'
-        ? '1991-92'
-        : (parsed.activeSeason ?? '1991-92');
-
-    return {
-      activeSeason: migratedActiveSeason,
-      decisions,
-      decisionTimestamps: parsed.decisionTimestamps ?? {},
-      retirementDecisions: parsed.retirementDecisions ?? {},
-      retirementTimestamps: parsed.retirementTimestamps ?? {},
-      manualRetirements: parsed.manualRetirements ?? {},
-      customTrades: Array.isArray(parsed.customTrades) ? parsed.customTrades : [],
-      customPlayers: Array.isArray(parsed.customPlayers) ? parsed.customPlayers : [],
-      usingCustomBaseRoster: parsed.usingCustomBaseRoster ?? true,
-      includePreTipoffTrades: Boolean(parsed.includePreTipoffTrades),
-    };
+    const hasDecisions = Object.keys(parsed.decisions ?? {}).length > 0;
+    const migrated = normalizeState(parsed);
+    if (!hasDecisions || parsed.activeSeason === '1992-93') migrated.activeSeason = ERA.startSeason;
+    return migrated;
   } catch {
-    return DEFAULT_STATE;
+    return defaultState();
   }
 }
 
@@ -110,7 +100,7 @@ export default function App() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(ERA.storageKey, JSON.stringify(state));
     } catch {
       // Ignore storage quota errors gracefully
     }
@@ -205,7 +195,7 @@ export default function App() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `jordan-era-save-${state.activeSeason}.json`;
+    a.download = `${ERA.id}-era-save-${state.activeSeason}.json`;
     a.click();
     URL.revokeObjectURL(url);
     setToastMessage(t('Exported league ledger backup.'));
@@ -216,18 +206,7 @@ export default function App() {
     reader.onload = () => {
       try {
         const parsed = JSON.parse(String(reader.result)) as Partial<LeagueLedgerState>;
-        setState({
-          activeSeason: parsed.activeSeason ?? '1991-92',
-          decisions: parsed.decisions ?? {},
-          decisionTimestamps: parsed.decisionTimestamps ?? {},
-          retirementDecisions: parsed.retirementDecisions ?? {},
-          retirementTimestamps: parsed.retirementTimestamps ?? {},
-          manualRetirements: parsed.manualRetirements ?? {},
-          customTrades: Array.isArray(parsed.customTrades) ? parsed.customTrades : [],
-          customPlayers: Array.isArray(parsed.customPlayers) ? parsed.customPlayers : [],
-          usingCustomBaseRoster: parsed.usingCustomBaseRoster ?? true,
-          includePreTipoffTrades: Boolean(parsed.includePreTipoffTrades),
-        });
+        setState(normalizeState(parsed));
         setToastMessage(t('Imported league ledger backup.'));
       } catch {
         setToastMessage(t('Could not read backup file. Please select a valid JSON export.'));
@@ -341,10 +320,10 @@ export default function App() {
   };
 
   const handleConfirmReset = () => {
-    setState(DEFAULT_STATE);
+    setState(defaultState());
     setSelectedTeamFilter('ALL');
     setResetConfirmOpen(false);
-    setToastMessage(t('Reset all decisions back to untouched 2K27 1991–92 rosters.'));
+    setToastMessage(t('Reset all decisions back to untouched 2K27 {start} rosters.', { start: ERA.startLabel }));
   };
 
   return (
@@ -486,7 +465,7 @@ export default function App() {
               {t('Reset to 2K27 Starting Baseline?')}
             </h2>
             <p className="text-sm text-slate-600 leading-relaxed">
-              {t('This clears all executed, skipped, custom trade, and retirement decisions and restores every franchise to its untouched 1991–92 2K27 Jordan Era starting roster.')}
+              {t('This clears all executed, skipped, custom trade, and retirement decisions and restores every franchise to its untouched {start} 2K27 {era} starting roster.', { start: ERA.startLabel, era: t(ERA.name) })}
             </p>
             <div className="flex items-center justify-end gap-3 pt-2">
               <button
