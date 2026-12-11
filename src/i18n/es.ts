@@ -475,4 +475,7 @@ export const ES: Record<string, string> = {
   "Use my own crest image": "Usar mi propia imagen de escudo",
   "Back to team colors": "Volver a los colores del equipo",
   "Toronto Raptors & Vancouver Grizzlies 1995 Expansion Draft": "Draft de expansión de 1995: Toronto Raptors y Vancouver Grizzlies",
+  "1995 International Signing (Lithuania)": "Fichaje internacional 1995 (Lituania)",
+  "1993 #11 Overall Pick": "#11 del draft de 1993",
+  "Undrafted · Signed NJN 1993": "No drafteado · Fichó por NJN en 1993",
 };
