@@ -21,6 +21,8 @@
           if (dark) document.documentElement.classList.add("dark");
           var l = localStorage.getItem("ui-lang") || ((navigator.language || "").toLowerCase().indexOf("es") === 0 ? "es" : "en");
           document.documentElement.lang = l === "es" ? "es-ES" : "en";
+          var ts = localStorage.getItem("ui-text-size");
+          if (ts === "large" || ts === "xlarge") document.documentElement.classList.add("text-" + ts);
         } catch (e) {}
       })();
     </script>
