@@ -7,7 +7,7 @@ import {
   SkipForward,
 } from 'lucide-react';
 import { useState } from 'react';
-import { TEAM_MAP } from '../data/teams1992';
+import { TEAM_MAP } from '../data/era';
 import {
   HistoricalRetirement,
   Player,

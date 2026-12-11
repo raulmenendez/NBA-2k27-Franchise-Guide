@@ -9,8 +9,8 @@ import {
   SlidersHorizontal,
 } from 'lucide-react';
 import { Fragment, useState } from 'react';
-import { PLAYER_MAP } from '../data/rosters1992';
-import { TEAM_MAP } from '../data/teams1992';
+import { PLAYER_MAP } from '../data/era';
+import { TEAM_MAP } from '../data/era';
 import { usePrefs } from '../i18n/PreferencesContext';
 import { HistoricalTrade, TradeDecisionStatus, TradeSignificance } from '../types/nba';
 import { TeamCrest } from './TeamCrest';

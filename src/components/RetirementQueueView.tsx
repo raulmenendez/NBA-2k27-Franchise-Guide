@@ -1,7 +1,8 @@
 import { Search, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { HISTORICAL_RETIREMENTS } from '../data/historicalRetirements';
-import { TEAM_MAP } from '../data/teams1992';
+import { isSeasonReady } from '../data/eras';
+import { ERA, HISTORICAL_RETIREMENTS } from '../data/era';
+import { TEAM_MAP } from '../data/era';
 import {
   LeagueLedgerState,
   RetirementTier,
@@ -10,6 +11,7 @@ import {
 import { computeLeagueRosters, resolvePlayer } from '../utils/rosterEngine';
 import { RetirementCard } from './RetirementCard';
 import { usePrefs } from '../i18n/PreferencesContext';
+import { SeasonInPreparation } from './SeasonInPreparation';
 
 interface RetirementQueueViewProps {
   state: LeagueLedgerState;
@@ -120,7 +122,7 @@ export function RetirementQueueView({
           <p className="mt-1 text-sm text-slate-600 max-w-2xl line-clamp-3 sm:line-clamp-none">
             {scope === 'season'
               ? t('Real-life NBA retirements for this season. Mark players retired to match history or skip to keep them active in an alternate timeline. You can also retire any player manually from League Rosters.')
-              : t('Every notable real-life NBA retirement from 1991–92 through 2001–02, kept synchronized with your live rosters without modifying your 1991–92 starting baseline.')}
+              : t('Every notable real-life NBA retirement from {start} through {end}, kept synchronized with your live rosters without modifying your {start} starting baseline.', { start: ERA.startLabel, end: ERA.endLabel })}
           </p>
         </div>
 
@@ -184,7 +186,7 @@ export function RetirementQueueView({
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              {t('All 1991–2002')}
+              {t('All {range}', { range: ERA.range })}
             </button>
           </div>
 
@@ -229,7 +231,7 @@ export function RetirementQueueView({
       </div>
 
       {/* Results Count */}
-      <div className="flex items-center justify-between text-xs text-slate-500">
+      <div className={`flex items-center justify-between text-xs text-slate-500 ${scope === 'season' && !isSeasonReady(ERA, state.activeSeason) ? 'hidden' : ''}`}>
         <span className="font-mono tabular-nums">
           {filteredRetirements.length === 1
             ? t('Showing 1 retirement')
@@ -237,8 +239,11 @@ export function RetirementQueueView({
         </span>
       </div>
 
+      {scope === 'season' && !isSeasonReady(ERA, state.activeSeason) ? (
+        <SeasonInPreparation season={state.activeSeason} />
+      ) : null}
       {/* Retirement Cards List */}
-      {filteredRetirements.length > 0 ? (
+      {scope === 'season' && !isSeasonReady(ERA, state.activeSeason) ? null : filteredRetirements.length > 0 ? (
         <div className="space-y-4">
           {filteredRetirements.map((ret) => (
             <RetirementCard
@@ -258,7 +263,7 @@ export function RetirementQueueView({
           </h3>
           <p className="mt-1 text-sm text-slate-500 max-w-md mx-auto">
             {scope === 'season'
-              ? t('No notable historical retirements match your current filters in this season. Switch to All 1991–2002 to browse every era retirement.')
+              ? t('No notable historical retirements match your current filters in this season. Switch to All {range} to browse every era retirement.', { range: ERA.range })
               : t('Try clearing your search query or resetting the status filter.')}
           </p>
           <div className="mt-5 flex items-center justify-center gap-3">
@@ -273,7 +278,7 @@ export function RetirementQueueView({
               }}
               className="px-4 py-2 min-h-11 sm:min-h-10 rounded-md bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium whitespace-nowrap cursor-pointer"
             >
-              {t('Show All 1991–2002 Retirements')}
+              {t('Show All {range} Retirements', { range: ERA.range })}
             </button>
           </div>
         </div>

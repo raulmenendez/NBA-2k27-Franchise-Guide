@@ -23,7 +23,7 @@ export function LanguageToggle({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
   const { lang, setLang, t } = usePrefs();
   const base =
     tone === 'dark'
-      ? 'bg-white/10 text-brand-cream/70'
+      ? 'bg-brand-cream/10 text-brand-cream/70'
       : 'bg-slate-100 text-slate-600';
   const active =
     tone === 'dark' ? 'bg-brand-cream text-brand-navy' : 'bg-white text-slate-900 shadow-xs';
@@ -67,7 +67,7 @@ export function ThemeToggle({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
       title={isDark ? t('Switch to light mode') : t('Switch to dark mode')}
       className={`inline-flex items-center justify-center w-9 h-9 rounded-md cursor-pointer transition-colors ${
         tone === 'dark'
-          ? 'text-brand-cream/80 hover:text-brand-cream hover:bg-white/10'
+          ? 'text-brand-cream/80 hover:text-brand-cream hover:bg-brand-cream/10'
           : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
       }`}
     >
@@ -94,7 +94,7 @@ export function TopBar({
           <button
             type="button"
             onClick={onToggleMobileMenu}
-            className="lg:hidden inline-flex items-center justify-center w-11 h-11 -ml-1 rounded-md text-brand-cream/80 hover:text-brand-cream hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-brand-orange cursor-pointer"
+            className="lg:hidden inline-flex items-center justify-center w-11 h-11 -ml-1 rounded-md text-brand-cream/80 hover:text-brand-cream hover:bg-brand-cream/10 focus-visible:outline-2 focus-visible:outline-brand-orange cursor-pointer"
             aria-label={mobileMenuOpen ? t('Close season sidebar') : t('Open season sidebar')}
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}

@@ -1,8 +1,9 @@
 import { Search, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { HISTORICAL_TRADES } from '../data/historicalTrades';
-import { PLAYER_MAP } from '../data/rosters1992';
-import { TEAM_MAP } from '../data/teams1992';
+import { isSeasonReady } from '../data/eras';
+import { ERA, HISTORICAL_TRADES } from '../data/era';
+import { PLAYER_MAP } from '../data/era';
+import { TEAM_MAP } from '../data/era';
 import {
   HistoricalTrade,
   LeagueLedgerState,
@@ -10,6 +11,7 @@ import {
   TradeSignificance,
 } from '../types/nba';
 import { usePrefs } from '../i18n/PreferencesContext';
+import { SeasonInPreparation } from './SeasonInPreparation';
 import { TradeCard } from './TradeCard';
 
 interface TradeQueueViewProps {
@@ -110,7 +112,7 @@ export function TradeQueueView({
           <p className="mt-1 text-sm text-slate-600 max-w-2xl line-clamp-3 sm:line-clamp-none">
             {scope === 'season'
               ? eraNote(state.activeSeason)
-              : t('Review and manually decide every significant NBA trade from 1991–92 through 2001–02 while preserving your 2K27 starting rosters.')}
+              : t('Review and manually decide every significant NBA trade from {start} through {end} while preserving your 2K27 starting rosters.', { start: ERA.startLabel, end: ERA.endLabel })}
           </p>
         </div>
 
@@ -176,7 +178,7 @@ export function TradeQueueView({
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              {t('All 1991–2002')}
+              {t('All {range}', { range: ERA.range })}
             </button>
           </div>
 
@@ -221,7 +223,7 @@ export function TradeQueueView({
       </div>
 
       {/* Results Count */}
-      <div className="flex items-center justify-between text-xs text-slate-500">
+      <div className={`flex items-center justify-between text-xs text-slate-500 ${scope === 'season' && !isSeasonReady(ERA, state.activeSeason) ? 'hidden' : ''}`}>
         <span className="font-mono tabular-nums">
           {filteredTrades.length === 1
             ? t('Showing 1 trade')
@@ -229,8 +231,11 @@ export function TradeQueueView({
         </span>
       </div>
 
+      {scope === 'season' && !isSeasonReady(ERA, state.activeSeason) ? (
+        <SeasonInPreparation season={state.activeSeason} />
+      ) : null}
       {/* Trade Cards List */}
-      {filteredTrades.length > 0 ? (
+      {scope === 'season' && !isSeasonReady(ERA, state.activeSeason) ? null : filteredTrades.length > 0 ? (
         <div className="space-y-4">
           {filteredTrades.map((trade) => (
             <TradeCard
@@ -248,7 +253,7 @@ export function TradeQueueView({
             {t('No matching historical trades')}
           </h3>
           <p className="mt-1 text-sm text-slate-500 max-w-md mx-auto">
-            {t('Try clearing your search query, switching to All 1991–2002 seasons, or resetting the status filter.')}
+            {t('Try clearing your search query, switching to All {range} seasons, or resetting the status filter.', { range: ERA.range })}
           </p>
           <div className="mt-5 flex items-center justify-center gap-3">
             <button
@@ -262,7 +267,7 @@ export function TradeQueueView({
               }}
               className="px-4 py-2 min-h-10 rounded-md bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium whitespace-nowrap cursor-pointer"
             >
-              {t('Show All 1991–2002 Trades')}
+              {t('Show All {range} Trades', { range: ERA.range })}
             </button>
           </div>
         </div>

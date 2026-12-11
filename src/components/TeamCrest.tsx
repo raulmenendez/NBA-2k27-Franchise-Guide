@@ -1,4 +1,4 @@
-import { TEAM_MAP } from '../data/teams1992';
+import { TEAM_MAP } from '../data/era';
 
 interface TeamCrestProps {
   teamId: string;

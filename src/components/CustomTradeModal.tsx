@@ -1,6 +1,6 @@
 import { ArrowLeftRight, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { SEASONS, TEAM_MAP, TEAMS_1992 } from '../data/teams1992';
+import { SEASONS, TEAM_MAP, TEAMS } from '../data/era';
 import {
   CustomTrade,
   HistoricalTrade,
@@ -102,7 +102,7 @@ export function CustomTradeModal({
 
   const availableTeams = useMemo(
     () =>
-      TEAMS_1992.filter((tm) => isTeamActiveInSeason(tm.id, season)).sort((a, b) =>
+      TEAMS.filter((tm) => isTeamActiveInSeason(tm.id, season)).sort((a, b) =>
         a.city.localeCompare(b.city)
       ),
     [season]

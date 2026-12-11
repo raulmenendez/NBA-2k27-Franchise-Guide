@@ -1,8 +1,8 @@
 import { Download, RotateCcw, Upload } from 'lucide-react';
 import { ChangeEvent, useRef } from 'react';
-import { HISTORICAL_RETIREMENTS } from '../data/historicalRetirements';
-import { HISTORICAL_TRADES } from '../data/historicalTrades';
-import { SEASONS, TEAMS_1992 } from '../data/teams1992';
+import { ERA, HISTORICAL_RETIREMENTS } from '../data/era';
+import { HISTORICAL_TRADES } from '../data/era';
+import { SEASONS, TEAMS } from '../data/era';
 import { LeagueLedgerState, SeasonId } from '../types/nba';
 import { usePrefs } from '../i18n/PreferencesContext';
 import { isTeamActiveInSeason } from '../utils/rosterEngine';
@@ -47,7 +47,7 @@ export function Sidebar({
   ).length;
   const manualRetiredCount = Object.keys(state.manualRetirements ?? {}).length;
 
-  const activeTeams = TEAMS_1992.filter((t) =>
+  const activeTeams = TEAMS.filter((t) =>
     isTeamActiveInSeason(t.id, state.activeSeason)
   ).sort((a, b) => a.city.localeCompare(b.city));
 
@@ -71,7 +71,7 @@ export function Sidebar({
             {t('Simulation Season')}
           </label>
           <span className="font-mono text-xs text-slate-400 tabular-nums">
-            1991–2002
+            {ERA.range}
           </span>
         </div>
 
@@ -128,7 +128,7 @@ export function Sidebar({
         <h2 className="font-display text-xs font-semibold text-slate-500 tracking-wide">
           {t('Whole league decisions')}
         </h2>
-        <p className="text-[11px] text-slate-400 mb-3">{t('All seasons 1991–2002')}</p>
+        <p className="text-[11px] text-slate-400 mb-3">{t('All seasons {range}', { range: ERA.range })}</p>
         <div className="grid grid-cols-3 gap-2">
           <div>
             <div className="font-mono text-lg font-semibold text-emerald-700 tabular-nums">
@@ -205,7 +205,7 @@ export function Sidebar({
           <ThemeToggle tone="light" />
         </div>
         <div className="text-xs text-slate-500 mb-2">
-          {t('2K27 1991–92 Base Rosters stay locked. Auto-saved offline.')}
+          {t('2K27 {start} Base Rosters stay locked. Auto-saved offline.', { start: ERA.startLabel })}
         </div>
         <PWAInstallButton variant="full" />
         <div className="grid grid-cols-2 gap-2">

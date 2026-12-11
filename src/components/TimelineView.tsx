@@ -1,10 +1,11 @@
 import { ArrowRight, Layers, Sliders, UserMinus, Wrench } from 'lucide-react';
 import { ReactNode, useEffect, useState } from 'react';
-import { SEASON_SLIDER_PROFILES, SliderSetting } from '../data/gameplaySliders';
-import { HISTORICAL_RETIREMENTS } from '../data/historicalRetirements';
-import { HISTORICAL_TRADES } from '../data/historicalTrades';
-import { PLAYER_MAP } from '../data/rosters1992';
-import { SEASONS } from '../data/teams1992';
+import { SliderSetting } from '../data/gameplaySliders';
+import { SEASON_SLIDER_PROFILES } from '../data/era';
+import { HISTORICAL_RETIREMENTS } from '../data/era';
+import { ERA, HISTORICAL_TRADES } from '../data/era';
+import { PLAYER_MAP } from '../data/era';
+import { SEASONS } from '../data/era';
 import { usePrefs } from '../i18n/PreferencesContext';
 import { Rich } from '../i18n/Rich';
 import { LeagueLedgerState, SeasonId } from '../types/nba';
@@ -77,21 +78,28 @@ const CONTROL_SETTINGS: { menu: string; setting: string; value: string; tone: To
     tone: 'neutral',
     why: 'Keeps February deadlines authentic; temporarily set OFF only if you need to process a missed deal after the deadline.',
   },
-  {
-    menu: 'Team',
-    setting: 'User Team Control',
-    value: 'All 27–29 Teams',
-    tone: 'neutral',
-    why: 'Full commissioner control for trades, releases, and retirements; keep CPU Auto-Manage ON for Lineups/Scouting if desired.',
-  },
-  {
-    menu: 'Rules',
-    setting: 'Rule Changes & Expansion',
-    value: 'Manual / Approve',
-    tone: 'neutral',
-    why: 'Control 1995 expansion (TOR/VAN) and rule changes (1994–97 22 ft arc, 2001–02 zone defense) manually instead of random CPU votes.',
-  },
 ];
+
+/** Settings rows whose wording depends on the active era. */
+function eraControlSettings(): typeof CONTROL_SETTINGS {
+  return [
+    ...CONTROL_SETTINGS,
+    {
+      menu: 'Team',
+      setting: 'User Team Control',
+      value: ERA.guide.teamControlValue,
+      tone: 'neutral',
+      why: 'Full commissioner control for trades, releases, and retirements; keep CPU Auto-Manage ON for Lineups/Scouting if desired.',
+    },
+    {
+      menu: 'Rules',
+      setting: 'Rule Changes & Expansion',
+      value: 'Manual / Approve',
+      tone: 'neutral',
+      why: ERA.guide.rulesWhy,
+    },
+  ];
+}
 
 const TONE_CLASS: Record<Tone, string> = {
   off: 'text-red-700',
@@ -158,6 +166,9 @@ export function TimelineView({ state, onJumpToSeasonQueue }: TimelineViewProps) 
     activeSection === 'all' || activeSection === section;
 
   const categoryLabel = (c: SliderSetting['category']) => t(c);
+  const controlSettings = eraControlSettings();
+  const g = ERA.guide;
+  const range = { range: ERA.range };
 
   const benchmarks = [
     { label: 'NBA Avg PPG', value: activeSliderProfile.nbaBenchmarks.ppg },
@@ -175,10 +186,10 @@ export function TimelineView({ state, onJumpToSeasonQueue }: TimelineViewProps) 
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
             <div className="text-xs font-medium text-slate-500 mb-1">
-              {t('NBA 2K27 MyNBA Jordan Era Blueprint')}
+              {t('NBA 2K27 MyNBA {era} Blueprint', { era: t(ERA.name) })}
             </div>
             <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-slate-900 text-balance">
-              {t('Era Setup & Simulation Guide (1991–2002)')}
+              {t('Era Setup & Simulation Guide ({range})', range)}
             </h1>
             <p className="mt-1 text-sm text-slate-600 max-w-2xl">
               {t('Organized step-by-step from pre-save roster settings and annual draft classes to gameplay sliders, player retirements, and your decade roadmap.')}
@@ -238,8 +249,8 @@ export function TimelineView({ state, onJumpToSeasonQueue }: TimelineViewProps) 
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-3 border-t border-slate-100">
-                <StepBlock step={t('Step 1 · Load 1991–92 Roster')} title={t('Start Clean With All Stars Included')}>
-                  {t('Load your custom 1991–92 roster (with Charles Barkley on Philadelphia, Reggie Miller on Indiana, Bird on Boston, and Magic on Los Angeles) and leave it unedited. Select all 27 teams so you act as league commissioner.')}
+                <StepBlock step={t(g.step1Label)} title={t(g.step1Title)}>
+                  {t(g.step1Body)}
                 </StepBlock>
                 <StepBlock step={t('Step 2 · Prevent CPU Chaos')} title={t('Enable Trade Override & Approval')}>
                   <Rich text={t('In **MyNBA Settings > Trade**, turn **Trade Override ON** and **Trade Approval ON** (or turn CPU Trades OFF). This stops AI teams from making random swaps while letting you force exact real-life trades.')} />
@@ -260,7 +271,7 @@ export function TimelineView({ state, onJumpToSeasonQueue }: TimelineViewProps) 
 
                 {/* Phone: stacked */}
                 <ul className="sm:hidden divide-y divide-slate-100 border-y border-slate-100">
-                  {CONTROL_SETTINGS.map((row) => (
+                  {controlSettings.map((row) => (
                     <li key={row.setting} className="py-3">
                       <div className="flex items-baseline justify-between gap-3">
                         <span className="text-sm font-medium text-slate-900">
@@ -288,7 +299,7 @@ export function TimelineView({ state, onJumpToSeasonQueue }: TimelineViewProps) 
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 text-xs">
-                      {CONTROL_SETTINGS.map((row) => (
+                      {controlSettings.map((row) => (
                         <tr key={row.setting} className="hover:bg-slate-50/70">
                           <td className="py-2.5 pr-3 text-slate-500 whitespace-nowrap align-top">{t(row.menu)}</td>
                           <td className="py-2.5 px-3 font-medium text-slate-900 whitespace-nowrap align-top">{row.setting}</td>
@@ -308,32 +319,26 @@ export function TimelineView({ state, onJumpToSeasonQueue }: TimelineViewProps) 
             <div className="p-4 sm:p-6 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
                 <h3 className="font-display text-sm font-semibold text-slate-900">
-                  {t('B. Custom Rosters & Draft Class Workflow (Huffs Hoops & 2K Share)')}
+                  {t(g.partBTitle)}
                 </h3>
-                <span className="text-xs text-slate-500">{t('1991–92 Base · 1992–2001 Drafts')}</span>
+                <span className="text-xs text-slate-500">{t(g.partBRange)}</span>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-3 border-t border-slate-100">
-                <StepBlock step={t('Step 1 · Base vs. Drafts')} title={t('Load 1991–92 Once, Drafts Yearly')}>
-                  <Rich text={t('Load your **1991–92 custom roster** only at save creation (**User-Created Rosters**). Each following season, load **Huffs Hoops** 1992, 1993, 1994+ files via **Scouting > Load Draft Class** so real rookies replace generic filler players.')} />
-                </StepBlock>
-                <StepBlock step={t('Step 2 · Draft-Night Swaps')} title={t('Handle Lottery Shifts With Edit & Apply')}>
-                  <Rich text={t('On draft night, execute marquee rookie swaps (Webber/Penny, Kobe/Divac, Dirk, Vince) using **Trade Override ON**. If MyNBA lottery odds send a prospect to a different franchise, use **Edit & Apply** on that trade card to match your save.')} />
-                </StepBlock>
-                <StepBlock step={t('Step 3 · Deep Bench & Stashes')} title={t('Sync Extra Custom Prospects')}>
-                  <Rich text={t('Because Huffs Hoops includes second-rounders, international stashes, and undrafted prospects, open any team’s **Team Detail** roster view and click **Add Custom Player** whenever you need an extra player tracked in manual deals.')} />
-                </StepBlock>
+                {g.partBSteps.map((st) => (
+                  <StepBlock key={st.label} step={t(st.label)} title={t(st.title)}>
+                    <Rich text={t(st.body)} />
+                  </StepBlock>
+                ))}
               </div>
 
               <div className="pt-4 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-slate-600">
-                <div>
-                  <span className="font-semibold text-slate-800">{t('Recommended 1991–92 Starting Rosters:')}</span>{' '}
-                  <Rich text={t('MJWizards / `jd@os` (full CAPs for Barkley & Reggie Miller) · Attention to Detail (ATD simulation sliders & tendencies) · NLSC Forums / Stildo33 (PC cyberface packs) · Player DNA individual imports.')} />
-                </div>
-                <div>
-                  <span className="font-semibold text-slate-800">{t('Recommended 1992–2001 Draft Classes:')}</span>{' '}
-                  <Rich text={t('Huffs Hoops (1992, 1993, 1994+ deep historical classes with filler removed) · TrillyDaGoat / `TrillysRosters` (70+ real prospects per draft year).')} />
-                </div>
+                {g.resources.map((r) => (
+                  <div key={r.label}>
+                    <span className="font-semibold text-slate-800">{t(r.label)}</span>{' '}
+                    <Rich text={t(r.body)} />
+                  </div>
+                ))}
               </div>
             </div>
           </div>
@@ -346,7 +351,7 @@ export function TimelineView({ state, onJumpToSeasonQueue }: TimelineViewProps) 
           <SectionHeader
             num="02"
             Icon={Sliders}
-            title={t('Gameplay & Sim Sliders by Year (1991–2002)')}
+            title={t('Gameplay & Sim Sliders by Year ({range})', range)}
             aside={t('0–100 Scale · 12-Min Quarters')}
           />
 
@@ -470,7 +475,7 @@ export function TimelineView({ state, onJumpToSeasonQueue }: TimelineViewProps) 
               </div>
               <div>
                 <span className="font-semibold text-slate-800">{t('Key Era Turning Points:')}</span>{' '}
-                <Rich text={t('Raise 3PT Attempts sharply for `1994–97` (22 ft arc), drop back in `1997–98`, slow speed in `1998–99`, and boost Help/Zone in `2001–02`.')} />
+                <Rich text={t(g.turningPoints)} />
               </div>
             </div>
           </div>
@@ -490,10 +495,10 @@ export function TimelineView({ state, onJumpToSeasonQueue }: TimelineViewProps) 
           <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-6">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <StepBlock step={t('Step 1 · Historical Queue')} title={t('Follow Real-Life Departures')}>
-                <Rich text={t('Open the **Retirements** tab each season to see who retired in real life (Bird, Magic, Jordan, Isiah, Drexler, Barkley, Ewing). After checking MyNBA’s offseason **League History / Retirements**, click **Mark Retired**—or **Skip** to keep them active.')} />
+                <Rich text={t(g.retireStep1)} />
               </StepBlock>
               <StepBlock step={t('Step 2 · Sync 2K27 Offseasons')} title={t('Force or Delay CPU Retirements')}>
-                <Rich text={t('If a star refuses to retire in MyNBA, edit their **Roster > Edit Player > Vitals** age before the offseason so CPU retires them, or release them to Free Agency with a 0-minute rotation. For temporary exits (Jordan 1993, Magic 1991), stash them in Free Agency instead of retiring permanently.')} />
+                <Rich text={t(g.retireStep2)} />
               </StepBlock>
               <StepBlock step={t('Step 3 · Manual Retire & Comebacks')} title={t('Retire or Restore Any Player')}>
                 <Rich text={t('In **League Rosters > Live Simulated > Team Detail**, click **Retire** next to any player (including custom additions) to retire them immediately. Click **Restore** in the team’s **Retired From** list—or **Undo** in the Log—for comebacks.')} />
@@ -503,11 +508,11 @@ export function TimelineView({ state, onJumpToSeasonQueue }: TimelineViewProps) 
             <div className="mt-5 pt-4 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-slate-600">
               <div>
                 <span className="font-semibold text-slate-800">{t('Locked Starting Baseline:')}</span>{' '}
-                <Rich text={t('Retiring players only updates your **Live Simulated** rosters; your **2K27 Start (1991–92)** baseline remains untouched.')} />
+                <Rich text={t('Retiring players only updates your **Live Simulated** rosters; your **2K27 Start ({start})** baseline remains untouched.', { start: ERA.startLabel })} />
               </div>
               <div>
-                <span className="font-semibold text-slate-800">{t('Multi-Retirement Stars:')}</span>{' '}
-                {t('Jordan (1993 & 1999) and Magic (1991 & 1996) are listed at each historical exit so you can simulate their absences and restore them for their comebacks.')}
+                <span className="font-semibold text-slate-800">{t(g.extraNote.label)}</span>{' '}
+                {t(g.extraNote.body)}
               </div>
             </div>
           </div>
@@ -521,7 +526,7 @@ export function TimelineView({ state, onJumpToSeasonQueue }: TimelineViewProps) 
             num="04"
             Icon={Layers}
             title={t('Season-by-Season Trade & Retirement Roadmap')}
-            aside="1991–2002"
+            aside={ERA.range}
           />
 
           <div className="bg-white border border-slate-200 rounded-xl divide-y divide-slate-100 overflow-hidden">

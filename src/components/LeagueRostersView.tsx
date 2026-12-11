@@ -1,6 +1,6 @@
 import { ArrowLeftRight, LayoutGrid, List, Lock, Plus, RotateCcw, Trash2, UserMinus, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { TEAM_MAP, TEAMS_1992 } from '../data/teams1992';
+import { ERA, TEAM_MAP, TEAMS } from '../data/era';
 import { Division, LeagueLedgerState, Player, RetiredPlayerEntry } from '../types/nba';
 import { computeLeagueRosters, isTeamActiveInSeason } from '../utils/rosterEngine';
 import { TeamCrest } from './TeamCrest';
@@ -75,7 +75,7 @@ export function LeagueRostersView({
 
   const visibleTeams = useMemo(
     () =>
-      TEAMS_1992.filter((tm) =>
+      TEAMS.filter((tm) =>
         rosterViewMode === 'baseline-2k27'
           ? !tm.expansionSeason
           : isTeamActiveInSeason(tm.id, state.activeSeason)
@@ -102,7 +102,7 @@ export function LeagueRostersView({
       pos: newPos,
       jersey: newJersey.trim() || '0',
       originTeamId: selectedTeamId,
-      entrySeason: rosterViewMode === 'baseline-2k27' ? '1991-92' : state.activeSeason,
+      entrySeason: rosterViewMode === 'baseline-2k27' ? ERA.startSeason : state.activeSeason,
       isStarter: newIsStarter,
       roleNote: newRoleNote.trim() || t('Custom Roster Addition'),
     };
@@ -123,17 +123,17 @@ export function LeagueRostersView({
         <div>
           <div className="text-xs font-medium text-slate-500 mb-1">
             {rosterViewMode === 'baseline-2k27'
-              ? t('NBA 2K27 Custom 1991–92 Start · Full Stars Included (27 Teams)')
+              ? t(ERA.rosters.kicker)
               : t('{season} · Live Simulated League', { season: seasonLabel(state.activeSeason) })}
           </div>
           <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-slate-900 text-balance">
             {rosterViewMode === 'baseline-2k27'
-              ? t('2K27 Jordan Era Starting Rosters')
+              ? t(ERA.rosters.title)
               : t('Live Simulated League Rosters')}
           </h1>
           <p className="mt-1.5 text-sm text-slate-600 max-w-2xl">
             {rosterViewMode === 'baseline-2k27'
-              ? t('All 27 teams with Barkley on Philadelphia, Reggie Miller on Indiana, Bird on Boston, and Magic on Los Angeles. Locked as your starting baseline.')
+              ? t(ERA.rosters.blurb)
               : t('Your current league rosters reflecting every trade and retirement executed in the ledger.')}
           </p>
         </div>
@@ -151,7 +151,7 @@ export function LeagueRostersView({
               }`}
             >
               <Lock className="w-3 h-3" />
-              <span>{t('2K27 Start (1991–92)')}</span>
+              <span>{t('2K27 Start ({start})', { start: ERA.startLabel })}</span>
             </button>
             <button
               type="button"
@@ -463,7 +463,7 @@ export function LeagueRostersView({
                           </td>
                           <td className="py-2 px-3 font-mono text-xs text-slate-500 hidden md:table-cell">
                             {originTeam ? originTeam.id : entry.player.originTeamId}
-                            {entry.player.entrySeason !== '1991-92' &&
+                            {entry.player.entrySeason !== ERA.startSeason &&
                               ` (${t('{year} Draft', { year: entry.player.entrySeason.slice(0, 4) })})`}
                           </td>
                           <td className="py-2 px-3 text-xs hidden md:table-cell">
@@ -480,7 +480,7 @@ export function LeagueRostersView({
                             ) : (
                               <span className="text-slate-500">
                                 {entry.player.roleNote ??
-                                  t('1991–92 Custom Starting Roster')}
+                                  t(ERA.rosters.defaultRole)}
                               </span>
                             )}
                           </td>

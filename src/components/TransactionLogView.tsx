@@ -1,6 +1,6 @@
 import { Download, RotateCcw, Trash2 } from 'lucide-react';
-import { HISTORICAL_RETIREMENTS } from '../data/historicalRetirements';
-import { HISTORICAL_TRADES } from '../data/historicalTrades';
+import { ERA, HISTORICAL_RETIREMENTS } from '../data/era';
+import { HISTORICAL_TRADES } from '../data/era';
 import { LeagueLedgerState, TradeDecisionStatus } from '../types/nba';
 import { resolvePlayer } from '../utils/rosterEngine';
 import { usePrefs } from '../i18n/PreferencesContext';
@@ -192,7 +192,7 @@ export function TransactionLogView({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'jordan-era-transaction-log.csv';
+    a.download = `${ERA.id}-era-transaction-log.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -208,7 +208,7 @@ export function TransactionLogView({
             {t('Transaction Log')}
           </h1>
           <p className="mt-1.5 text-sm text-slate-600 max-w-2xl">
-            {t('Every trade and retirement executed or skipped in your MyNBA simulation, kept separate from your untouched 1991-92 base rosters.')}
+            {t('Every trade and retirement executed or skipped in your MyNBA simulation, kept separate from your untouched {start} base rosters.', { start: ERA.startLabel })}
           </p>
         </div>
 
