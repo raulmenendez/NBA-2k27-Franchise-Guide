@@ -126,6 +126,20 @@
   }
 }
 
+/* ---------- Mobile text size boost ---------- */
+/* Default: bump mobile base from 16px to 17px for readability */
+@media (max-width: 639px) {
+  html {
+    font-size: 17px;
+  }
+  html.text-large {
+    font-size: 18.5px;
+  }
+  html.text-xlarge {
+    font-size: 20px;
+  }
+}
+
 /* ---------- Printable dossier / Export PDF ---------- */
 .print-root {
   display: none;
