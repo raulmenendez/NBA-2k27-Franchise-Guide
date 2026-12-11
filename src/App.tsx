@@ -9,6 +9,7 @@ import { MobileBottomNav } from './components/MobileBottomNav';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { RetirementQueueView } from './components/RetirementQueueView';
+import { SeasonSwitcher } from './components/SeasonSwitcher';
 import { Sidebar } from './components/Sidebar';
 import { TimelineView } from './components/TimelineView';
 import { ActiveTab, TopBar } from './components/TopBar';
@@ -16,6 +17,7 @@ import { TradeQueueView } from './components/TradeQueueView';
 import { TransactionLogView } from './components/TransactionLogView';
 import { HISTORICAL_RETIREMENTS } from './data/historicalRetirements';
 import { usePWAInstall } from './hooks/usePWAInstall';
+import { usePrefs } from './i18n/PreferencesContext';
 import {
   CustomTrade,
   HistoricalTrade,
@@ -104,6 +106,7 @@ export default function App() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [installBannerDismissed, setInstallBannerDismissed] = useState(false);
   const { isInstallable, isInstalled, isIOS } = usePWAInstall();
+  const { t, formatDate } = usePrefs();
 
   useEffect(() => {
     try {
@@ -112,6 +115,10 @@ export default function App() {
       // Ignore storage quota errors gracefully
     }
   }, [state]);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [activeTab]);
 
   useEffect(() => {
     if (!toastMessage) return;
@@ -180,7 +187,7 @@ export default function App() {
         customTrades: [...prev.customTrades, trade],
       };
     });
-    setToastMessage(`Executed manual trade: ${trade.title}`);
+    setToastMessage(t('Executed manual trade: {title}', { title: trade.title }));
   };
 
   const handleDeleteCustomTrade = (customTradeId: string) => {
@@ -188,7 +195,7 @@ export default function App() {
       ...prev,
       customTrades: prev.customTrades.filter((ct) => ct.id !== customTradeId),
     }));
-    setToastMessage('Removed custom trade and recalculated rosters.');
+    setToastMessage(t('Removed custom trade and recalculated rosters.'));
   };
 
   const handleExportJson = () => {
@@ -201,7 +208,7 @@ export default function App() {
     a.download = `jordan-era-save-${state.activeSeason}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    setToastMessage('Exported league ledger backup.');
+    setToastMessage(t('Exported league ledger backup.'));
   };
 
   const handleImportJson = (file: File) => {
@@ -221,9 +228,9 @@ export default function App() {
           usingCustomBaseRoster: parsed.usingCustomBaseRoster ?? true,
           includePreTipoffTrades: Boolean(parsed.includePreTipoffTrades),
         });
-        setToastMessage('Imported league ledger backup.');
+        setToastMessage(t('Imported league ledger backup.'));
       } catch {
-        setToastMessage('Could not read backup file. Please select a valid JSON export.');
+        setToastMessage(t('Could not read backup file. Please select a valid JSON export.'));
       }
     };
     reader.readAsText(file);
@@ -253,11 +260,7 @@ export default function App() {
 
   const handleManualRetirePlayer = (playerId: string, teamId: string) => {
     const player = resolvePlayer(playerId, state.customPlayers);
-    const displayDate = new Date().toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-    });
+    const displayDate = formatDate(new Date().toISOString());
 
     setState((prev) => ({
       ...prev,
@@ -268,7 +271,7 @@ export default function App() {
           season: prev.activeSeason,
           retiredFromTeamId: teamId,
           displayDate,
-          note: `Manually retired from ${teamId} in ${prev.activeSeason}.`,
+          note: t('Manually retired from {team} in {season}.', { team: teamId, season: prev.activeSeason }),
         },
       },
       retirementTimestamps: {
@@ -276,7 +279,7 @@ export default function App() {
         [`manual:${playerId}`]: new Date().toISOString(),
       },
     }));
-    setToastMessage(`Retired ${player ? player.name : playerId} from ${teamId}.`);
+    setToastMessage(t('Retired {player} from {team}.', { player: player ? player.name : playerId, team: teamId }));
   };
 
   const handleRemoveManualRetirement = (playerId: string) => {
@@ -292,7 +295,7 @@ export default function App() {
         retirementTimestamps: nextTimestamps,
       };
     });
-    setToastMessage(`Restored ${player ? player.name : playerId} to active roster.`);
+    setToastMessage(t('Restored {player} to active roster.', { player: player ? player.name : playerId }));
   };
 
   const handleRestoreRetiredPlayer = (entry: RetiredPlayerEntry) => {
@@ -318,7 +321,7 @@ export default function App() {
         retirementTimestamps: nextTimestamps,
       };
     });
-    setToastMessage(`Restored ${entry.player.name} to ${entry.retiredFromTeamId}.`);
+    setToastMessage(t('Restored {player} to {team}.', { player: entry.player.name, team: entry.retiredFromTeamId }));
   };
 
   const handleAddCustomPlayer = (player: Player) => {
@@ -326,7 +329,7 @@ export default function App() {
       ...prev,
       customPlayers: [...(prev.customPlayers ?? []), player],
     }));
-    setToastMessage(`Added ${player.name} to ${player.originTeamId}.`);
+    setToastMessage(t('Added {player} to {team}.', { player: player.name, team: player.originTeamId }));
   };
 
   const handleRemoveCustomPlayer = (playerId: string) => {
@@ -334,14 +337,14 @@ export default function App() {
       ...prev,
       customPlayers: (prev.customPlayers ?? []).filter((p) => p.id !== playerId),
     }));
-    setToastMessage('Removed custom player.');
+    setToastMessage(t('Removed custom player.'));
   };
 
   const handleConfirmReset = () => {
     setState(DEFAULT_STATE);
     setSelectedTeamFilter('ALL');
     setResetConfirmOpen(false);
-    setToastMessage('Reset all decisions back to untouched 2K27 1991–92 rosters.');
+    setToastMessage(t('Reset all decisions back to untouched 2K27 1991–92 rosters.'));
   };
 
   return (
@@ -369,15 +372,19 @@ export default function App() {
           onCloseMobile={() => setMobileMenuOpen(false)}
         />
 
-        <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 pb-24 md:pb-8">
+        <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 pb-24 lg:pb-8">
+          <SeasonSwitcher
+            state={state}
+            onSelectSeason={(season) => setState((prev) => ({ ...prev, activeSeason: season }))}
+          />
           {!isInstalled && (isInstallable || isIOS) && !installBannerDismissed && (
-            <div className="md:hidden mb-4 bg-white border border-slate-200 rounded-lg px-4 py-3 flex items-center justify-between gap-3">
+            <div className="lg:hidden mb-4 bg-white border border-slate-200 rounded-lg px-4 py-3 flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <div className="text-xs font-semibold text-slate-900">
-                  Install as Mobile App
+                  {t('Install as Mobile App')}
                 </div>
                 <div className="text-[11px] text-slate-500 truncate">
-                  Works offline next to NBA 2K27
+                  {t('Works offline next to NBA 2K27')}
                 </div>
               </div>
               <div className="flex items-center gap-2 shrink-0">
@@ -385,10 +392,10 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setInstallBannerDismissed(true)}
-                  aria-label="Dismiss install banner"
+                  aria-label={t('Dismiss install banner')}
                   className="min-w-9 min-h-9 inline-flex items-center justify-center rounded-md text-xs text-slate-400 hover:text-slate-700 cursor-pointer"
                 >
-                  Hide
+                  {t('Hide')}
                 </button>
               </div>
             </div>
@@ -466,7 +473,7 @@ export default function App() {
       {/* In-app Reset Confirmation Dialog (no window.confirm) */}
       {resetConfirmOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/50"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50"
           role="dialog"
           aria-modal="true"
           aria-labelledby="reset-dialog-title"
@@ -476,10 +483,10 @@ export default function App() {
               id="reset-dialog-title"
               className="font-display text-lg font-bold text-slate-900"
             >
-              Reset to 2K27 Starting Baseline?
+              {t('Reset to 2K27 Starting Baseline?')}
             </h2>
             <p className="text-sm text-slate-600 leading-relaxed">
-              This clears all executed, skipped, custom trade, and retirement decisions and restores every franchise to its untouched 1991–92 2K27 Jordan Era starting roster.
+              {t('This clears all executed, skipped, custom trade, and retirement decisions and restores every franchise to its untouched 1991–92 2K27 Jordan Era starting roster.')}
             </p>
             <div className="flex items-center justify-end gap-3 pt-2">
               <button
@@ -487,14 +494,14 @@ export default function App() {
                 onClick={() => setResetConfirmOpen(false)}
                 className="px-4 py-2 min-h-11 sm:min-h-9 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 cursor-pointer"
               >
-                Cancel
+                {t('Cancel')}
               </button>
               <button
                 type="button"
                 onClick={handleConfirmReset}
                 className="px-4 py-2 min-h-11 sm:min-h-9 rounded-md bg-red-700 hover:bg-red-800 text-white text-xs font-medium cursor-pointer"
               >
-                Confirm Reset
+                {t('Confirm Reset')}
               </button>
             </div>
           </div>
@@ -508,7 +515,7 @@ export default function App() {
       {toastMessage && (
         <div
           role="status"
-          className="fixed bottom-20 md:bottom-5 right-4 sm:right-5 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-md text-xs font-medium shadow-sm"
+          className="fixed bottom-20 lg:bottom-5 right-4 sm:right-5 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-md text-xs font-medium shadow-sm"
         >
           {toastMessage}
         </div>

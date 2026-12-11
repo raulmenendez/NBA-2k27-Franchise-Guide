@@ -1,9 +1,89 @@
 @import "tailwindcss";
 
+/*
+ * Dark mode is driven by a `.dark` class on <html> (set before first paint in
+ * index.html, toggled from the app header).
+ */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Brand palette — "Hardwood ’91"
+ * Navy #13233F · Cream #F4E9D4 · Basketball orange #E8772E
+ *
+ * Components keep using the familiar slate / red / emerald / amber utilities.
+ * Those scales are remapped here so the whole app picks up the brand look,
+ * and are remapped again under `.dark` for dark mode.
+ */
 @theme {
   --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
   --font-sans: "Public Sans", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-condensed: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+
+  --color-brand-navy: #13233f;
+  --color-brand-navy-deep: #0b1628;
+  --color-brand-cream: #f4e9d4;
+  --color-brand-orange: #e8772e;
+  --color-brand-teal: #1f8a8a;
+  --color-brand-purple: #5b3a8c;
+
+  --color-white: #fffdf8;
+  --color-black: #050a14;
+
+  --color-slate-50: #faf6ee;
+  --color-slate-100: #f2ebdd;
+  --color-slate-200: #e4dac6;
+  --color-slate-300: #cfc3ab;
+  --color-slate-400: #8f8a80;
+  --color-slate-500: #5f6677;
+  --color-slate-600: #4a5366;
+  --color-slate-700: #344056;
+  --color-slate-800: #1f2c47;
+  --color-slate-900: #13233f;
+  --color-slate-950: #0b1628;
+
+  --color-red-50: #fdf1e7;
+  --color-red-100: #fbe1cc;
+  --color-red-200: #f4c7a4;
+  --color-red-700: #b4501a;
+  --color-red-800: #933f12;
+}
+
+.dark {
+  --color-white: #17243a;
+  --color-black: #000000;
+
+  --color-slate-50: #0e1828;
+  --color-slate-100: #1c2a42;
+  --color-slate-200: #2a3a57;
+  --color-slate-300: #3b4c6b;
+  --color-slate-400: #7f8ba3;
+  --color-slate-500: #9aa5ba;
+  --color-slate-600: #b3bccc;
+  --color-slate-700: #cbd2dd;
+  --color-slate-800: #e1e5eb;
+  --color-slate-900: #f4e9d4;
+  --color-slate-950: #fbf6ec;
+
+  --color-red-50: #3a2416;
+  --color-red-100: #4a2c18;
+  --color-red-200: #6b3b1c;
+  --color-red-700: #ef8a45;
+  --color-red-800: #f6a46a;
+
+  --color-emerald-50: #10302a;
+  --color-emerald-100: #153b33;
+  --color-emerald-200: #1e5546;
+  --color-emerald-300: #7fe0b8;
+  --color-emerald-700: #5fd3a2;
+  --color-emerald-800: #93e6c3;
+
+  --color-amber-50: #33270f;
+  --color-amber-300: #6b5320;
+  --color-amber-700: #f2b450;
+  --color-amber-900: #f8d48f;
+
+  color-scheme: dark;
 }
 
 @layer base {
@@ -18,5 +98,30 @@
 
   .tabular-nums {
     font-variant-numeric: tabular-nums;
+  }
+
+  select {
+    background-color: var(--color-white);
+    color: var(--color-slate-900);
+  }
+}
+
+@layer components {
+  /* Retro 90s stripes used on headers and the season cover */
+  .retro-stripes {
+    background-image: linear-gradient(
+      to bottom,
+      var(--color-brand-teal) 0 33.33%,
+      var(--color-brand-purple) 33.33% 66.66%,
+      var(--color-brand-orange) 66.66% 100%
+    );
+  }
+
+  /* Horizontal chip rows that scroll on phones instead of wrapping */
+  .scroll-row {
+    scrollbar-width: none;
+  }
+  .scroll-row::-webkit-scrollbar {
+    display: none;
   }
 }
