@@ -81,7 +81,7 @@ export const KOBE_RETIREMENTS: HistoricalRetirement[] = [
     tier: 'Veteran',
     summary:
       'Signed by Dallas as a player-coach in September 2004, the “Little General” retired a month later to become Don Nelson’s lead assistant.',
-    nba2kExecutionNote: 'Mark Retired before the 2004–05 opener; he leaves from whichever team holds him in your save.',
+    nba2kExecutionNote: 'Execute his Sep 30, 2004 signing with Dallas first (Signings tab), then Mark Retired before the 2004–05 opener.',
   },
   {
     id: 'k-ret-2005-karl-malone',

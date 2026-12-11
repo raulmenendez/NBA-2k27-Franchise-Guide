@@ -295,7 +295,6 @@ export const KOBE_PLAYERS: Player[] = [
     ['Scott Padgett', 'PF', '35'],
     ['Moochie Norris', 'PG', '12'],
     ['Adrian Griffin', 'SG', '7'],
-    ['Mark Jackson', 'PG', '31', 0, 'Veteran PG (Signed Jan 2004)'],
   ]),
   ...team('MEM', '2003-04', [
     ['Jason Williams', 'PG', '2', S, 'Starting Point Guard'],
@@ -384,7 +383,6 @@ export const KOBE_PLAYERS: Player[] = [
     ['Bobby Simmons', 'SF', '21'],
     ['Melvin Ely', 'PF', '2'],
     ['Glen Rice', 'SF', '41', 0, 'Veteran Shooter (Final Season)'],
-    ['Matt Barnes', 'SF', '22', 0, 'Signed Jan 2004'],
   ]),
   ...team('LAL', '2003-04', [
     ['Gary Payton', 'PG', '20', S, 'Hall of Fame Point Guard'],
@@ -459,6 +457,15 @@ export const KOBE_PLAYERS: Player[] = [
   ]),
 ];
 
+// ── FREE AGENTS NOT ON AN OPENING-NIGHT ROSTER (signed later; see Fichajes) ───
+export const KOBE_FREE_AGENTS: Player[] = [
+  ...team('FA', '2003-04', [
+    ['Mark Jackson', 'PG', '31', 0, 'Veteran Point Guard (Unsigned)'],
+    ['Matt Barnes', 'SF', '22', 0, 'Undrafted Forward'],
+  ]),
+  ...team('FA', '2004-05', [['Andrés Nocioni', 'SF', '5', 0, 'Argentine Olympic Champion (from Spain)']]),
+];
+
 // ── 2004 NBA DRAFT CLASS (enters in 2004–05) ────────────────────────────────
 export const KOBE_DRAFTEES: Player[] = [
   ...team('ORL', '2004-05', [
@@ -495,7 +502,7 @@ export const KOBE_DRAFTEES: Player[] = [
   ...team('NYK', '2004-05', [['Trevor Ariza', 'SF', '21', 0, '2004 2nd-Round Pick']]),
 ];
 
-export const KOBE_PLAYERS_DATABASE: Player[] = [...KOBE_PLAYERS, ...KOBE_DRAFTEES];
+export const KOBE_PLAYERS_DATABASE: Player[] = [...KOBE_PLAYERS, ...KOBE_FREE_AGENTS, ...KOBE_DRAFTEES];
 
 export const KOBE_PLAYER_MAP: Record<string, Player> = Object.fromEntries(
   KOBE_PLAYERS_DATABASE.map((p) => [p.id, p])

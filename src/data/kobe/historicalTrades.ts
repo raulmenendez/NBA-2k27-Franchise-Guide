@@ -396,7 +396,7 @@ export const KOBE_TRADES: HistoricalTrade[] = [
     ],
     historicalImpact:
       'With Nash gone to Phoenix in free agency, Dallas turned to Jason Terry, who became a franchise cornerstone.',
-    nba2kExecutionNote: 'Execute on Aug 4, 2004, after Steve Nash leaves Dallas in free agency.',
+    nba2kExecutionNote: 'Execute on Aug 4, 2004, after the Steve Nash signing with Phoenix (Signings tab).',
   },
   {
     id: 'k-2004-corliss-sixers',
@@ -470,7 +470,7 @@ export const KOBE_TRADES: HistoricalTrade[] = [
     ],
     historicalImpact:
       '“Half Man, Half Amazing” teamed with Jason Kidd and Richard Jefferson; Mourning never reported to Toronto and later rejoined Miami.',
-    nba2kExecutionNote: 'Execute on Dec 17, 2004. Release Mourning from Toronto afterwards if you want him back in Miami.',
+    nba2kExecutionNote: 'Execute on Dec 17, 2004. Mourning’s return to Miami is in the Signings tab (Mar 2005).',
   },
   {
     id: 'k-2004-wesley-houston',
@@ -522,7 +522,7 @@ export const KOBE_TRADES: HistoricalTrade[] = [
     ],
     historicalImpact: 'Sacramento ended the Webber era; Allen Iverson finally got an All-Star running mate.',
     nba2kExecutionNote:
-      'Execute on Feb 23, 2005. Brian Skinner reached Philadelphia as a 2004 free agent; use Edit & Apply if he is elsewhere in your save.',
+      'Execute on Feb 23, 2005, after the Brian Skinner (Philadelphia) and Matt Barnes (Sacramento) signings in the Signings tab.',
   },
   {
     id: 'k-2005-mashburn-robinson',
@@ -534,7 +534,7 @@ export const KOBE_TRADES: HistoricalTrade[] = [
     teamsInvolved: ['NOH', 'PHI'],
     legs: [leg('PHI', ['Jamal Mashburn', 'Rodney Rogers']), leg('NOH', ['Glenn Robinson'])],
     historicalImpact: 'An expiring-contract swap: Mashburn never played again because of his knee.',
-    nba2kExecutionNote: 'Execute at the Feb 24, 2005 deadline.',
+    nba2kExecutionNote: 'Execute at the Feb 24, 2005 deadline, after the Rodney Rogers (New Orleans) signing in the Signings tab.',
   },
   {
     id: 'k-2005-baron-warriors',
@@ -561,7 +561,7 @@ export const KOBE_TRADES: HistoricalTrade[] = [
       leg('ATL', ['Gary Payton', 'Tom Gugliotta', 'Michael Stewart'], ['2006 1st Rd Pick (BOS — Rajon Rondo)']),
     ],
     historicalImpact: 'Walker returned to Boston; Atlanta waived Payton, who re-signed with the Celtics days later.',
-    nba2kExecutionNote: 'Execute at the Feb 24, 2005 deadline. Gugliotta reached Boston as a 2004 free agent.',
+    nba2kExecutionNote: 'Execute at the Feb 24, 2005 deadline, after the Tom Gugliotta (Boston) signing in the Signings tab.',
   },
   {
     id: 'k-2005-nazr-spurs',
