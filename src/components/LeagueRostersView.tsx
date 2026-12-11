@@ -1,7 +1,7 @@
-import { ArrowLeftRight, LayoutGrid, List, Lock, Plus, Trash2, X } from 'lucide-react';
+import { ArrowLeftRight, LayoutGrid, List, Lock, Plus, RotateCcw, Trash2, UserMinus, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { SEASONS, TEAM_MAP, TEAMS_1992 } from '../data/teams1992';
-import { Division, LeagueLedgerState, Player } from '../types/nba';
+import { Division, LeagueLedgerState, Player, RetiredPlayerEntry } from '../types/nba';
 import { computeLeagueRosters, isTeamActiveInSeason } from '../utils/rosterEngine';
 import { TeamCrest } from './TeamCrest';
 
@@ -12,6 +12,8 @@ interface LeagueRostersViewProps {
   onJumpToTeamTrades: (teamId: string) => void;
   onAddCustomPlayer: (player: Player) => void;
   onRemoveCustomPlayer: (playerId: string) => void;
+  onManualRetirePlayer: (playerId: string, teamId: string) => void;
+  onRestoreRetiredPlayer: (entry: RetiredPlayerEntry) => void;
 }
 
 const DIVISIONS: { division: Division; conference: 'East' | 'West' }[] = [
@@ -28,6 +30,8 @@ export function LeagueRostersView({
   onJumpToTeamTrades,
   onAddCustomPlayer,
   onRemoveCustomPlayer,
+  onManualRetirePlayer,
+  onRestoreRetiredPlayer,
 }: LeagueRostersViewProps) {
   const [selectedTeamId, setSelectedTeamId] = useState<string>(
     initialTeamId && initialTeamId !== 'ALL' ? initialTeamId : 'CHI'
@@ -123,7 +127,7 @@ export function LeagueRostersView({
           <p className="mt-1.5 text-sm text-slate-600 max-w-2xl">
             {rosterViewMode === 'baseline-2k27'
               ? 'All 27 teams with Barkley on Philadelphia, Reggie Miller on Indiana, Bird on Boston, and Magic on Los Angeles. Locked as your starting baseline.'
-              : 'Your current league rosters reflecting every trade executed in the ledger.'}
+              : 'Your current league rosters reflecting every trade and retirement executed in the ledger.'}
           </p>
         </div>
 
@@ -229,6 +233,9 @@ export function LeagueRostersView({
                                 </h3>
                                 <div className="text-[11px] text-slate-500 font-mono tabular-nums">
                                   {players.length} players
+                                  {rosterViewMode === 'live' && (snap?.retiredPlayers.length ?? 0) > 0
+                                    ? ` · ${snap?.retiredPlayers.length} retired`
+                                    : ''}
                                 </div>
                               </div>
                             </div>
@@ -416,7 +423,7 @@ export function LeagueRostersView({
                       <th className="py-2.5 px-3 w-24">Unit</th>
                       <th className="py-2.5 px-3">Origin</th>
                       <th className="py-2.5 px-3">Role / Acquisition</th>
-                      <th className="py-2.5 pl-3 pr-5 text-right w-32">Action</th>
+                      <th className="py-2.5 pl-3 pr-5 text-right w-40">Action</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 text-sm">
@@ -485,19 +492,34 @@ export function LeagueRostersView({
                                 </button>
                               )}
                               {rosterViewMode === 'live' ? (
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    onInitiateTradeForPlayer(
-                                      selectedSnapshot.team.id,
-                                      entry.player.id
-                                    )
-                                  }
-                                  className="inline-flex items-center gap-1 text-xs font-medium text-red-700 hover:text-red-800 whitespace-nowrap cursor-pointer"
-                                >
-                                  <ArrowLeftRight className="w-3 h-3" />
-                                  <span>Trade</span>
-                                </button>
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      onInitiateTradeForPlayer(
+                                        selectedSnapshot.team.id,
+                                        entry.player.id
+                                      )
+                                    }
+                                    className="inline-flex items-center gap-1 min-h-11 sm:min-h-8 px-1.5 text-xs font-medium text-red-700 hover:text-red-800 whitespace-nowrap cursor-pointer"
+                                  >
+                                    <ArrowLeftRight className="w-3 h-3" />
+                                    <span>Trade</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      onManualRetirePlayer(
+                                        entry.player.id,
+                                        selectedSnapshot.team.id
+                                      )
+                                    }
+                                    className="inline-flex items-center gap-1 min-h-11 sm:min-h-8 px-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer"
+                                  >
+                                    <UserMinus className="w-3 h-3" />
+                                    <span>Retire</span>
+                                  </button>
+                                </>
                               ) : (
                                 <span className="text-xs text-slate-400 font-mono">
                                   Locked
@@ -524,8 +546,9 @@ export function LeagueRostersView({
 
               {rosterViewMode === 'live' &&
                 (selectedSnapshot.departedPlayers.length > 0 ||
+                  selectedSnapshot.retiredPlayers.length > 0 ||
                   selectedSnapshot.draftPicksAcquired.length > 0) && (
-                  <div className="p-5 sm:p-6 border-t border-slate-200 grid grid-cols-1 md:grid-cols-2 gap-6 bg-slate-50/40">
+                  <div className="p-5 sm:p-6 border-t border-slate-200 grid grid-cols-1 md:grid-cols-3 gap-6 bg-slate-50/40">
                     <div>
                       <h3 className="font-display text-xs font-semibold text-slate-500 tracking-wide mb-2.5">
                         Traded Away From {selectedSnapshot.team.id}
@@ -549,6 +572,43 @@ export function LeagueRostersView({
                       ) : (
                         <p className="text-xs text-slate-400">
                           No players traded away.
+                        </p>
+                      )}
+                    </div>
+
+                    <div>
+                      <h3 className="font-display text-xs font-semibold text-slate-500 tracking-wide mb-2.5">
+                        Retired From {selectedSnapshot.team.id}
+                      </h3>
+                      {selectedSnapshot.retiredPlayers.length > 0 ? (
+                        <ul className="space-y-2 text-xs">
+                          {selectedSnapshot.retiredPlayers.map((ret) => (
+                            <li
+                              key={`${ret.player.id}-${ret.source}`}
+                              className="flex items-center justify-between gap-2 text-slate-600"
+                            >
+                              <div className="min-w-0">
+                                <span className="font-medium text-slate-800">
+                                  {ret.player.name}
+                                </span>
+                                <span className="ml-1.5 font-mono text-[11px] text-slate-500 tabular-nums">
+                                  {ret.displayDate} · {ret.source === 'manual' ? 'Manual' : 'Historical'}
+                                </span>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => onRestoreRetiredPlayer(ret)}
+                                className="inline-flex items-center gap-1 min-h-9 sm:min-h-7 px-2 rounded border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-medium text-slate-700 whitespace-nowrap shrink-0 cursor-pointer"
+                              >
+                                <RotateCcw className="w-3 h-3" />
+                                <span>Restore</span>
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="text-xs text-slate-400">
+                          No retired players on this team.
                         </p>
                       )}
                     </div>

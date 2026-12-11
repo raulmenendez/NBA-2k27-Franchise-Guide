@@ -1,5 +1,6 @@
 import { Download, RotateCcw, Upload } from 'lucide-react';
 import { ChangeEvent, useRef } from 'react';
+import { HISTORICAL_RETIREMENTS } from '../data/historicalRetirements';
 import { HISTORICAL_TRADES } from '../data/historicalTrades';
 import { SEASONS, TEAMS_1992 } from '../data/teams1992';
 import { LeagueLedgerState, SeasonId } from '../types/nba';
@@ -38,6 +39,10 @@ export function Sidebar({
     (t) => state.decisions[t.id] === 'skipped'
   ).length;
   const pendingCount = HISTORICAL_TRADES.length - executedCount - skippedCount;
+  const retiredHistoricalCount = HISTORICAL_RETIREMENTS.filter(
+    (r) => state.retirementDecisions?.[r.id] === 'executed'
+  ).length;
+  const manualRetiredCount = Object.keys(state.manualRetirements ?? {}).length;
 
   const activeTeams = TEAMS_1992.filter((t) =>
     isTeamActiveInSeason(t.id, state.activeSeason)
@@ -55,49 +60,63 @@ export function Sidebar({
     <div className="flex flex-col h-full bg-white border-r border-slate-200 w-[264px] shrink-0">
       {/* Season Progression */}
       <div className="p-5 border-b border-slate-200">
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="font-display text-xs font-semibold text-slate-500 tracking-wide">
+        <div className="flex items-center justify-between mb-2">
+          <label
+            htmlFor="sidebar-season-select"
+            className="font-display text-xs font-semibold text-slate-500 tracking-wide"
+          >
             Simulation Season
-          </h2>
+          </label>
           <span className="font-mono text-xs text-slate-400 tabular-nums">
             1991–2002
           </span>
         </div>
 
-        <div className="space-y-0.5">
+        <select
+          id="sidebar-season-select"
+          value={state.activeSeason}
+          onChange={(e) => {
+            onSelectSeason(e.target.value as SeasonId);
+            onCloseMobile();
+          }}
+          className="w-full h-11 sm:h-10 px-3 rounded-md border border-slate-200 bg-white text-sm font-medium text-slate-900 focus:outline-none focus:border-slate-400 cursor-pointer"
+        >
           {SEASONS.map((season) => {
-            const isSelected = state.activeSeason === season.id;
             const seasonTrades = HISTORICAL_TRADES.filter((t) => t.season === season.id);
             const seasonExecuted = seasonTrades.filter(
               (t) => state.decisions[t.id] === 'executed'
             ).length;
-
             return (
-              <button
-                key={season.id}
-                type="button"
-                onClick={() => {
-                  onSelectSeason(season.id);
-                  onCloseMobile();
-                }}
-                className={`w-full flex items-center justify-between px-3 py-1.5 rounded-md text-left text-sm transition-colors cursor-pointer ${
-                  isSelected
-                    ? 'bg-slate-900 text-white font-medium'
-                    : 'text-slate-700 hover:bg-slate-100'
-                }`}
-              >
-                <span className="truncate">{season.label}</span>
-                <span
-                  className={`font-mono text-xs tabular-nums ml-2 shrink-0 ${
-                    isSelected ? 'text-slate-300' : 'text-slate-400'
-                  }`}
-                >
-                  {seasonExecuted}/{seasonTrades.length}
-                </span>
-              </button>
+              <option key={season.id} value={season.id}>
+                {season.label} ({seasonExecuted}/{seasonTrades.length})
+              </option>
             );
           })}
-        </div>
+        </select>
+
+        {(() => {
+          const activeTrades = HISTORICAL_TRADES.filter(
+            (t) => t.season === state.activeSeason
+          );
+          const activeTradesExec = activeTrades.filter(
+            (t) => state.decisions[t.id] === 'executed'
+          ).length;
+          const activeRetirements = HISTORICAL_RETIREMENTS.filter(
+            (r) => r.season === state.activeSeason
+          );
+          const activeRetirementsExec = activeRetirements.filter(
+            (r) => state.retirementDecisions?.[r.id] === 'executed'
+          ).length;
+
+          return (
+            <div className="mt-2 font-mono text-[11px] text-slate-500 tabular-nums">
+              {activeTradesExec}/{activeTrades.length} trades
+              {activeRetirements.length > 0
+                ? ` · ${activeRetirementsExec}/${activeRetirements.length} retired`
+                : ' · 0 retirements'}
+            </div>
+          );
+        })()}
       </div>
 
       {/* Decision Summary */}
@@ -133,6 +152,22 @@ export function Sidebar({
             </span>
           </div>
         )}
+        <div className="mt-3 pt-3 border-t border-slate-100 space-y-1.5 text-xs">
+          <div className="flex items-center justify-between">
+            <span className="text-slate-500">Historical retirements</span>
+            <span className="font-mono font-medium text-slate-900 tabular-nums">
+              {retiredHistoricalCount}/{HISTORICAL_RETIREMENTS.length}
+            </span>
+          </div>
+          {manualRetiredCount > 0 && (
+            <div className="flex items-center justify-between">
+              <span className="text-slate-500">Manual retirements</span>
+              <span className="font-mono font-medium text-slate-900 tabular-nums">
+                {manualRetiredCount}
+              </span>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Team Focus */}

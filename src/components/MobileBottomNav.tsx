@@ -1,4 +1,4 @@
-import { ArrowLeftRight, ClipboardList, Compass, Users } from 'lucide-react';
+import { ArrowLeftRight, ClipboardList, Compass, UserMinus, Users } from 'lucide-react';
 import { ActiveTab } from './TopBar';
 
 interface MobileBottomNavProps {
@@ -12,6 +12,7 @@ const MOBILE_TABS: {
   Icon: typeof ArrowLeftRight;
 }[] = [
   { id: 'queue', label: 'Trades', Icon: ArrowLeftRight },
+  { id: 'retirements', label: 'Retire', Icon: UserMinus },
   { id: 'rosters', label: 'Rosters', Icon: Users },
   { id: 'log', label: 'Log', Icon: ClipboardList },
   { id: 'timeline', label: 'Era Setup', Icon: Compass },
@@ -26,7 +27,7 @@ export function MobileBottomNav({
       aria-label="Mobile primary navigation"
       className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 pb-[env(safe-area-inset-bottom)]"
     >
-      <div className="grid grid-cols-4 h-16">
+      <div className="grid grid-cols-5 h-16">
         {MOBILE_TABS.map(({ id, label, Icon }) => {
           const isActive = activeTab === id;
           return (

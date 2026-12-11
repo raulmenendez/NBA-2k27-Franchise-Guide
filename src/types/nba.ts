@@ -18,6 +18,8 @@ export type SeasonId =
 
 export type TradeSignificance = 'Blockbuster' | 'Major' | 'Notable';
 
+export type RetirementTier = 'Legend' | 'All-Star' | 'Veteran';
+
 export type TradeDecisionStatus = 'pending' | 'executed' | 'skipped';
 
 export interface Team {
@@ -63,6 +65,26 @@ export interface HistoricalTrade {
   preTipoff1992?: boolean; // True for summer 1992 trades already reflected on 92-93 opening night
 }
 
+export interface HistoricalRetirement {
+  id: string;
+  playerId: string;
+  date: string; // YYYY-MM-DD for chronological sorting
+  displayDate: string; // e.g., "Aug 18, 1992"
+  season: SeasonId;
+  teamId: string; // Historical last franchise
+  tier: RetirementTier;
+  summary: string;
+  nba2kExecutionNote: string;
+}
+
+export interface ManualRetirement {
+  playerId: string;
+  season: SeasonId;
+  retiredFromTeamId: string;
+  displayDate: string;
+  note?: string;
+}
+
 export interface CustomTrade {
   id: string;
   createdAt: string;
@@ -79,6 +101,9 @@ export interface LeagueLedgerState {
   activeSeason: SeasonId;
   decisions: Record<string, TradeDecisionStatus>; // historicalTradeId -> status
   decisionTimestamps: Record<string, string>;
+  retirementDecisions?: Record<string, TradeDecisionStatus>; // historicalRetirementId -> status
+  retirementTimestamps?: Record<string, string>;
+  manualRetirements?: Record<string, ManualRetirement>; // playerId -> manual retirement
   customTrades: CustomTrade[];
   customPlayers?: Player[];
   usingCustomBaseRoster?: boolean;
@@ -100,9 +125,19 @@ export interface DepartedPlayerEntry {
   tradeDate: string;
 }
 
+export interface RetiredPlayerEntry {
+  player: Player;
+  retiredFromTeamId: string;
+  displayDate: string;
+  season: SeasonId;
+  source: 'historical' | 'manual';
+  historicalRetirementId?: string;
+}
+
 export interface TeamRosterSnapshot {
   team: Team;
   activePlayers: RosterPlayerEntry[];
   departedPlayers: DepartedPlayerEntry[];
+  retiredPlayers: RetiredPlayerEntry[];
   draftPicksAcquired: string[];
 }

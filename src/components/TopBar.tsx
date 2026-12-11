@@ -1,6 +1,6 @@
 import { Menu, Plus, X } from 'lucide-react';
 
-export type ActiveTab = 'queue' | 'rosters' | 'log' | 'timeline';
+export type ActiveTab = 'queue' | 'retirements' | 'rosters' | 'log' | 'timeline';
 
 interface TopBarProps {
   activeTab: ActiveTab;
@@ -11,7 +11,8 @@ interface TopBarProps {
 }
 
 const NAV_ITEMS: { id: ActiveTab; label: string }[] = [
-  { id: 'queue', label: 'Trade Queue' },
+  { id: 'queue', label: 'Trades' },
+  { id: 'retirements', label: 'Retirements' },
   { id: 'rosters', label: 'League Rosters' },
   { id: 'log', label: 'Transaction Log' },
   { id: 'timeline', label: 'Era Setup' },
@@ -49,8 +50,8 @@ export function TopBar({
           </a>
         </div>
 
-        {/* Zone 2: 4 concise single-line text navigation links (Desktop) */}
-        <nav className="hidden md:flex items-center gap-7" aria-label="Primary sections">
+        {/* Zone 2: 5 concise single-line text navigation links (Desktop) */}
+        <nav className="hidden md:flex items-center gap-5 lg:gap-7" aria-label="Primary sections">
           {NAV_ITEMS.map((item) => {
             const isActive = activeTab === item.id;
             return (

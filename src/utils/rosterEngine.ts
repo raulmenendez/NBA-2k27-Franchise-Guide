@@ -1,3 +1,4 @@
+import { HISTORICAL_RETIREMENTS } from '../data/historicalRetirements';
 import { HISTORICAL_TRADES } from '../data/historicalTrades';
 import { PLAYER_MAP, PLAYERS_DATABASE } from '../data/rosters1992';
 import { SEASONS, TEAMS_1992 } from '../data/teams1992';
@@ -5,6 +6,7 @@ import {
   DepartedPlayerEntry,
   LeagueLedgerState,
   Player,
+  RetiredPlayerEntry,
   RosterPlayerEntry,
   SeasonId,
   TeamRosterSnapshot,
@@ -36,7 +38,8 @@ export function resolvePlayer(
 /**
  * Computes the live league rosters without ever mutating the immutable 2K27 Jordan Era (1991-92) baseline.
  * Starts from 1991-92 Opening Night rosters (plus any custom roster players added by the user),
- * adds draftees up through `activeSeason`, and applies all executed historical trades + custom trades.
+ * adds draftees up through `activeSeason`, applies all executed historical + custom trades,
+ * and removes players retired via the Historical Retirement Queue or manual team retirement.
  */
 export function computeLeagueRosters(
   state: LeagueLedgerState,
@@ -56,6 +59,7 @@ export function computeLeagueRosters(
       team,
       activePlayers: [],
       departedPlayers: [],
+      retiredPlayers: [],
       draftPicksAcquired: [],
     };
   }
@@ -180,6 +184,47 @@ export function computeLeagueRosters(
             acquiredDate: tx.displayDate,
           };
         }
+      }
+    }
+
+    // Apply executed Historical Retirements & Manual Team Retirements
+    const retiredByPlayerId: Record<string, RetiredPlayerEntry> = {};
+
+    for (const ret of HISTORICAL_RETIREMENTS) {
+      if (state.retirementDecisions?.[ret.id] !== 'executed') continue;
+      const player = combinedPlayerMap[ret.playerId];
+      if (!player) continue;
+      const liveLoc = currentLocation[ret.playerId];
+      const retiredFromTeamId = liveLoc ? liveLoc.teamId : ret.teamId;
+      retiredByPlayerId[ret.playerId] = {
+        player,
+        retiredFromTeamId,
+        displayDate: ret.displayDate,
+        season: ret.season,
+        source: 'historical',
+        historicalRetirementId: ret.id,
+      };
+    }
+
+    for (const manual of Object.values(state.manualRetirements ?? {})) {
+      const player = combinedPlayerMap[manual.playerId];
+      if (!player) continue;
+      const liveLoc = currentLocation[manual.playerId];
+      const retiredFromTeamId = liveLoc ? liveLoc.teamId : manual.retiredFromTeamId;
+      retiredByPlayerId[manual.playerId] = {
+        player,
+        retiredFromTeamId,
+        displayDate: manual.displayDate,
+        season: manual.season,
+        source: 'manual',
+      };
+    }
+
+    for (const [playerId, retEntry] of Object.entries(retiredByPlayerId)) {
+      delete currentLocation[playerId];
+      const snap = snapshots[retEntry.retiredFromTeamId];
+      if (snap) {
+        snap.retiredPlayers.push(retEntry);
       }
     }
   }

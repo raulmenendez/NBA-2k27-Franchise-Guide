@@ -8,19 +8,23 @@ import { LeagueRostersView } from './components/LeagueRostersView';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PWAInstallButton } from './components/PWAInstallButton';
+import { RetirementQueueView } from './components/RetirementQueueView';
 import { Sidebar } from './components/Sidebar';
 import { TimelineView } from './components/TimelineView';
 import { ActiveTab, TopBar } from './components/TopBar';
 import { TradeQueueView } from './components/TradeQueueView';
 import { TransactionLogView } from './components/TransactionLogView';
+import { HISTORICAL_RETIREMENTS } from './data/historicalRetirements';
 import { usePWAInstall } from './hooks/usePWAInstall';
 import {
   CustomTrade,
   HistoricalTrade,
   LeagueLedgerState,
   Player,
+  RetiredPlayerEntry,
   TradeDecisionStatus,
 } from './types/nba';
+import { resolvePlayer } from './utils/rosterEngine';
 
 const STORAGE_KEY = 'jordan-era-trade-ledger-v3';
 const LEGACY_V2_STORAGE_KEY = 'jordan-era-trade-ledger-v2';
@@ -30,6 +34,9 @@ const DEFAULT_STATE: LeagueLedgerState = {
   activeSeason: '1991-92',
   decisions: {},
   decisionTimestamps: {},
+  retirementDecisions: {},
+  retirementTimestamps: {},
+  manualRetirements: {},
   customTrades: [],
   customPlayers: [],
   usingCustomBaseRoster: true,
@@ -45,6 +52,9 @@ function loadInitialState(): LeagueLedgerState {
         activeSeason: parsed.activeSeason ?? '1991-92',
         decisions: parsed.decisions ?? {},
         decisionTimestamps: parsed.decisionTimestamps ?? {},
+        retirementDecisions: parsed.retirementDecisions ?? {},
+        retirementTimestamps: parsed.retirementTimestamps ?? {},
+        manualRetirements: parsed.manualRetirements ?? {},
         customTrades: Array.isArray(parsed.customTrades) ? parsed.customTrades : [],
         customPlayers: Array.isArray(parsed.customPlayers) ? parsed.customPlayers : [],
         usingCustomBaseRoster: parsed.usingCustomBaseRoster ?? true,
@@ -69,6 +79,9 @@ function loadInitialState(): LeagueLedgerState {
       activeSeason: migratedActiveSeason,
       decisions,
       decisionTimestamps: parsed.decisionTimestamps ?? {},
+      retirementDecisions: parsed.retirementDecisions ?? {},
+      retirementTimestamps: parsed.retirementTimestamps ?? {},
+      manualRetirements: parsed.manualRetirements ?? {},
       customTrades: Array.isArray(parsed.customTrades) ? parsed.customTrades : [],
       customPlayers: Array.isArray(parsed.customPlayers) ? parsed.customPlayers : [],
       usingCustomBaseRoster: parsed.usingCustomBaseRoster ?? true,
@@ -200,6 +213,9 @@ export default function App() {
           activeSeason: parsed.activeSeason ?? '1991-92',
           decisions: parsed.decisions ?? {},
           decisionTimestamps: parsed.decisionTimestamps ?? {},
+          retirementDecisions: parsed.retirementDecisions ?? {},
+          retirementTimestamps: parsed.retirementTimestamps ?? {},
+          manualRetirements: parsed.manualRetirements ?? {},
           customTrades: Array.isArray(parsed.customTrades) ? parsed.customTrades : [],
           customPlayers: Array.isArray(parsed.customPlayers) ? parsed.customPlayers : [],
           usingCustomBaseRoster: parsed.usingCustomBaseRoster ?? true,
@@ -211,6 +227,98 @@ export default function App() {
       }
     };
     reader.readAsText(file);
+  };
+
+  const handleSetRetirementDecision = (
+    retirementId: string,
+    status: TradeDecisionStatus
+  ) => {
+    setState((prev) => {
+      const nextDecisions = { ...(prev.retirementDecisions ?? {}) };
+      const nextTimestamps = { ...(prev.retirementTimestamps ?? {}) };
+      if (status === 'pending') {
+        delete nextDecisions[retirementId];
+        delete nextTimestamps[retirementId];
+      } else {
+        nextDecisions[retirementId] = status;
+        nextTimestamps[retirementId] = new Date().toISOString();
+      }
+      return {
+        ...prev,
+        retirementDecisions: nextDecisions,
+        retirementTimestamps: nextTimestamps,
+      };
+    });
+  };
+
+  const handleManualRetirePlayer = (playerId: string, teamId: string) => {
+    const player = resolvePlayer(playerId, state.customPlayers);
+    const displayDate = new Date().toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+
+    setState((prev) => ({
+      ...prev,
+      manualRetirements: {
+        ...(prev.manualRetirements ?? {}),
+        [playerId]: {
+          playerId,
+          season: prev.activeSeason,
+          retiredFromTeamId: teamId,
+          displayDate,
+          note: `Manually retired from ${teamId} in ${prev.activeSeason}.`,
+        },
+      },
+      retirementTimestamps: {
+        ...(prev.retirementTimestamps ?? {}),
+        [`manual:${playerId}`]: new Date().toISOString(),
+      },
+    }));
+    setToastMessage(`Retired ${player ? player.name : playerId} from ${teamId}.`);
+  };
+
+  const handleRemoveManualRetirement = (playerId: string) => {
+    const player = resolvePlayer(playerId, state.customPlayers);
+    setState((prev) => {
+      const nextManual = { ...(prev.manualRetirements ?? {}) };
+      const nextTimestamps = { ...(prev.retirementTimestamps ?? {}) };
+      delete nextManual[playerId];
+      delete nextTimestamps[`manual:${playerId}`];
+      return {
+        ...prev,
+        manualRetirements: nextManual,
+        retirementTimestamps: nextTimestamps,
+      };
+    });
+    setToastMessage(`Restored ${player ? player.name : playerId} to active roster.`);
+  };
+
+  const handleRestoreRetiredPlayer = (entry: RetiredPlayerEntry) => {
+    setState((prev) => {
+      const nextManual = { ...(prev.manualRetirements ?? {}) };
+      const nextDecisions = { ...(prev.retirementDecisions ?? {}) };
+      const nextTimestamps = { ...(prev.retirementTimestamps ?? {}) };
+
+      delete nextManual[entry.player.id];
+      delete nextTimestamps[`manual:${entry.player.id}`];
+
+      for (const ret of HISTORICAL_RETIREMENTS) {
+        if (ret.playerId === entry.player.id && nextDecisions[ret.id] === 'executed') {
+          delete nextDecisions[ret.id];
+          delete nextTimestamps[ret.id];
+        }
+      }
+
+      return {
+        ...prev,
+        manualRetirements: nextManual,
+        retirementDecisions: nextDecisions,
+        retirementTimestamps: nextTimestamps,
+      };
+    });
+    setToastMessage(`Restored ${entry.player.name} to ${entry.retiredFromTeamId}.`);
   };
 
   const handleAddCustomPlayer = (player: Player) => {
@@ -295,6 +403,15 @@ export default function App() {
             />
           )}
 
+          {activeTab === 'retirements' && (
+            <RetirementQueueView
+              state={state}
+              selectedTeamFilter={selectedTeamFilter}
+              onClearTeamFilter={() => setSelectedTeamFilter('ALL')}
+              onSetRetirementDecision={handleSetRetirementDecision}
+            />
+          )}
+
           {activeTab === 'rosters' && (
             <LeagueRostersView
               state={state}
@@ -306,6 +423,8 @@ export default function App() {
               }}
               onAddCustomPlayer={handleAddCustomPlayer}
               onRemoveCustomPlayer={handleRemoveCustomPlayer}
+              onManualRetirePlayer={handleManualRetirePlayer}
+              onRestoreRetiredPlayer={handleRestoreRetiredPlayer}
             />
           )}
 
@@ -314,6 +433,8 @@ export default function App() {
               state={state}
               onSetDecision={handleSetDecision}
               onDeleteCustomTrade={handleDeleteCustomTrade}
+              onSetRetirementDecision={handleSetRetirementDecision}
+              onRemoveManualRetirement={handleRemoveManualRetirement}
               onGoToQueue={() => setActiveTab('queue')}
             />
           )}
@@ -358,7 +479,7 @@ export default function App() {
               Reset to 2K27 Starting Baseline?
             </h2>
             <p className="text-sm text-slate-600 leading-relaxed">
-              This clears all executed, skipped, and custom trade decisions and restores every franchise to its untouched 1991–92 2K27 Jordan Era starting roster.
+              This clears all executed, skipped, custom trade, and retirement decisions and restores every franchise to its untouched 1991–92 2K27 Jordan Era starting roster.
             </p>
             <div className="flex items-center justify-end gap-3 pt-2">
               <button
