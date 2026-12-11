@@ -1,0 +1,119 @@
+import { Check, ImagePlus, Loader2, Trash2, Upload } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { ERA } from '../data/era';
+import { usePrefs } from '../i18n/PreferencesContext';
+import { BulkImportResult, importLogosFromZip, useTeamLook } from '../teamLook';
+
+/**
+ * Button + feedback for importing team logos from a zip file.
+ * Lives in the Era Setup page.
+ */
+export function LogoImporter() {
+  const { t } = usePrefs();
+  const { bulkSetLogos, logoCount, clearAllLogos } = useTeamLook();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [importing, setImporting] = useState(false);
+  const [result, setResult] = useState<BulkImportResult | null>(null);
+
+  const handleFile = async (file?: File) => {
+    if (!file) return;
+    setImporting(true);
+    setResult(null);
+    try {
+      // Read current logos from localStorage to merge
+      let current: Record<string, string> = {};
+      try {
+        const raw = localStorage.getItem('team-crest-images-v1');
+        if (raw) current = JSON.parse(raw);
+      } catch { /* empty */ }
+
+      const { logos, result: r } = await importLogosFromZip(file, `${ERA.id}:`, current);
+      if (r.imported > 0) {
+        bulkSetLogos(logos);
+      }
+      setResult(r);
+    } catch (e) {
+      setResult({ imported: 0, skipped: [], error: String(e) });
+    } finally {
+      setImporting(false);
+    }
+  };
+
+  return (
+    <div className="space-y-2">
+      <input
+        ref={inputRef}
+        type="file"
+        accept=".zip"
+        className="hidden"
+        onChange={(e) => {
+          void handleFile(e.target.files?.[0]);
+          e.target.value = '';
+        }}
+      />
+
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          disabled={importing}
+          onClick={() => inputRef.current?.click()}
+          className="inline-flex items-center gap-1.5 px-3 py-2 min-h-10 sm:min-h-9 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 cursor-pointer disabled:opacity-50"
+        >
+          {importing ? (
+            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+          ) : (
+            <Upload className="w-3.5 h-3.5" />
+          )}
+          {t('Import team logos (.zip)')}
+        </button>
+
+        {logoCount > 0 && (
+          <>
+            <span className="text-xs text-slate-500">
+              <ImagePlus className="w-3.5 h-3.5 inline mr-1" />
+              {t('{n} logos loaded', { n: logoCount })}
+            </span>
+            <button
+              type="button"
+              onClick={clearAllLogos}
+              className="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-red-700 cursor-pointer"
+            >
+              <Trash2 className="w-3 h-3" />
+              {t('Remove all logos')}
+            </button>
+          </>
+        )}
+      </div>
+
+      {result && (
+        <div
+          className={`text-xs rounded-md px-3 py-2 ${
+            result.error
+              ? 'bg-red-50 text-red-700'
+              : result.imported > 0
+                ? 'bg-emerald-50 text-emerald-700'
+                : 'bg-amber-50 text-amber-700'
+          }`}
+        >
+          {result.error ? (
+            t('Error importing logos: {msg}', { msg: result.error })
+          ) : (
+            <>
+              <Check className="w-3.5 h-3.5 inline mr-1" />
+              {t('{n} logos imported successfully.', { n: result.imported })}
+              {result.skipped.length > 0 && (
+                <span className="ml-1 text-amber-600">
+                  {t('{n} files skipped (unrecognized team name).', { n: result.skipped.length })}
+                </span>
+              )}
+            </>
+          )}
+        </div>
+      )}
+
+      <p className="text-[11px] text-slate-500 leading-relaxed max-w-lg">
+        {t('Upload a .zip with one image per team (e.g. chicago-bulls.png). The images are saved on this device only and never uploaded to the server.')}
+      </p>
+    </div>
+  );
+}

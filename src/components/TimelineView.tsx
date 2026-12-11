@@ -12,6 +12,7 @@ import { LeagueLedgerState, SeasonId } from '../types/nba';
 import { PWAInstallButton } from './PWAInstallButton';
 import { automationSettings, eraControlSettings, GAME_SPEED_TIP, SettingRow, Tone } from '../data/eraSetup';
 import { DossierModal, usePrintDossier } from './EraDossier';
+import { LogoImporter } from './LogoImporter';
 
 type EraSetupSection = 'all' | 'league' | 'sliders' | 'retirements' | 'roadmap';
 
@@ -320,6 +321,17 @@ export function TimelineView({ state, onJumpToSeasonQueue }: TimelineViewProps) 
                   </div>
                 ))}
               </div>
+            </div>
+
+            {/* Team logos */}
+            <div className="p-4 sm:p-6 space-y-3 border-t border-slate-200">
+              <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+                <h3 className="font-display text-sm font-semibold text-slate-900">
+                  {t('C. Team Logos (Optional · Device Only)')}
+                </h3>
+                <span className="text-xs text-slate-500">{t('Stored on this device')}</span>
+              </div>
+              <LogoImporter />
             </div>
           </div>
         </section>
