@@ -478,4 +478,13 @@ export const ES: Record<string, string> = {
   "1995 International Signing (Lithuania)": "Fichaje internacional 1995 (Lituania)",
   "1993 #11 Overall Pick": "#11 del draft de 1993",
   "Undrafted · Signed NJN 1993": "No drafteado · Fichó por NJN en 1993",
+  "Import team logos (.zip)": "Importar logos de equipo (.zip)",
+  "{n} logos loaded": "{n} logos cargados",
+  "Remove all logos": "Eliminar todos los logos",
+  "Error importing logos: {msg}": "Error al importar logos: {msg}",
+  "{n} logos imported successfully.": "{n} logos importados correctamente.",
+  "{n} files skipped (unrecognized team name).": "{n} archivos omitidos (nombre de equipo no reconocido).",
+  "Upload a .zip with one image per team (e.g. chicago-bulls.png). The images are saved on this device only and never uploaded to the server.": "Sube un .zip con una imagen por equipo (p. ej. chicago-bulls.png). Las imágenes se guardan solo en este dispositivo y nunca se suben al servidor.",
+  "C. Team Logos (Optional · Device Only)": "C. Logos de equipo (opcional · solo en el dispositivo)",
+  "Stored on this device": "Se guarda en este dispositivo",
 };
