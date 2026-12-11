@@ -20,4 +20,16 @@ export const ERA_NOTES_ES: Record<SeasonId, string> = {
     'Grant Hill y McGrady a Orlando, Ben Wallace a Detroit, el traspaso a cuatro bandas de Ewing y Mutombo a los Sixers.',
   '2001-02':
     'Intercambio Kidd/Marbury, Bibby a los Kings, traspasos en el draft de Gasol y Brand, y el cambio Artest/Jalen Rose al cierre de mercado.',
+  '2003-04':
+    'Noche inaugural de la Era Kobe en NBA 2K27 (oct. 2003): Shaq, Kobe, Malone y Payton forman el superequipo de los Lakers mientras debutan LeBron, Carmelo, Bosh y Wade. Marbury vuelve a casa con los Knicks y Rasheed Wallace llega a Detroit para ganar el anillo.',
+  '2004-05':
+    'Shaq a Miami, T-Mac por Francis, la expansión de los Charlotte Bobcats, Vince Carter a New Jersey y Webber a Filadelfia; Nash gana el MVP en Phoenix.',
+  '2005-06':
+    'Kobe anota 81 puntos a Toronto, el traspaso a cinco bandas lleva a Antoine Walker y Jason Williams a Miami y los Heat de Wade ganan el anillo.',
+  '2006-07': 'Allen Iverson se une a Carmelo en Denver, LeBron llega a sus primeras Finales y los Spurs vuelven a ganar.',
+  '2007-08':
+    'Garnett y Ray Allen se unen a Pierce en Boston, Gasol a los Lakers, Shaq a Phoenix y Kidd vuelve a Dallas; Kobe gana el MVP y los Celtics, el anillo.',
+  '2008-09': 'Billups por Iverson cambia a Denver y Detroit; Kobe gana su cuarto anillo sin Shaq.',
+  '2009-10':
+    'Shaq a Cleveland, Vince Carter a Orlando y Richard Jefferson a San Antonio; los Lakers repiten ante Boston y cierran la Era Kobe.',
 };

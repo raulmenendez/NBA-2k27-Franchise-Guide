@@ -1,5 +1,5 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { SEASONS } from '../data/teams1992';
+import { SEASONS } from '../data/era';
 import { RetirementTier, SeasonId, TradeSignificance } from '../types/nba';
 import { ES } from './es';
 import { ERA_NOTES_ES } from './esData';
@@ -69,6 +69,7 @@ function pickEs(text: string): string {
     .replace(/\bDraft Rights\b/gi, 'derechos de draft')
     .replace(/\bfuture\b/gi, 'futura')
     .replace(/\bprotected\b/gi, 'protegida')
+    .replace(/\bconditional\b/gi, 'condicional')
     .replace(/\bcash\b/gi, 'dinero');
 }
 
@@ -77,6 +78,10 @@ function tradeTitleEs(text: string): string {
   let out = text;
   out = out
     .replace(/^(.+) Sign-and-Trade to (.+)$/, '$1 a $2 (sign-and-trade)')
+    .replace(/^(.+) Draft Rights to (.+)$/, 'Derechos de draft de $1 a $2')
+    .replace(/^(.+) (\d{4}) Expansion Draft$/, 'Draft de expansión $2 de los $1')
+    .replace(/ Back to /, ' vuelve a ')
+    .replace(/ to the /g, ' a los ')
     .replace(/^(.+) Salary Dump to (.+)$/, '$1 a $2 (descarga salarial)')
     .replace(/^(.+) (\d+)-Team Trade to (.+)$/, '$1 a $3 en traspaso a $2 bandas')
     .replace(/\((\d+)-Team Mega-Deal\)/, '(megatraspaso a $1 bandas)')
