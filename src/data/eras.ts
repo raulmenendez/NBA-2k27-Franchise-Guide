@@ -1,9 +1,10 @@
-import { HistoricalRetirement, HistoricalTrade, Player, SeasonId, Team } from '../types/nba';
+import { HistoricalRetirement, HistoricalSigning, HistoricalTrade, Player, SeasonId, Team } from '../types/nba';
 import { SEASON_SLIDER_PROFILES as JORDAN_SLIDERS, SeasonSliderProfile } from './gameplaySliders';
 import { HISTORICAL_RETIREMENTS as JORDAN_RETIREMENTS } from './historicalRetirements';
 import { HISTORICAL_TRADES as JORDAN_TRADES } from './historicalTrades';
 import { KOBE_SLIDER_PROFILES } from './kobe/gameplaySliders';
 import { KOBE_RETIREMENTS } from './kobe/historicalRetirements';
+import { KOBE_SIGNINGS } from './kobe/historicalSignings';
 import { KOBE_TRADES } from './kobe/historicalTrades';
 import { KOBE_PLAYER_MAP, KOBE_PLAYERS_DATABASE } from './kobe/rosters2003';
 import { KOBE_SEASONS, KOBE_TEAM_MAP, KOBE_TEAMS } from './kobe/teams2003';
@@ -29,6 +30,8 @@ export interface EraMeta {
   legacyStorageKeys: string[];
   /** Seasons whose trades/retirements are already researched. Others show "in preparation". */
   readySeasons: SeasonId[] | 'all';
+  /** Seasons whose free-agent signings are already researched. */
+  signingsReadySeasons: SeasonId[] | 'all';
   rosters: {
     kicker: string;
     title: string;
@@ -61,6 +64,7 @@ export interface EraDataset {
   playerMap: Record<string, Player>;
   trades: HistoricalTrade[];
   retirements: HistoricalRetirement[];
+  signings: HistoricalSigning[];
   sliders: SeasonSliderProfile[];
 }
 
@@ -75,6 +79,7 @@ const JORDAN: EraDataset = {
     storageKey: 'jordan-era-trade-ledger-v3',
     legacyStorageKeys: ['jordan-era-trade-ledger-v2', 'jordan-era-trade-ledger-v1'],
     readySeasons: 'all',
+    signingsReadySeasons: [],
     rosters: {
       kicker: 'NBA 2K27 Custom 1991–92 Start · Full Stars Included (27 Teams)',
       title: '2K27 Jordan Era Starting Rosters',
@@ -138,6 +143,7 @@ const JORDAN: EraDataset = {
   playerMap: JORDAN_PLAYER_MAP,
   trades: JORDAN_TRADES,
   retirements: JORDAN_RETIREMENTS,
+  signings: [],
   sliders: JORDAN_SLIDERS,
 };
 
@@ -152,6 +158,7 @@ const KOBE: EraDataset = {
     storageKey: 'kobe-era-trade-ledger-v1',
     legacyStorageKeys: [],
     readySeasons: ['2003-04', '2004-05'],
+    signingsReadySeasons: ['2003-04', '2004-05'],
     rosters: {
       kicker: 'NBA 2K27 Kobe Era Start · Official 2003–04 Rosters (29 Teams)',
       title: '2K27 Kobe Era Starting Rosters',
@@ -215,6 +222,7 @@ const KOBE: EraDataset = {
   playerMap: KOBE_PLAYER_MAP,
   trades: KOBE_TRADES,
   retirements: KOBE_RETIREMENTS,
+  signings: KOBE_SIGNINGS,
   sliders: KOBE_SLIDER_PROFILES,
 };
 
@@ -223,4 +231,8 @@ export const ERA_ORDER: EraId[] = ['jordan', 'kobe'];
 
 export function isSeasonReady(meta: EraMeta, season: SeasonId) {
   return meta.readySeasons === 'all' || meta.readySeasons.includes(season);
+}
+
+export function areSigningsReady(meta: EraMeta, season: SeasonId) {
+  return meta.signingsReadySeasons === 'all' || meta.signingsReadySeasons.includes(season);
 }

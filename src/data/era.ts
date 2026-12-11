@@ -1,4 +1,4 @@
-import { HistoricalRetirement, HistoricalTrade, Player, Team } from '../types/nba';
+import { HistoricalRetirement, HistoricalSigning, HistoricalTrade, Player, Team } from '../types/nba';
 import { SeasonSliderProfile } from './gameplaySliders';
 import { ERA_DATASETS, EraId, EraMeta, SeasonMeta } from './eras';
 
@@ -15,7 +15,11 @@ export let PLAYERS_DATABASE: Player[] = ERA_DATASETS.jordan.players;
 export let PLAYER_MAP: Record<string, Player> = ERA_DATASETS.jordan.playerMap;
 export let HISTORICAL_TRADES: HistoricalTrade[] = ERA_DATASETS.jordan.trades;
 export let HISTORICAL_RETIREMENTS: HistoricalRetirement[] = ERA_DATASETS.jordan.retirements;
+export let HISTORICAL_SIGNINGS: HistoricalSigning[] = ERA_DATASETS.jordan.signings;
 export let SEASON_SLIDER_PROFILES: SeasonSliderProfile[] = ERA_DATASETS.jordan.sliders;
+
+/** Pseudo team id for the free-agent pool. */
+export const FREE_AGENT_ID = 'FA';
 
 export function setActiveEra(id: EraId) {
   const d = ERA_DATASETS[id] ?? ERA_DATASETS.jordan;
@@ -27,5 +31,6 @@ export function setActiveEra(id: EraId) {
   PLAYER_MAP = d.playerMap;
   HISTORICAL_TRADES = d.trades;
   HISTORICAL_RETIREMENTS = d.retirements;
+  HISTORICAL_SIGNINGS = d.signings;
   SEASON_SLIDER_PROFILES = d.sliders;
 }
