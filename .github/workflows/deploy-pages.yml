@@ -1,4 +1,4 @@
-name: Deploy Jordan Era Ledger to GitHub Pages
+name: Deploy NBA 2K27 Franchise Guide to GitHub Pages
 
 on:
   push:

@@ -46,7 +46,7 @@ export function TopBar({
             }}
             className="font-display text-base sm:text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 truncate"
           >
-            Jordan Era Ledger
+            NBA 2K27 Franchise Guide
           </a>
         </div>
 

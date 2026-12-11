@@ -24,8 +24,8 @@ export default defineConfig(() => {
         ],
         manifest: {
           id: base,
-          name: 'Jordan Era Trade Ledger',
-          short_name: 'Jordan Era',
+          name: 'NBA 2K27 Franchise Guide',
+          short_name: '2K27 Guide',
           description:
             'Manual NBA 2K27 MyNBA Jordan Era (1991–2002) trade commissioner and live roster tracker.',
           theme_color: '#0f172a',

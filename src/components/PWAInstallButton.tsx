@@ -65,7 +65,7 @@ export function PWAInstallButton({ variant = 'full' }: PWAInstallButtonProps) {
                   Install on iPhone / iPad
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Use Jordan Era Ledger full-screen &amp; offline next to 2K27.
+                  Use NBA 2K27 Franchise Guide full-screen &amp; offline next to 2K27.
                 </p>
               </div>
               <button
