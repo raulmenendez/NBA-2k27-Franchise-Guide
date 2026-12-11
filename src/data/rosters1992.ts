@@ -451,6 +451,7 @@ export const PLAYERS_DATABASE: Player[] = [
   { id: 'jerry-stackhouse', name: 'Jerry Stackhouse', pos: 'SG', jersey: '42', originTeamId: 'PHI', entrySeason: '1995-96', roleNote: '1995 #3 Overall Pick' },
   { id: 'rasheed-wallace', name: 'Rasheed Wallace', pos: 'PF', jersey: '30', originTeamId: 'WAS', entrySeason: '1995-96', roleNote: '1995 #4 Overall Pick' },
   { id: 'damon-stoudamire', name: 'Damon Stoudamire', pos: 'PG', jersey: '20', originTeamId: 'TOR', entrySeason: '1995-96', roleNote: '1995 #7 Overall (TOR)' },
+  { id: 'bryant-reeves', name: 'Bryant Reeves', pos: 'C', jersey: '50', originTeamId: 'VAN', entrySeason: '1995-96', roleNote: '1995 #6 Overall (VAN)' },
   { id: 'brent-barry', name: 'Brent Barry', pos: 'SG', jersey: '31', originTeamId: 'DEN', entrySeason: '1995-96', roleNote: '1995 #15 Overall Pick' },
   { id: 'theo-ratliff', name: 'Theo Ratliff', pos: 'C', jersey: '42', originTeamId: 'DET', entrySeason: '1995-96', roleNote: '1995 #18 Overall Pick' },
   { id: 'michael-finley', name: 'Michael Finley', pos: 'SF', jersey: '4', originTeamId: 'PHX', entrySeason: '1995-96', roleNote: '1995 #21 Overall Pick' },

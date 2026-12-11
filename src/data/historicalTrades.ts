@@ -755,6 +755,31 @@ export const HISTORICAL_TRADES: HistoricalTrade[] = [
   // 1995–96 SEASON (Expansion: TOR & VAN + 72-10 Bulls)
   // =========================================================================
   {
+    id: 'trade-1995-expansion-draft',
+    date: '1995-06-24',
+    displayDate: 'Jun 24, 1995',
+    season: '1995-96',
+    title: 'Toronto Raptors & Vancouver Grizzlies 1995 Expansion Draft',
+    significance: 'Major',
+    teamsInvolved: ['TOR', 'VAN', 'CHI', 'DAL', 'POR', 'SAS', 'MIL', 'MIA', 'DET', 'NYK', 'WAS', 'CHA', 'IND', 'CLE', 'NJN', 'UTA'],
+    legs: [
+      {
+        receivingTeamId: 'TOR',
+        playersIn: ['bj-armstrong', 'doug-smith', 'jerome-kersey', 'willie-anderson', 'ed-pinckney', 'john-salley', 'oliver-miller'],
+        picksIn: [],
+      },
+      {
+        receivingTeamId: 'VAN',
+        playersIn: ['greg-anthony', 'larry-stewart', 'kenny-gattison', 'byron-scott', 'gerald-wilkins', 'benoit-benjamin', 'blue-edwards'],
+        picksIn: [],
+      },
+    ],
+    historicalImpact:
+      'Toronto (odd picks, 14 players) and Vancouver (even picks, 13 players) each took one unprotected player per team. Also selected but not tracked here: Tony Massenburg, Andrés Guibert, Keith Jennings, Dontonio Wingfield, Žan Tabak, Acie Earl and B.J. Tyler (TOR); Rodney Dent, Antonio Harvey, Reggie Slater, Trevor Ruffin, Derrick Phelps and Doug Edwards (VAN).',
+    nba2kExecutionNote:
+      'Run MyNBA’s Expansion Draft before the 1995 Draft (Toronto picks 1st). If your picks differ, execute this card with Edit & Apply to match the players you actually took. Then process B.J. Armstrong’s September trade to Golden State.',
+  },
+  {
     id: 'trade-1995-mcdyess-den',
     date: '1995-06-28',
     displayDate: 'Jun 28, 1995',
