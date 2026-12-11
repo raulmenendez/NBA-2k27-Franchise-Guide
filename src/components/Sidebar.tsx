@@ -8,7 +8,7 @@ import { LeagueLedgerState, SeasonId } from '../types/nba';
 import { usePrefs } from '../i18n/PreferencesContext';
 import { isTeamActiveInSeason } from '../utils/rosterEngine';
 import { PWAInstallButton } from './PWAInstallButton';
-import { LanguageToggle, ThemeToggle } from './TopBar';
+import { LanguageToggle, TextSizeToggle, ThemeToggle } from './TopBar';
 
 interface SidebarProps {
   state: LeagueLedgerState;
@@ -222,6 +222,7 @@ export function Sidebar({
         </button>
         <div className="sm:hidden flex items-center justify-between gap-2 pb-3 mb-1 border-b border-slate-100">
           <LanguageToggle tone="light" />
+          <TextSizeToggle tone="light" />
           <ThemeToggle tone="light" />
         </div>
         <div className="text-xs text-slate-500 mb-2">

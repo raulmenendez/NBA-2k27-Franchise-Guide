@@ -1,4 +1,5 @@
-import { Menu, Moon, Plus, Sun, X } from 'lucide-react';
+import { AArrowUp, Menu, Moon, Plus, Sun, X } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
 import { usePrefs } from '../i18n/PreferencesContext';
 
 export type ActiveTab = 'queue' | 'signings' | 'retirements' | 'rosters' | 'log' | 'timeline';
@@ -77,6 +78,57 @@ export function ThemeToggle({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
   );
 }
 
+type TextSize = 'normal' | 'large' | 'xlarge';
+const TEXT_SIZES: { id: TextSize; label: string }[] = [
+  { id: 'normal', label: 'A' },
+  { id: 'large', label: 'A+' },
+  { id: 'xlarge', label: 'A++' },
+];
+
+function applyTextSize(size: TextSize) {
+  const cl = document.documentElement.classList;
+  cl.remove('text-large', 'text-xlarge');
+  if (size !== 'normal') cl.add(`text-${size}`);
+  localStorage.setItem('ui-text-size', size);
+}
+
+export function TextSizeToggle({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
+  const { t } = usePrefs();
+  const [size, setSize] = useState<TextSize>(() => {
+    const s = localStorage.getItem('ui-text-size');
+    return s === 'large' || s === 'xlarge' ? s : 'normal';
+  });
+
+  const cycle = useCallback(() => {
+    const idx = TEXT_SIZES.findIndex((s) => s.id === size);
+    const next = TEXT_SIZES[(idx + 1) % TEXT_SIZES.length];
+    applyTextSize(next.id);
+    setSize(next.id);
+  }, [size]);
+
+  useEffect(() => {
+    applyTextSize(size);
+  }, []);
+
+  const label = TEXT_SIZES.find((s) => s.id === size)!.label;
+  return (
+    <button
+      type="button"
+      onClick={cycle}
+      aria-label={t('Text size: {size}', { size: label })}
+      title={t('Text size: {size}', { size: label })}
+      className={`inline-flex items-center justify-center gap-0.5 min-w-9 h-9 px-1.5 rounded-md cursor-pointer transition-colors text-xs font-bold ${
+        tone === 'dark'
+          ? 'text-brand-cream/80 hover:text-brand-cream hover:bg-brand-cream/10'
+          : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+      }`}
+    >
+      <AArrowUp className="w-4 h-4" />
+      {size !== 'normal' && <span className="text-[10px]">{label}</span>}
+    </button>
+  );
+}
+
 export function TopBar({
   activeTab,
   onSelectTab,
@@ -151,6 +203,7 @@ export function TopBar({
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <div className="hidden sm:flex items-center gap-1.5">
             <LanguageToggle />
+            <TextSizeToggle />
             <ThemeToggle />
           </div>
           <button
