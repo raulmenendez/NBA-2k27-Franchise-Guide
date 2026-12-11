@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { BackToTop } from './components/BackToTop';
 import {
   buildSeedFromHistoricalTrade,
   CustomTradeModal,
@@ -9,6 +10,7 @@ import { MobileBottomNav } from './components/MobileBottomNav';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { RetirementQueueView } from './components/RetirementQueueView';
+import { SigningQueueView } from './components/SigningQueueView';
 import { SeasonSwitcher } from './components/SeasonSwitcher';
 import { Sidebar } from './components/Sidebar';
 import { TimelineView } from './components/TimelineView';
@@ -24,6 +26,7 @@ import {
   LeagueLedgerState,
   Player,
   RetiredPlayerEntry,
+  RosterMove,
   SeasonId,
   TradeDecisionStatus,
 } from './types/nba';
@@ -41,6 +44,9 @@ function defaultState(): LeagueLedgerState {
     customPlayers: [],
     usingCustomBaseRoster: true,
     includePreTipoffTrades: false,
+    signingDecisions: {},
+    signingTimestamps: {},
+    rosterMoves: [],
   };
 }
 
@@ -60,6 +66,9 @@ function normalizeState(parsed: Partial<LeagueLedgerState>): LeagueLedgerState {
     customPlayers: Array.isArray(parsed.customPlayers) ? parsed.customPlayers : [],
     usingCustomBaseRoster: parsed.usingCustomBaseRoster ?? true,
     includePreTipoffTrades: Boolean(parsed.includePreTipoffTrades),
+    signingDecisions: parsed.signingDecisions ?? {},
+    signingTimestamps: parsed.signingTimestamps ?? {},
+    rosterMoves: Array.isArray(parsed.rosterMoves) ? parsed.rosterMoves : [],
   };
 }
 
@@ -311,6 +320,56 @@ export default function App() {
     setToastMessage(t('Added {player} to {team}.', { player: player.name, team: player.originTeamId }));
   };
 
+  const handleSetSigningDecision = (signingId: string, status: TradeDecisionStatus) => {
+    setState((prev) => {
+      const nextDecisions = { ...(prev.signingDecisions ?? {}) };
+      const nextTimestamps = { ...(prev.signingTimestamps ?? {}) };
+      if (status === 'pending') {
+        delete nextDecisions[signingId];
+        delete nextTimestamps[signingId];
+      } else {
+        nextDecisions[signingId] = status;
+        nextTimestamps[signingId] = new Date().toISOString();
+      }
+      return { ...prev, signingDecisions: nextDecisions, signingTimestamps: nextTimestamps };
+    });
+  };
+
+  const addRosterMove = (move: Omit<RosterMove, 'id' | 'createdAt' | 'season' | 'displayDate'>) => {
+    const now = new Date();
+    setState((prev) => ({
+      ...prev,
+      rosterMoves: [
+        ...(prev.rosterMoves ?? []),
+        {
+          ...move,
+          id: `move-${now.getTime()}-${move.playerId}`,
+          createdAt: now.toISOString(),
+          season: prev.activeSeason,
+          displayDate: formatDate(now.toISOString()),
+        },
+      ],
+    }));
+  };
+
+  const handleReleasePlayer = (playerId: string, teamId: string) => {
+    const player = resolvePlayer(playerId, state.customPlayers);
+    addRosterMove({ kind: 'release', playerId, teamId });
+    setToastMessage(t('Released {player} from {team} to free agency.', { player: player ? player.name : playerId, team: teamId }));
+  };
+
+  const handleSignFreeAgent = (playerId: string, teamId: string, basedOnSigningId?: string) => {
+    const player = resolvePlayer(playerId, state.customPlayers);
+    addRosterMove({ kind: 'sign', playerId, teamId, basedOnSigningId });
+    if (basedOnSigningId) handleSetSigningDecision(basedOnSigningId, 'skipped');
+    setToastMessage(t('Signed {player} with {team}.', { player: player ? player.name : playerId, team: teamId }));
+  };
+
+  const handleRemoveRosterMove = (moveId: string) => {
+    setState((prev) => ({ ...prev, rosterMoves: (prev.rosterMoves ?? []).filter((m) => m.id !== moveId) }));
+    setToastMessage(t('Undid roster move and recalculated rosters.'));
+  };
+
   const handleRemoveCustomPlayer = (playerId: string) => {
     setState((prev) => ({
       ...prev,
@@ -347,6 +406,10 @@ export default function App() {
           onExportJson={handleExportJson}
           onImportJson={handleImportJson}
           onResetLedger={() => setResetConfirmOpen(true)}
+          onOpenEraSetup={() => {
+            setActiveTab('timeline');
+            setMobileMenuOpen(false);
+          }}
           isOpenMobile={mobileMenuOpen}
           onCloseMobile={() => setMobileMenuOpen(false)}
         />
@@ -389,6 +452,16 @@ export default function App() {
             />
           )}
 
+          {activeTab === 'signings' && (
+            <SigningQueueView
+              state={state}
+              selectedTeamFilter={selectedTeamFilter}
+              onClearTeamFilter={() => setSelectedTeamFilter('ALL')}
+              onSetSigningDecision={handleSetSigningDecision}
+              onSignElsewhere={handleSignFreeAgent}
+            />
+          )}
+
           {activeTab === 'retirements' && (
             <RetirementQueueView
               state={state}
@@ -410,6 +483,8 @@ export default function App() {
               onAddCustomPlayer={handleAddCustomPlayer}
               onRemoveCustomPlayer={handleRemoveCustomPlayer}
               onManualRetirePlayer={handleManualRetirePlayer}
+              onReleasePlayer={handleReleasePlayer}
+              onSignFreeAgent={handleSignFreeAgent}
               onRestoreRetiredPlayer={handleRestoreRetiredPlayer}
             />
           )}
@@ -421,6 +496,8 @@ export default function App() {
               onDeleteCustomTrade={handleDeleteCustomTrade}
               onSetRetirementDecision={handleSetRetirementDecision}
               onRemoveManualRetirement={handleRemoveManualRetirement}
+              onSetSigningDecision={handleSetSigningDecision}
+              onRemoveRosterMove={handleRemoveRosterMove}
               onGoToQueue={() => setActiveTab('queue')}
             />
           )}
@@ -487,6 +564,8 @@ export default function App() {
         </div>
       )}
 
+      <BackToTop />
+
       {/* Offline Connectivity Banner */}
       <OfflineIndicator />
 
@@ -494,7 +573,7 @@ export default function App() {
       {toastMessage && (
         <div
           role="status"
-          className="fixed bottom-20 lg:bottom-5 right-4 sm:right-5 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-md text-xs font-medium shadow-sm"
+          className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] lg:bottom-5 left-4 right-20 lg:left-auto lg:right-5 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-md text-xs font-medium shadow-sm"
         >
           {toastMessage}
         </div>
