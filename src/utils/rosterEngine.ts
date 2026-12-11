@@ -1,9 +1,17 @@
-import { HISTORICAL_RETIREMENTS } from '../data/era';
-import { HISTORICAL_TRADES } from '../data/era';
-import { PLAYER_MAP, PLAYERS_DATABASE } from '../data/era';
-import { ERA, SEASONS, TEAMS } from '../data/era';
+import {
+  ERA,
+  FREE_AGENT_ID,
+  HISTORICAL_RETIREMENTS,
+  HISTORICAL_SIGNINGS,
+  HISTORICAL_TRADES,
+  PLAYER_MAP,
+  PLAYERS_DATABASE,
+  SEASONS,
+  TEAMS,
+} from '../data/era';
 import {
   DepartedPlayerEntry,
+  FreeAgentEntry,
   LeagueLedgerState,
   Player,
   RetiredPlayerEntry,
@@ -29,24 +37,33 @@ export function isTeamActiveInSeason(teamId: string, activeSeason: SeasonId): bo
   return isSeasonIncluded(team.expansionSeason, activeSeason);
 }
 
-export function resolvePlayer(
-  playerId: string,
-  customPlayers?: Player[]
-): Player | undefined {
+export function resolvePlayer(playerId: string, customPlayers?: Player[]): Player | undefined {
   if (PLAYER_MAP[playerId]) return PLAYER_MAP[playerId];
   return customPlayers?.find((p) => p.id === playerId);
 }
 
+type MoveVia = 'trade' | 'signing' | 'release';
+
+interface Location {
+  teamId: string; // FREE_AGENT_ID for the free-agent pool
+  status: RosterPlayerEntry['status'];
+  acquiredFromTeamId?: string;
+  acquiredTradeTitle?: string;
+  acquiredDate?: string;
+}
+
+interface LeagueComputation {
+  snapshots: Record<string, TeamRosterSnapshot>;
+  freeAgents: FreeAgentEntry[];
+}
+
 /**
- * Computes the live league rosters without ever mutating the active era's immutable 2K27 baseline.
- * Starts from the era's Opening Night rosters (plus any custom roster players added by the user),
- * adds draftees up through `activeSeason`, applies all executed historical + custom trades,
- * and removes players retired via the Historical Retirement Queue or manual team retirement.
+ * Computes the live league without ever mutating the active era's immutable 2K27 baseline.
+ * Starts from Opening Night rosters (plus custom players), adds draftees and free agents up
+ * through `activeSeason`, applies every executed trade, signing and manual roster move in date
+ * order, then removes retired players (unless a later signing brought them back).
  */
-export function computeLeagueRosters(
-  state: LeagueLedgerState,
-  mode: 'live' | 'baseline-2k27' = 'live'
-): Record<string, TeamRosterSnapshot> {
+function computeLeague(state: LeagueLedgerState, mode: 'live' | 'baseline-2k27'): LeagueComputation {
   const customPlayers = state.customPlayers ?? [];
   const allPlayers: Player[] = [...PLAYERS_DATABASE, ...customPlayers];
   const combinedPlayerMap: Record<string, Player> = {
@@ -55,88 +72,79 @@ export function computeLeagueRosters(
   };
 
   const snapshots: Record<string, TeamRosterSnapshot> = {};
-
   for (const team of TEAMS) {
-    snapshots[team.id] = {
-      team,
-      activePlayers: [],
-      departedPlayers: [],
-      retiredPlayers: [],
-      draftPicksAcquired: [],
-    };
+    snapshots[team.id] = { team, activePlayers: [], departedPlayers: [], retiredPlayers: [], draftPicksAcquired: [] };
   }
 
-  const currentLocation: Record<
-    string,
-    {
-      teamId: string;
-      status: RosterPlayerEntry['status'];
-      acquiredFromTeamId?: string;
-      acquiredTradeTitle?: string;
-      acquiredDate?: string;
-    }
-  > = {};
+  const executedSignings = HISTORICAL_SIGNINGS.filter((s) => state.signingDecisions?.[s.id] === 'executed');
+  const rosterMoves = state.rosterMoves ?? [];
+
+  const currentLocation: Record<string, Location> = {};
+  const poolInfo: Record<string, { previousTeamId?: string; since?: string; reason: FreeAgentEntry['reason'] }> = {};
 
   for (const player of allPlayers) {
     if (mode === 'baseline-2k27') {
-      if (player.entrySeason === ERA.startSeason) {
-        currentLocation[player.id] = {
-          teamId: player.originTeamId,
-          status: 'original-2k27',
-        };
+      if (player.entrySeason === ERA.startSeason && player.originTeamId !== FREE_AGENT_ID) {
+        currentLocation[player.id] = { teamId: player.originTeamId, status: 'original-2k27' };
       }
       continue;
     }
 
-    const activeIdx = seasonIndex(state.activeSeason);
-    const entryIdx = seasonIndex(player.entrySeason);
-    const inSeason = entryIdx <= activeIdx;
-
-    const movedInExecutedTrade =
+    const inSeason = seasonIndex(player.entrySeason) <= seasonIndex(state.activeSeason);
+    const moved =
       HISTORICAL_TRADES.some(
-        (t) =>
-          state.decisions[t.id] === 'executed' &&
-          t.legs.some((leg) => leg.playersIn.includes(player.id))
+        (t) => state.decisions[t.id] === 'executed' && t.legs.some((leg) => leg.playersIn.includes(player.id))
       ) ||
-      state.customTrades.some((ct) =>
-        ct.legs.some((leg) => leg.playersIn.includes(player.id))
-      );
+      state.customTrades.some((ct) => ct.legs.some((leg) => leg.playersIn.includes(player.id))) ||
+      executedSignings.some((s) => s.playerId === player.id) ||
+      rosterMoves.some((m) => m.playerId === player.id);
 
-    if (inSeason || movedInExecutedTrade) {
+    if (inSeason || moved) {
       currentLocation[player.id] = {
         teamId: player.originTeamId,
         status: player.entrySeason === ERA.startSeason ? 'original-2k27' : 'drafted-later',
       };
+      if (player.originTeamId === FREE_AGENT_ID) poolInfo[player.id] = { reason: 'unsigned' };
     }
   }
 
+  // Latest date at which each player was signed (to undo an earlier retirement = comeback).
+  const lastSigningDate: Record<string, string> = {};
+
   if (mode === 'live') {
-    type UnifiedTx = {
+    type Tx = {
       sortDate: string;
       displayDate: string;
       title: string;
+      via: MoveVia;
       legs: { receivingTeamId: string; playersIn: string[]; picksIn: string[] }[];
     };
-
-    const transactions: UnifiedTx[] = [];
+    const transactions: Tx[] = [];
 
     for (const trade of HISTORICAL_TRADES) {
       if (state.decisions[trade.id] === 'executed') {
-        transactions.push({
-          sortDate: trade.date,
-          displayDate: trade.displayDate,
-          title: trade.title,
-          legs: trade.legs,
-        });
+        transactions.push({ sortDate: trade.date, displayDate: trade.displayDate, title: trade.title, via: 'trade', legs: trade.legs });
       }
     }
-
     for (const ct of state.customTrades) {
+      transactions.push({ sortDate: ct.createdAt, displayDate: ct.displayDate, title: ct.title, via: 'trade', legs: ct.legs });
+    }
+    for (const s of executedSignings) {
       transactions.push({
-        sortDate: ct.createdAt,
-        displayDate: ct.displayDate,
-        title: ct.title,
-        legs: ct.legs,
+        sortDate: s.date,
+        displayDate: s.displayDate,
+        title: s.id,
+        via: 'signing',
+        legs: [{ receivingTeamId: s.toTeamId, playersIn: [s.playerId], picksIn: [] }],
+      });
+    }
+    for (const m of rosterMoves) {
+      transactions.push({
+        sortDate: m.createdAt,
+        displayDate: m.displayDate,
+        title: m.id,
+        via: m.kind === 'release' ? 'release' : 'signing',
+        legs: [{ receivingTeamId: m.kind === 'release' ? FREE_AGENT_ID : m.teamId, playersIn: [m.playerId], picksIn: [] }],
       });
     }
 
@@ -144,11 +152,12 @@ export function computeLeagueRosters(
 
     for (const tx of transactions) {
       for (const leg of tx.legs) {
+        const toPool = leg.receivingTeamId === FREE_AGENT_ID;
         const destSnap = snapshots[leg.receivingTeamId];
-        if (!destSnap) continue;
+        if (!destSnap && !toPool) continue;
 
-        for (const pick of leg.picksIn) {
-          destSnap.draftPicksAcquired.push(`${pick} (${tx.displayDate})`);
+        if (destSnap) {
+          for (const pick of leg.picksIn) destSnap.draftPicksAcquired.push(`${pick} (${tx.displayDate})`);
         }
 
         for (const playerId of leg.playersIn) {
@@ -159,28 +168,32 @@ export function computeLeagueRosters(
           const fromTeamId = prev ? prev.teamId : player.originTeamId;
 
           if (fromTeamId && fromTeamId !== leg.receivingTeamId && snapshots[fromTeamId]) {
-            const existingDepIdx = snapshots[fromTeamId].departedPlayers.findIndex(
-              (d) => d.player.id === playerId
-            );
+            const deps = snapshots[fromTeamId].departedPlayers;
             const depEntry: DepartedPlayerEntry = {
               player,
               tradedToTeamId: leg.receivingTeamId,
+              via: tx.via,
               tradeTitle: tx.title,
               tradeDate: tx.displayDate,
             };
-            if (existingDepIdx >= 0) {
-              snapshots[fromTeamId].departedPlayers[existingDepIdx] = depEntry;
-            } else {
-              snapshots[fromTeamId].departedPlayers.push(depEntry);
-            }
+            const i = deps.findIndex((d) => d.player.id === playerId);
+            if (i >= 0) deps[i] = depEntry;
+            else deps.push(depEntry);
           }
 
+          if (tx.via === 'signing') lastSigningDate[playerId] = tx.sortDate;
+
+          if (toPool) {
+            currentLocation[playerId] = { teamId: FREE_AGENT_ID, status: 'signed-free-agent' };
+            poolInfo[playerId] = { previousTeamId: fromTeamId, since: tx.displayDate, reason: 'released' };
+            continue;
+          }
+
+          delete poolInfo[playerId];
+          const isHome = player.entrySeason === ERA.startSeason && leg.receivingTeamId === player.originTeamId;
           currentLocation[playerId] = {
             teamId: leg.receivingTeamId,
-            status:
-              player.entrySeason === ERA.startSeason && leg.receivingTeamId === player.originTeamId
-                ? 'original-2k27'
-                : 'acquired-via-trade',
+            status: isHome ? 'original-2k27' : tx.via === 'signing' ? 'signed-free-agent' : 'acquired-via-trade',
             acquiredFromTeamId: fromTeamId,
             acquiredTradeTitle: tx.title,
             acquiredDate: tx.displayDate,
@@ -189,15 +202,16 @@ export function computeLeagueRosters(
       }
     }
 
-    // Apply executed Historical Retirements & Manual Team Retirements
+    // Retirements (historical + manual). A signing dated after a historical retirement is a comeback.
     const retiredByPlayerId: Record<string, RetiredPlayerEntry> = {};
 
     for (const ret of HISTORICAL_RETIREMENTS) {
       if (state.retirementDecisions?.[ret.id] !== 'executed') continue;
       const player = combinedPlayerMap[ret.playerId];
       if (!player) continue;
+      if (lastSigningDate[ret.playerId] && lastSigningDate[ret.playerId] > ret.date) continue;
       const liveLoc = currentLocation[ret.playerId];
-      const retiredFromTeamId = liveLoc ? liveLoc.teamId : ret.teamId;
+      const retiredFromTeamId = liveLoc && liveLoc.teamId !== FREE_AGENT_ID ? liveLoc.teamId : ret.teamId;
       retiredByPlayerId[ret.playerId] = {
         player,
         retiredFromTeamId,
@@ -212,7 +226,7 @@ export function computeLeagueRosters(
       const player = combinedPlayerMap[manual.playerId];
       if (!player) continue;
       const liveLoc = currentLocation[manual.playerId];
-      const retiredFromTeamId = liveLoc ? liveLoc.teamId : manual.retiredFromTeamId;
+      const retiredFromTeamId = liveLoc && liveLoc.teamId !== FREE_AGENT_ID ? liveLoc.teamId : manual.retiredFromTeamId;
       retiredByPlayerId[manual.playerId] = {
         player,
         retiredFromTeamId,
@@ -224,19 +238,24 @@ export function computeLeagueRosters(
 
     for (const [playerId, retEntry] of Object.entries(retiredByPlayerId)) {
       delete currentLocation[playerId];
-      const snap = snapshots[retEntry.retiredFromTeamId];
-      if (snap) {
-        snap.retiredPlayers.push(retEntry);
-      }
+      delete poolInfo[playerId];
+      snapshots[retEntry.retiredFromTeamId]?.retiredPlayers.push(retEntry);
     }
   }
 
+  const freeAgents: FreeAgentEntry[] = [];
   const posRank: Record<string, number> = { PG: 1, SG: 2, SF: 3, PF: 4, C: 5 };
+
   for (const [playerId, loc] of Object.entries(currentLocation)) {
     const player = combinedPlayerMap[playerId];
+    if (!player) continue;
+    if (loc.teamId === FREE_AGENT_ID) {
+      const info = poolInfo[playerId] ?? { reason: 'unsigned' as const };
+      freeAgents.push({ player, ...info });
+      continue;
+    }
     const snap = snapshots[loc.teamId];
-    if (!player || !snap) continue;
-
+    if (!snap) continue;
     snap.activePlayers.push({
       player,
       status: loc.status,
@@ -258,5 +277,31 @@ export function computeLeagueRosters(
     });
   }
 
-  return snapshots;
+  freeAgents.sort(
+    (a, b) => (posRank[a.player.pos] ?? 9) - (posRank[b.player.pos] ?? 9) || a.player.name.localeCompare(b.player.name)
+  );
+
+  return { snapshots, freeAgents };
+}
+
+export function computeLeagueRosters(
+  state: LeagueLedgerState,
+  mode: 'live' | 'baseline-2k27' = 'live'
+): Record<string, TeamRosterSnapshot> {
+  return computeLeague(state, mode).snapshots;
+}
+
+export function computeFreeAgentPool(state: LeagueLedgerState): FreeAgentEntry[] {
+  return computeLeague(state, 'live').freeAgents;
+}
+
+/** Live team of every active player (free agents map to FREE_AGENT_ID). */
+export function computePlayerLocations(state: LeagueLedgerState): Record<string, string> {
+  const { snapshots, freeAgents } = computeLeague(state, 'live');
+  const map: Record<string, string> = {};
+  for (const [teamId, snap] of Object.entries(snapshots)) {
+    for (const entry of snap.activePlayers) map[entry.player.id] = teamId;
+  }
+  for (const fa of freeAgents) map[fa.player.id] = FREE_AGENT_ID;
+  return map;
 }
