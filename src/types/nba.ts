@@ -14,7 +14,15 @@ export type SeasonId =
   | '1998-99'
   | '1999-00'
   | '2000-01'
-  | '2001-02';
+  | '2001-02'
+  // Kobe Era (NBA 2K27 MyNBA Eras: 2003–2010)
+  | '2003-04'
+  | '2004-05'
+  | '2005-06'
+  | '2006-07'
+  | '2007-08'
+  | '2008-09'
+  | '2009-10';
 
 export type TradeSignificance = 'Blockbuster' | 'Major' | 'Notable';
 
