@@ -1,4 +1,4 @@
-import { ArrowRight, Layers, Sliders, UserMinus, Wrench } from 'lucide-react';
+import { ArrowRight, FileText, Gauge, Layers, Printer, Sliders, UserMinus, Wrench } from 'lucide-react';
 import { ReactNode, useEffect, useState } from 'react';
 import { SliderSetting } from '../data/gameplaySliders';
 import { SEASON_SLIDER_PROFILES } from '../data/era';
@@ -10,6 +10,8 @@ import { usePrefs } from '../i18n/PreferencesContext';
 import { Rich } from '../i18n/Rich';
 import { LeagueLedgerState, SeasonId } from '../types/nba';
 import { PWAInstallButton } from './PWAInstallButton';
+import { automationSettings, eraControlSettings, GAME_SPEED_TIP, SettingRow, Tone } from '../data/eraSetup';
+import { DossierModal, usePrintDossier } from './EraDossier';
 
 type EraSetupSection = 'all' | 'league' | 'sliders' | 'retirements' | 'roadmap';
 
@@ -26,86 +28,83 @@ const SECTION_TABS: { id: EraSetupSection; label: string }[] = [
   { id: 'roadmap', label: '4. Season Roadmap' },
 ];
 
-type Tone = 'off' | 'on' | 'neutral';
-
-const CONTROL_SETTINGS: { menu: string; setting: string; value: string; tone: Tone; why: string }[] = [
-  {
-    menu: 'Trade',
-    setting: 'CPU Trades',
-    value: 'OFF',
-    tone: 'off',
-    why: 'Completely blocks AI-to-AI trades so teams never swap away stars, role players, or draft picks without you.',
-  },
-  {
-    menu: 'Trade',
-    setting: 'Trade Override',
-    value: 'ON',
-    tone: 'on',
-    why: 'Forces every historical 2-team or 3-team deal through regardless of AI trade logic or team interest.',
-  },
-  {
-    menu: 'Trade',
-    setting: 'Trade Approval',
-    value: 'ON',
-    tone: 'on',
-    why: 'Commissioner safety gate—even if CPU Trades are toggled on later, every proposed trade requires your approval.',
-  },
-  {
-    menu: 'Trade',
-    setting: 'Financial Trade Rules',
-    value: 'OFF',
-    tone: 'neutral',
-    why: 'Prevents salary-matching percentages and base-year exceptions from blocking real 1990s contracts and lopsided deals.',
-  },
-  {
-    menu: 'Trade',
-    setting: 'Recently Signed / Drafted Locks',
-    value: 'OFF',
-    tone: 'neutral',
-    why: 'Disables 30-day/60-day & Dec 15 waits so draft-night swaps (Webber/Penny, Kobe/Divac) execute immediately.',
-  },
-  {
-    menu: 'Trade',
-    setting: 'Stepien Rule',
-    value: 'OFF',
-    tone: 'neutral',
-    why: 'Prevents future consecutive first-round pick restrictions from rejecting multi-pick historical trades.',
-  },
-  {
-    menu: 'Trade',
-    setting: 'Trade Deadline',
-    value: 'ON (Historical)',
-    tone: 'neutral',
-    why: 'Keeps February deadlines authentic; temporarily set OFF only if you need to process a missed deal after the deadline.',
-  },
-];
-
-/** Settings rows whose wording depends on the active era. */
-function eraControlSettings(): typeof CONTROL_SETTINGS {
-  return [
-    ...CONTROL_SETTINGS,
-    {
-      menu: 'Team',
-      setting: 'User Team Control',
-      value: ERA.guide.teamControlValue,
-      tone: 'neutral',
-      why: 'Full commissioner control for trades, releases, and retirements; keep CPU Auto-Manage ON for Lineups/Scouting if desired.',
-    },
-    {
-      menu: 'Rules',
-      setting: 'Rule Changes & Expansion',
-      value: 'Manual / Approve',
-      tone: 'neutral',
-      why: ERA.guide.rulesWhy,
-    },
-  ];
-}
-
 const TONE_CLASS: Record<Tone, string> = {
   off: 'text-red-700',
   on: 'text-emerald-700',
   neutral: 'text-slate-900',
 };
+
+function SettingsBlock({
+  title,
+  path,
+  rows,
+  showMenu = false,
+}: {
+  title: string;
+  path: string;
+  rows: (SettingRow & { whyVars?: Record<string, string> })[];
+  showMenu?: boolean;
+}) {
+  const { t } = usePrefs();
+  return (
+    <div className="pt-4 border-t border-slate-100 space-y-3">
+      <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+        <h4 className="font-display text-xs font-semibold text-slate-900 tracking-wide">{title}</h4>
+        <span className="font-mono text-[11px] text-slate-500">{path}</span>
+      </div>
+
+      {/* Phone: stacked */}
+      <ul className="sm:hidden divide-y divide-slate-100 border-y border-slate-100">
+        {rows.map((row) => (
+          <li key={row.setting} className="py-3">
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="text-sm font-medium text-slate-900">
+                {row.setting}
+                {showMenu && <span className="ml-1.5 text-[11px] font-normal text-slate-500">{t(row.menu)}</span>}
+              </span>
+              <span className={`font-mono text-xs font-semibold shrink-0 text-right ${TONE_CLASS[row.tone]}`}>
+                {t(row.value)}
+              </span>
+            </div>
+            <p className="mt-1 text-xs text-slate-600 leading-relaxed">
+              <Rich text={t(row.why, row.whyVars)} />
+            </p>
+          </li>
+        ))}
+      </ul>
+
+      {/* Tablet+: table */}
+      <div className="hidden sm:block overflow-x-auto -mx-6 px-6">
+        <table className="w-full text-left border-collapse">
+          <thead>
+            <tr className="border-b border-slate-200 text-[11px] font-semibold text-slate-500 tracking-wide uppercase">
+              {showMenu && <th className="py-2 pr-3 whitespace-nowrap">{t('Menu')}</th>}
+              <th className={`py-2 ${showMenu ? 'px-3' : 'pr-3'} whitespace-nowrap`}>{t('MyNBA Setting')}</th>
+              <th className="py-2 px-3 whitespace-nowrap">{t('Recommended Value')}</th>
+              <th className="py-2 pl-3">{t('Why It Keeps Total Control')}</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100 text-xs">
+            {rows.map((row) => (
+              <tr key={row.setting} className="hover:bg-slate-50/70">
+                {showMenu && <td className="py-2.5 pr-3 text-slate-500 whitespace-nowrap align-top">{t(row.menu)}</td>}
+                <td className={`py-2.5 ${showMenu ? 'px-3' : 'pr-3'} font-medium text-slate-900 whitespace-nowrap align-top`}>
+                  {row.setting}
+                </td>
+                <td className={`py-2.5 px-3 font-mono font-semibold whitespace-nowrap align-top ${TONE_CLASS[row.tone]}`}>
+                  {t(row.value)}
+                </td>
+                <td className="py-2.5 pl-3 text-slate-600 leading-relaxed align-top">
+                  <Rich text={t(row.why, row.whyVars)} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
 
 function StepBlock({ step, title, children }: { step: string; title: string; children: ReactNode }) {
   return (
@@ -145,6 +144,8 @@ function SectionHeader({
 export function TimelineView({ state, onJumpToSeasonQueue }: TimelineViewProps) {
   const { t, seasonLabel, seasonShort, eraNote, tradeTitle } = usePrefs();
   const [activeSection, setActiveSection] = useState<EraSetupSection>('all');
+  const [dossierOpen, setDossierOpen] = useState(false);
+  const { print, portal: printPortal } = usePrintDossier();
 
   const defaultSliderSeason: SeasonId =
     state.activeSeason === '1992-offseason' ? '1992-93' : state.activeSeason;
@@ -181,6 +182,8 @@ export function TimelineView({ state, onJumpToSeasonQueue }: TimelineViewProps) 
 
   return (
     <div className="space-y-8">
+      <DossierModal open={dossierOpen} onClose={() => setDossierOpen(false)} onPrint={print} />
+      {printPortal}
       {/* Page Header */}
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
@@ -195,7 +198,23 @@ export function TimelineView({ state, onJumpToSeasonQueue }: TimelineViewProps) 
               {t('Organized step-by-step from pre-save roster settings and annual draft classes to gameplay sliders, player retirements, and your decade roadmap.')}
             </p>
           </div>
-          <div className="shrink-0">
+          <div className="shrink-0 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setDossierOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3 py-2 min-h-10 sm:min-h-9 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 cursor-pointer"
+            >
+              <FileText className="w-3.5 h-3.5" />
+              {t('Printable Dossier')}
+            </button>
+            <button
+              type="button"
+              onClick={print}
+              className="inline-flex items-center gap-1.5 px-3 py-2 min-h-10 sm:min-h-9 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 cursor-pointer"
+            >
+              <Printer className="w-3.5 h-3.5" />
+              {t('Export PDF')}
+            </button>
             <PWAInstallButton variant="compact" />
           </div>
         </div>
@@ -250,7 +269,7 @@ export function TimelineView({ state, onJumpToSeasonQueue }: TimelineViewProps) 
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-3 border-t border-slate-100">
                 <StepBlock step={t(g.step1Label)} title={t(g.step1Title)}>
-                  {t(g.step1Body)}
+                  <Rich text={t(g.step1Body)} />
                 </StepBlock>
                 <StepBlock step={t('Step 2 · Prevent CPU Chaos')} title={t('Enable Trade Override & Approval')}>
                   <Rich text={t('In **MyNBA Settings > Trade**, turn **Trade Override ON** and **Trade Approval ON** (or turn CPU Trades OFF). This stops AI teams from making random swaps while letting you force exact real-life trades.')} />
@@ -261,58 +280,19 @@ export function TimelineView({ state, onJumpToSeasonQueue }: TimelineViewProps) 
               </div>
 
               {/* Control settings */}
-              <div className="pt-4 border-t border-slate-100 space-y-3">
-                <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
-                  <h4 className="font-display text-xs font-semibold text-slate-900 tracking-wide">
-                    {t('Trade & Commissioner Control Settings (Prevent CPU-CPU Trades)')}
-                  </h4>
-                  <span className="font-mono text-[11px] text-slate-500">MyNBA Settings &gt; Trade / League</span>
-                </div>
+              <SettingsBlock
+                title={t('Trade & Commissioner Control Settings (Prevent CPU-CPU Trades)')}
+                path="MyNBA Settings > Trade / League"
+                rows={controlSettings}
+                showMenu
+              />
 
-                {/* Phone: stacked */}
-                <ul className="sm:hidden divide-y divide-slate-100 border-y border-slate-100">
-                  {controlSettings.map((row) => (
-                    <li key={row.setting} className="py-3">
-                      <div className="flex items-baseline justify-between gap-3">
-                        <span className="text-sm font-medium text-slate-900">
-                          {row.setting}
-                          <span className="ml-1.5 text-[11px] font-normal text-slate-500">{t(row.menu)}</span>
-                        </span>
-                        <span className={`font-mono text-xs font-semibold shrink-0 ${TONE_CLASS[row.tone]}`}>
-                          {t(row.value)}
-                        </span>
-                      </div>
-                      <p className="mt-1 text-xs text-slate-600 leading-relaxed">{t(row.why)}</p>
-                    </li>
-                  ))}
-                </ul>
-
-                {/* Tablet+: table */}
-                <div className="hidden sm:block overflow-x-auto -mx-6 px-6">
-                  <table className="w-full text-left border-collapse">
-                    <thead>
-                      <tr className="border-b border-slate-200 text-[11px] font-semibold text-slate-500 tracking-wide uppercase">
-                        <th className="py-2 pr-3 whitespace-nowrap">{t('Menu')}</th>
-                        <th className="py-2 px-3 whitespace-nowrap">{t('MyNBA Setting')}</th>
-                        <th className="py-2 px-3 whitespace-nowrap">{t('Recommended Value')}</th>
-                        <th className="py-2 pl-3">{t('Why It Keeps Total Control')}</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100 text-xs">
-                      {controlSettings.map((row) => (
-                        <tr key={row.setting} className="hover:bg-slate-50/70">
-                          <td className="py-2.5 pr-3 text-slate-500 whitespace-nowrap align-top">{t(row.menu)}</td>
-                          <td className="py-2.5 px-3 font-medium text-slate-900 whitespace-nowrap align-top">{row.setting}</td>
-                          <td className={`py-2.5 px-3 font-mono font-semibold whitespace-nowrap align-top ${TONE_CLASS[row.tone]}`}>
-                            {t(row.value)}
-                          </td>
-                          <td className="py-2.5 pl-3 text-slate-600 leading-relaxed align-top">{t(row.why)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
+              {/* Team automation */}
+              <SettingsBlock
+                title={t('Team Automation Settings (Configured for All Teams)')}
+                path="MyNBA Settings > Team Automation"
+                rows={automationSettings()}
+              />
             </div>
 
             {/* Part B */}
@@ -359,6 +339,14 @@ export function TimelineView({ state, onJumpToSeasonQueue }: TimelineViewProps) 
             <p className="text-xs text-slate-600 max-w-3xl leading-relaxed">
               {t('Tune these NBA 2K27 gameplay and simulation sliders at the start of each season so 3-point attempts, game speed/rhythm, pace, foul calls, and defense reflect real NBA history.')}
             </p>
+
+            <div className="flex gap-3 rounded-lg border border-red-200 bg-red-50 p-3 sm:p-4">
+              <Gauge className="w-4 h-4 text-red-700 shrink-0 mt-0.5" />
+              <p className="text-xs text-slate-700 leading-relaxed">
+                <span className="font-semibold text-slate-900">{t('Game Speed Pro Tip (42–45 Setting):')}</span>{' '}
+                <Rich text={t(GAME_SPEED_TIP)} />
+              </p>
+            </div>
 
             {/* Season selector */}
             <div className="scroll-row overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
