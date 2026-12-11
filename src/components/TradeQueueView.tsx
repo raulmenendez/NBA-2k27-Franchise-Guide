@@ -1,4 +1,5 @@
-import { Search, X } from 'lucide-react';
+import { X } from 'lucide-react';
+import { FilterBar } from './FilterBar';
 import { useTeamLook } from '../teamLook';
 import { useMemo, useState } from 'react';
 import { isSeasonReady } from '../data/eras';
@@ -111,7 +112,7 @@ export function TradeQueueView({
               </span>
             )}
           </h1>
-          <p className="mt-1 text-sm text-slate-600 max-w-2xl line-clamp-3 sm:line-clamp-none">
+          <p className="hidden sm:block mt-1 text-sm text-slate-600 max-w-2xl">
             {scope === 'season'
               ? eraNote(state.activeSeason)
               : t('Review and manually decide every significant NBA trade from {start} through {end} while preserving your 2K27 starting rosters.', { start: ERA.startLabel, end: ERA.endLabel })}
@@ -132,106 +133,62 @@ export function TradeQueueView({
         </div>
       </div>
 
-      {/* Filter & Search Bar */}
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-2.5 sm:gap-3">
-        {/* Search Input */}
-        <div className="relative flex-1 xl:max-w-md xl:min-w-64">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={t('Search player, team, or trade...')}
-            className="w-full h-10 pl-9 pr-8 rounded-md border border-slate-200 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-400"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery('')}
-              aria-label={t('Clear search')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          )}
+      {/* Filter & Search */}
+      <FilterBar
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        searchPlaceholder={t('Search player, team, or trade...')}
+        activeFilterCount={
+          (scope !== 'season' ? 1 : 0) + (statusFilter !== 'all' ? 1 : 0) + (tierFilter !== 'all' ? 1 : 0)
+        }
+        chips={[
+          ...(scope !== 'season' ? [{ label: t('All {range}', { range: ERA.range }), onRemove: () => setScope('season') }] : []),
+          ...(statusFilter !== 'all' ? [{ label: t(statusFilter === 'executed' ? 'Executed' : statusFilter === 'pending' ? 'Pending' : 'Skipped'), onRemove: () => setStatusFilter('all') }] : []),
+          ...(tierFilter !== 'all' ? [{ label: t(tierFilter === 'Blockbuster' ? 'Blockbuster Only' : tierFilter === 'Major' ? 'Major Trades' : 'Notable Trades'), onRemove: () => setTierFilter('all') }] : []),
+        ]}
+        resultCount={
+          scope === 'season' && !isSeasonReady(ERA, state.activeSeason) ? undefined : (
+            filteredTrades.length === 1
+              ? t('Showing 1 trade')
+              : t('Showing {n} trades', { n: filteredTrades.length })
+          )
+        }
+      >
+        {/* Scope */}
+        <div className="inline-flex items-center p-1 bg-slate-100 rounded-md w-full sm:w-auto">
+          <button type="button" onClick={() => setScope('season')}
+            className={`flex-1 sm:flex-initial px-3 py-1.5 min-h-10 sm:min-h-8 text-xs font-medium rounded transition-colors whitespace-nowrap cursor-pointer text-center ${scope === 'season' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}>
+            {t('This Season')}
+          </button>
+          <button type="button" onClick={() => setScope('all')}
+            className={`flex-1 sm:flex-initial px-3 py-1.5 min-h-10 sm:min-h-8 text-xs font-medium rounded transition-colors whitespace-nowrap cursor-pointer text-center ${scope === 'all' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}>
+            {t('All {range}', { range: ERA.range })}
+          </button>
         </div>
-
-        {/* Segmented Filter Controls */}
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Scope Switch */}
-          <div className="inline-flex items-center p-1 bg-slate-100 rounded-md w-full sm:w-auto">
-            <button
-              type="button"
-              onClick={() => setScope('season')}
-              className={`flex-1 sm:flex-initial px-3 py-1.5 min-h-10 sm:min-h-8 text-xs font-medium rounded transition-colors whitespace-nowrap cursor-pointer text-center ${
-                scope === 'season'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              {t('This Season')}
+        {/* Status */}
+        <div className="inline-flex items-center p-1 bg-slate-100 rounded-md w-full sm:w-auto">
+          {([
+            { id: 'all', label: 'All' },
+            { id: 'pending', label: 'Pending' },
+            { id: 'executed', label: 'Executed' },
+            { id: 'skipped', label: 'Skipped' },
+          ] as const).map((item) => (
+            <button key={item.id} type="button" onClick={() => setStatusFilter(item.id)}
+              className={`flex-1 sm:flex-initial px-2.5 py-1.5 min-h-10 sm:min-h-8 text-xs font-medium rounded transition-colors whitespace-nowrap cursor-pointer text-center ${statusFilter === item.id ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}>
+              {t(item.label)}
             </button>
-            <button
-              type="button"
-              onClick={() => setScope('all')}
-              className={`flex-1 sm:flex-initial px-3 py-1.5 min-h-10 sm:min-h-8 text-xs font-medium rounded transition-colors whitespace-nowrap cursor-pointer text-center ${
-                scope === 'all'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              {t('All {range}', { range: ERA.range })}
-            </button>
-          </div>
-
-          {/* Status Filter */}
-          <div className="inline-flex items-center p-1 bg-slate-100 rounded-md w-full sm:w-auto">
-            {(
-              [
-                { id: 'all', label: 'All' },
-                { id: 'pending', label: 'Pending' },
-                { id: 'executed', label: 'Executed' },
-                { id: 'skipped', label: 'Skipped' },
-              ] as const
-            ).map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setStatusFilter(item.id)}
-                className={`flex-1 sm:flex-initial px-2.5 py-1.5 min-h-10 sm:min-h-8 text-xs font-medium rounded transition-colors whitespace-nowrap cursor-pointer text-center ${
-                  statusFilter === item.id
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                {t(item.label)}
-              </button>
-            ))}
-          </div>
-
-          {/* Tier Filter */}
-          <select
-            aria-label={t('Filter by trade significance')}
-            value={tierFilter}
-            onChange={(e) => setTierFilter(e.target.value as 'all' | TradeSignificance)}
-            className="h-10 sm:h-9 w-full sm:w-auto px-3 rounded-md border border-slate-200 bg-white text-xs font-medium text-slate-700 focus:outline-none focus:border-slate-400"
-          >
-            <option value="all">{t('All Tiers')}</option>
-            <option value="Blockbuster">{t('Blockbuster Only')}</option>
-            <option value="Major">{t('Major Trades')}</option>
-            <option value="Notable">{t('Notable Trades')}</option>
-          </select>
+          ))}
         </div>
-      </div>
-
-      {/* Results Count */}
-      <div className={`flex items-center justify-between text-xs text-slate-500 ${scope === 'season' && !isSeasonReady(ERA, state.activeSeason) ? 'hidden' : ''}`}>
-        <span className="font-mono tabular-nums">
-          {filteredTrades.length === 1
-            ? t('Showing 1 trade')
-            : t('Showing {n} trades', { n: filteredTrades.length })}
-        </span>
-      </div>
+        {/* Tier */}
+        <select aria-label={t('Filter by trade significance')} value={tierFilter}
+          onChange={(e) => setTierFilter(e.target.value as 'all' | TradeSignificance)}
+          className="h-10 sm:h-9 w-full sm:w-auto px-3 rounded-md border border-slate-200 bg-white text-xs font-medium text-slate-700 focus:outline-none focus:border-slate-400">
+          <option value="all">{t('All Tiers')}</option>
+          <option value="Blockbuster">{t('Blockbuster Only')}</option>
+          <option value="Major">{t('Major Trades')}</option>
+          <option value="Notable">{t('Notable Trades')}</option>
+        </select>
+      </FilterBar>
 
       {scope === 'season' && !isSeasonReady(ERA, state.activeSeason) ? (
         <SeasonInPreparation season={state.activeSeason} />
