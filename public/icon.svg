@@ -1,11 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <rect width="512" height="512" rx="96" fill="#0F172A" />
-  <circle cx="256" cy="256" r="168" fill="#B91C1C" />
-  <circle cx="256" cy="256" r="168" fill="none" stroke="#F8FAFC" stroke-width="14" />
-  <path d="M88 256 H424" stroke="#F8FAFC" stroke-width="12" stroke-linecap="round" />
-  <path d="M256 88 V424" stroke="#F8FAFC" stroke-width="12" stroke-linecap="round" />
-  <path d="M138 138 C196 196 196 316 138 374" fill="none" stroke="#F8FAFC" stroke-width="12" stroke-linecap="round" />
-  <path d="M374 138 C316 196 316 316 374 374" fill="none" stroke="#F8FAFC" stroke-width="12" stroke-linecap="round" />
-  <rect x="196" y="216" width="120" height="80" rx="16" fill="#0F172A" stroke="#F8FAFC" stroke-width="10" />
-  <text x="256" y="272" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-weight="800" font-size="48" fill="#F8FAFC">91</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><rect width="512" height="512" rx="112" fill="#13233F"/><g transform="translate(0.0 0.0) scale(1.0)"><path d="M249.5 70.1 A186 186 0 1 0 375.6 113.5" fill="none" stroke="#F4E9D4" stroke-width="22" stroke-linecap="round"/><polygon points="349.0,94.9 371.9,151.6 416.5,111.5" fill="#F4E9D4" stroke="#F4E9D4" stroke-width="6" stroke-linejoin="round"/><circle cx="442.0" cy="256.0" r="7" fill="#E8772E"/><circle cx="256.0" cy="442.0" r="7" fill="#E8772E"/><circle cx="70.0" cy="256.0" r="7" fill="#E8772E"/><circle cx="256" cy="256" r="128" fill="#E8772E"/><path d="M230.4 381.44 A128 128 0 0 0 384 262.4 A140.8 140.8 0 0 1 230.4 381.44Z" fill="#B9561A" opacity=".35"/><g fill="none" stroke="#13233F" stroke-width="11" stroke-linecap="round"><line x1="128" y1="256" x2="384" y2="256"/><line x1="256" y1="128" x2="256" y2="384"/><path d="M163.84 167.68 Q224.0 256 163.84 344.32"/><path d="M348.15999999999997 167.68 Q288.0 256 348.15999999999997 344.32"/><circle cx="256" cy="256" r="128"/></g></g></svg>
