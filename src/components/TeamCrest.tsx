@@ -1,13 +1,17 @@
-import { TEAM_MAP } from '../data/era';
+import { useTeamLook } from '../teamLook';
+import { SeasonId } from '../types/nba';
 
 interface TeamCrestProps {
   teamId: string;
   size?: 'sm' | 'md' | 'lg';
+  /** Show the team as it looked in this season (defaults to the simulated season). */
+  season?: SeasonId;
 }
 
-export function TeamCrest({ teamId, size = 'md' }: TeamCrestProps) {
-  const team = TEAM_MAP[teamId];
-  if (!team) return null;
+export function TeamCrest({ teamId, size = 'md', season }: TeamCrestProps) {
+  const { getLook } = useTeamLook();
+  const look = getLook(teamId, season);
+  if (!look) return null;
 
   const dimensions =
     size === 'sm'
@@ -15,19 +19,33 @@ export function TeamCrest({ teamId, size = 'md' }: TeamCrestProps) {
       : size === 'lg'
         ? 'w-10 h-10 text-xs'
         : 'w-8 h-8 text-[11px]';
+  const label = `${look.city} ${look.name}`;
+
+  if (look.logo) {
+    return (
+      <span
+        className={`inline-flex items-center justify-center rounded shrink-0 select-none bg-brand-cream border border-slate-200 overflow-hidden ${dimensions}`}
+        style={{ boxShadow: `inset 0 -2px 0 ${look.secondary}` }}
+        title={label}
+        aria-label={label}
+      >
+        <img src={look.logo} alt="" className="w-full h-full object-contain p-0.5" draggable={false} />
+      </span>
+    );
+  }
 
   return (
     <span
       className={`inline-flex items-center justify-center rounded font-mono font-semibold tracking-tight shrink-0 select-none ${dimensions}`}
       style={{
-        backgroundColor: team.primaryColor,
+        backgroundColor: look.primary,
         color: '#ffffff',
-        boxShadow: `inset 0 -2px 0 ${team.secondaryColor}`,
+        boxShadow: `inset 0 -2px 0 ${look.secondary}`,
       }}
-      title={`${team.city} ${team.name}`}
-      aria-label={`${team.city} ${team.name}`}
+      title={label}
+      aria-label={label}
     >
-      {team.id}
+      {teamId}
     </span>
   );
 }

@@ -1,4 +1,5 @@
 import { Search, X } from 'lucide-react';
+import { useTeamLook } from '../teamLook';
 import { useMemo, useState } from 'react';
 import { ERA, HISTORICAL_SIGNINGS, TEAM_MAP } from '../data/era';
 import { areSigningsReady } from '../data/eras';
@@ -23,6 +24,7 @@ export function SigningQueueView({
   onSetSigningDecision,
   onSignElsewhere,
 }: SigningQueueViewProps) {
+  const { fullName } = useTeamLook();
   const { t } = usePrefs();
   const [searchQuery, setSearchQuery] = useState('');
   const [scope, setScope] = useState<'season' | 'all'>('season');
@@ -69,7 +71,7 @@ export function SigningQueueView({
             {t('Free-Agent Signings')}
             {selectedTeamFilter !== 'ALL' && TEAM_MAP[selectedTeamFilter] && (
               <span className="text-slate-500 font-semibold">
-                {' '}· {TEAM_MAP[selectedTeamFilter].city} {TEAM_MAP[selectedTeamFilter].name}
+                {' '}· {fullName(selectedTeamFilter)}
               </span>
             )}
           </h1>

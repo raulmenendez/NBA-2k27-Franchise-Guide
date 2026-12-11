@@ -1,4 +1,5 @@
 import { Compass, Download, RotateCcw, Upload } from 'lucide-react';
+import { useTeamLook } from '../teamLook';
 import { ChangeEvent, useRef } from 'react';
 import { ERA, HISTORICAL_RETIREMENTS, HISTORICAL_SIGNINGS } from '../data/era';
 import { HISTORICAL_TRADES } from '../data/era';
@@ -34,6 +35,7 @@ export function Sidebar({
   isOpenMobile,
   onCloseMobile,
 }: SidebarProps) {
+  const { fullName } = useTeamLook();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { t, seasonShort } = usePrefs();
 
@@ -202,7 +204,7 @@ export function Sidebar({
           <option value="ALL">{t('All Franchises ({n})', { n: activeTeams.length })}</option>
           {activeTeams.map((team) => (
             <option key={team.id} value={team.id}>
-              {team.id} — {team.city} {team.name}
+              {team.id} — {fullName(team.id)}
             </option>
           ))}
         </select>

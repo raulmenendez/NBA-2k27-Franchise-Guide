@@ -1,3 +1,4 @@
+import { resolveIdentity, teamFullName } from '../teamLook';
 import {
   ArrowLeftRight,
   CheckCircle2,
@@ -155,13 +156,13 @@ export function TradeCard({ trade, status, onSetDecision, onCustomizeTrade }: Tr
                   <div
                     className="flex items-center gap-2.5 px-3 py-2"
                     style={{
-                      backgroundColor: team ? `${team.primaryColor}1f` : undefined,
-                      borderTop: `4px solid ${team?.primaryColor ?? 'transparent'}`,
+                      backgroundColor: team ? `${resolveIdentity(team.id, trade.season)?.primary}1f` : undefined,
+                      borderTop: `4px solid ${team ? resolveIdentity(team.id, trade.season)?.primary : 'transparent'}`,
                     }}
                   >
-                    <TeamCrest teamId={leg.receivingTeamId} size="sm" />
+                    <TeamCrest teamId={leg.receivingTeamId} size="sm" season={trade.season} />
                     <div className="min-w-0 text-sm font-semibold text-slate-900 truncate">
-                      {team ? `${team.city} ${team.name}` : leg.receivingTeamId}
+                      {team ? teamFullName(team.id, trade.season) : leg.receivingTeamId}
                     </div>
                     <span className="ml-auto text-[10px] font-semibold uppercase tracking-wider text-slate-500 shrink-0">
                       {t('receive')}

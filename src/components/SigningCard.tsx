@@ -1,3 +1,4 @@
+import { resolveIdentity, teamFullName } from '../teamLook';
 import {
   ArrowRight,
   CheckCircle2,
@@ -82,8 +83,8 @@ export function SigningCard({
     <div className="flex items-center gap-2 min-w-0">
       {fromTeam ? (
         <>
-          <TeamCrest teamId={fromTeam.id} size="sm" />
-          <span className="text-sm text-slate-600 truncate">{`${fromTeam.city} ${fromTeam.name}`}</span>
+          <TeamCrest teamId={fromTeam.id} size="sm" season={signing.season} />
+          <span className="text-sm text-slate-600 truncate">{teamFullName(fromTeam.id, signing.season)}</span>
         </>
       ) : (
         <span className="text-sm text-slate-500 italic">{t(signing.kind === 'international' ? 'Overseas' : 'Unsigned free agent')}</span>
@@ -96,7 +97,7 @@ export function SigningCard({
       className={`bg-white border rounded-xl overflow-hidden transition-colors ${
         status === 'executed' ? 'border-emerald-200' : status === 'skipped' ? 'border-slate-200 opacity-75' : 'border-slate-200'
       }`}
-      style={{ borderTop: `4px solid ${toTeam?.primaryColor ?? 'transparent'}` }}
+      style={{ borderTop: `4px solid ${toTeam ? resolveIdentity(toTeam.id, signing.season)?.primary : 'transparent'}` }}
     >
       <div className="p-3.5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
@@ -132,9 +133,9 @@ export function SigningCard({
           {fromBox}
           <ArrowRight className="w-4 h-4 text-slate-400 shrink-0" />
           <div className="flex items-center gap-2 min-w-0">
-            <TeamCrest teamId={signing.toTeamId} size="sm" />
+            <TeamCrest teamId={signing.toTeamId} size="sm" season={signing.season} />
             <span className="text-sm font-semibold text-slate-900 truncate">
-              {toTeam ? `${toTeam.city} ${toTeam.name}` : signing.toTeamId}
+              {toTeam ? teamFullName(toTeam.id, signing.season) : signing.toTeamId}
             </span>
           </div>
           {signing.contract && (

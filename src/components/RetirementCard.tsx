@@ -1,3 +1,4 @@
+import { teamFullName } from '../teamLook';
 import {
   CheckCircle2,
   ChevronDown,
@@ -122,7 +123,7 @@ export function RetirementCard({
                 {t('Historical final team:')}{' '}
                 <span className="font-medium text-slate-700">
                   {historicalTeam
-                    ? `${historicalTeam.city} ${historicalTeam.name}`
+                    ? teamFullName(historicalTeam.id, retirement.season)
                     : retirement.teamId}
                 </span>
               </span>

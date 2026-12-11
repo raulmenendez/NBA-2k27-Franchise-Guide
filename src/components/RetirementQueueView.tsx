@@ -1,4 +1,5 @@
 import { Search, X } from 'lucide-react';
+import { useTeamLook } from '../teamLook';
 import { useMemo, useState } from 'react';
 import { isSeasonReady } from '../data/eras';
 import { ERA, HISTORICAL_RETIREMENTS } from '../data/era';
@@ -26,6 +27,7 @@ export function RetirementQueueView({
   onClearTeamFilter,
   onSetRetirementDecision,
 }: RetirementQueueViewProps) {
+  const { fullName } = useTeamLook();
   const [searchQuery, setSearchQuery] = useState('');
   const { t } = usePrefs();
   const [scope, setScope] = useState<'season' | 'all'>('season');
@@ -115,7 +117,7 @@ export function RetirementQueueView({
             {t('Historical Retirement Queue')}
             {selectedTeamFilter !== 'ALL' && TEAM_MAP[selectedTeamFilter] && (
               <span className="text-slate-500 font-semibold">
-                {' '}· {TEAM_MAP[selectedTeamFilter].city} {TEAM_MAP[selectedTeamFilter].name}
+                {' '}· {fullName(selectedTeamFilter)}
               </span>
             )}
           </h1>

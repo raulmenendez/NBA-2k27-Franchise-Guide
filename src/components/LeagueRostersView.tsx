@@ -5,6 +5,8 @@ import { FreeAgentPool } from './FreeAgentPool';
 import { Division, LeagueLedgerState, Player, RetiredPlayerEntry } from '../types/nba';
 import { computeLeagueRosters, isTeamActiveInSeason } from '../utils/rosterEngine';
 import { TeamCrest } from './TeamCrest';
+import { CrestEditor } from './CrestEditor';
+import { useTeamLook } from '../teamLook';
 import { usePrefs } from '../i18n/PreferencesContext';
 
 interface LeagueRostersViewProps {
@@ -40,6 +42,7 @@ export function LeagueRostersView({
   onRestoreRetiredPlayer,
 }: LeagueRostersViewProps) {
   const { t, seasonLabel, pick, lang } = usePrefs();
+  const { getLook, fullName } = useTeamLook();
   const confLabel = (c: 'East' | 'West') =>
     lang === 'es' ? (c === 'East' ? 'Conferencia Este' : 'Conferencia Oeste') : `${c}ern Conference`;
   const divLabel = (d: Division) =>
@@ -250,7 +253,7 @@ export function LeagueRostersView({
                       <article
                         key={team.id}
                         className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 flex flex-col justify-between"
-                        style={{ borderTop: `4px solid ${team.primaryColor}` }}
+                        style={{ borderTop: `4px solid ${getLook(team.id)?.primary ?? team.primaryColor}` }}
                       >
                         <div>
                           {/* Team Header */}
@@ -259,7 +262,7 @@ export function LeagueRostersView({
                               <TeamCrest teamId={team.id} size="md" />
                               <div className="min-w-0">
                                 <h3 className="font-display text-sm font-bold text-slate-900 truncate">
-                                  {team.city} {team.name}
+                                  {fullName(team.id)}
                                 </h3>
                                 <div className="text-[11px] text-slate-500 font-mono tabular-nums">
                                   {t('{n} players', { n: players.length })}
@@ -350,7 +353,7 @@ export function LeagueRostersView({
                     .filter((tm) => tm.division === division)
                     .map((tm) => (
                       <option key={tm.id} value={tm.id}>
-                        {tm.city} {tm.name}
+                        {fullName(tm.id)}
                       </option>
                     ))}
                 </optgroup>
@@ -400,7 +403,7 @@ export function LeagueRostersView({
                             <span className="flex items-center gap-2 min-w-0">
                               <TeamCrest teamId={team.id} size="sm" />
                               <span className="truncate">
-                                {team.city} {team.name}
+                                {fullName(team.id)}
                               </span>
                             </span>
                             {acquiredCount > 0 && (
@@ -432,7 +435,8 @@ export function LeagueRostersView({
                   <TeamCrest teamId={selectedSnapshot.team.id} size="lg" />
                   <div>
                     <h2 className="font-display text-xl font-bold text-slate-900">
-                      {selectedSnapshot.team.city} {selectedSnapshot.team.name}
+                      {getLook(selectedSnapshot.team.id)?.city ?? selectedSnapshot.team.city}{' '}
+                      {getLook(selectedSnapshot.team.id)?.name ?? selectedSnapshot.team.name}
                     </h2>
                     <div className="text-xs text-slate-500 flex flex-wrap items-center gap-x-2 mt-0.5">
                       <span>{confLabel(selectedSnapshot.team.conference)}</span>
@@ -443,6 +447,7 @@ export function LeagueRostersView({
                         {t('{n} tracked players', { n: selectedSnapshot.activePlayers.length })}
                       </span>
                     </div>
+                    <CrestEditor teamId={selectedSnapshot.team.id} />
                   </div>
                 </div>
 
