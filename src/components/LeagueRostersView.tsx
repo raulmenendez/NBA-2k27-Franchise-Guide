@@ -6,6 +6,7 @@ import { Division, LeagueLedgerState, Player, RetiredPlayerEntry } from '../type
 import { computeLeagueRosters, isTeamActiveInSeason } from '../utils/rosterEngine';
 import { TeamCrest } from './TeamCrest';
 import { CrestEditor } from './CrestEditor';
+import { FilterBar } from './FilterBar';
 import { useTeamLook } from '../teamLook';
 import { usePrefs } from '../i18n/PreferencesContext';
 
@@ -139,7 +140,7 @@ export function LeagueRostersView({
               ? t(ERA.rosters.title)
               : t('Live Simulated League Rosters')}
           </h1>
-          <p className="mt-1.5 text-sm text-slate-600 max-w-2xl line-clamp-2 sm:line-clamp-none">
+          <p className="hidden sm:block mt-1.5 text-sm text-slate-600 max-w-2xl">
             {rosterViewMode === 'baseline-2k27'
               ? t(ERA.rosters.blurb)
               : t('Your current league rosters reflecting every trade and retirement executed in the ledger.')}
@@ -147,75 +148,49 @@ export function LeagueRostersView({
         </div>
 
         {/* Mode + Layout Controls */}
-        <div className="scroll-row flex flex-nowrap sm:flex-wrap items-center gap-2 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0 sm:overflow-visible">
-          <div className="inline-flex items-center p-1 bg-slate-100 rounded-md shrink-0">
-            <button
-              type="button"
-              onClick={() => setRosterViewMode('baseline-2k27')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                rosterViewMode === 'baseline-2k27'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
+        <FilterBar
+          searchQuery=""
+          onSearchChange={() => {}}
+          searchPlaceholder=""
+          activeFilterCount={
+            (rosterViewMode !== 'baseline-2k27' ? 1 : 0) + (layoutMode !== 'all-teams' ? 1 : 0)
+          }
+          chips={[
+            ...(rosterViewMode === 'live' ? [{ label: t('Live Simulated'), onRemove: () => setRosterViewMode('baseline-2k27') }] : []),
+            ...(layoutMode === 'single-team' ? [{ label: t('Team Detail'), onRemove: () => setLayoutMode('all-teams') }] : []),
+            ...(layoutMode === 'free-agents' ? [{ label: t('Free Agents'), onRemove: () => setLayoutMode('all-teams') }] : []),
+          ]}
+          hideSearch
+        >
+          <div className="inline-flex items-center p-1 bg-slate-100 rounded-md w-full sm:w-auto">
+            <button type="button" onClick={() => setRosterViewMode('baseline-2k27')}
+              className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-1.5 min-h-10 sm:min-h-8 text-xs font-medium rounded transition-colors whitespace-nowrap cursor-pointer ${rosterViewMode === 'baseline-2k27' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}>
               <Lock className="w-3 h-3" />
               <span>{t('2K27 Start ({start})', { start: ERA.startLabel })}</span>
             </button>
-            <button
-              type="button"
-              onClick={() => setRosterViewMode('live')}
-              className={`px-3 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                rosterViewMode === 'live'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
+            <button type="button" onClick={() => setRosterViewMode('live')}
+              className={`flex-1 sm:flex-initial px-3 py-1.5 min-h-10 sm:min-h-8 text-xs font-medium rounded transition-colors whitespace-nowrap cursor-pointer text-center ${rosterViewMode === 'live' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}>
               {t('Live Simulated')}
             </button>
           </div>
-
-          <div className="inline-flex items-center p-1 bg-slate-100 rounded-md shrink-0">
-            <button
-              type="button"
-              onClick={() => setLayoutMode('all-teams')}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                layoutMode === 'all-teams'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
+          <div className="inline-flex items-center p-1 bg-slate-100 rounded-md w-full sm:w-auto">
+            <button type="button" onClick={() => setLayoutMode('all-teams')}
+              className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 min-h-10 sm:min-h-8 text-xs font-medium rounded transition-colors whitespace-nowrap cursor-pointer ${layoutMode === 'all-teams' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}>
               <LayoutGrid className="w-3.5 h-3.5" />
               <span>{t('All Teams')}</span>
             </button>
-            <button
-              type="button"
-              onClick={() => setLayoutMode('single-team')}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                layoutMode === 'single-team'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
+            <button type="button" onClick={() => setLayoutMode('single-team')}
+              className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 min-h-10 sm:min-h-8 text-xs font-medium rounded transition-colors whitespace-nowrap cursor-pointer ${layoutMode === 'single-team' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}>
               <List className="w-3.5 h-3.5" />
               <span>{t('Team Detail')}</span>
             </button>
-            <button
-              type="button"
-              onClick={() => {
-                setLayoutMode('free-agents');
-                setRosterViewMode('live');
-              }}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                layoutMode === 'free-agents'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
+            <button type="button" onClick={() => { setLayoutMode('free-agents'); setRosterViewMode('live'); }}
+              className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 min-h-10 sm:min-h-8 text-xs font-medium rounded transition-colors whitespace-nowrap cursor-pointer ${layoutMode === 'free-agents' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}>
               <UserPlus className="w-3.5 h-3.5" />
               <span>{t('Free Agents')}</span>
             </button>
           </div>
-        </div>
+        </FilterBar>
       </div>
 
       {/* ALL 27 TEAMS OVERVIEW GRID */}
