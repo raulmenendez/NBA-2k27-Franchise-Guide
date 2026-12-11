@@ -85,6 +85,36 @@ export interface HistoricalRetirement {
   nba2kExecutionNote: string;
 }
 
+export type SigningKind = 'free-agent' | 'waiver' | 'comeback' | 'international';
+
+/** A historical player movement that is not a trade: free-agent signing, waiver pickup or comeback. */
+export interface HistoricalSigning {
+  id: string;
+  playerId: string;
+  date: string; // YYYY-MM-DD
+  displayDate: string;
+  season: SeasonId;
+  fromTeamId: string | null; // last team before the signing (null = not in the league / overseas)
+  toTeamId: string;
+  kind: SigningKind;
+  significance: TradeSignificance;
+  contract?: string; // e.g. "6 years / $65M"
+  summary: string;
+  nba2kExecutionNote: string;
+}
+
+/** A manual roster move made in the app: release a player to free agency or sign one from the pool. */
+export interface RosterMove {
+  id: string;
+  kind: 'release' | 'sign';
+  playerId: string;
+  teamId: string; // team released from, or team signed by
+  createdAt: string; // ISO
+  season: SeasonId;
+  displayDate: string;
+  basedOnSigningId?: string;
+}
+
 export interface ManualRetirement {
   playerId: string;
   season: SeasonId;
@@ -114,13 +144,16 @@ export interface LeagueLedgerState {
   manualRetirements?: Record<string, ManualRetirement>; // playerId -> manual retirement
   customTrades: CustomTrade[];
   customPlayers?: Player[];
+  signingDecisions?: Record<string, TradeDecisionStatus>; // historicalSigningId -> status
+  signingTimestamps?: Record<string, string>;
+  rosterMoves?: RosterMove[];
   usingCustomBaseRoster?: boolean;
   includePreTipoffTrades: boolean; // If user starts in June 1992 offseason instead of Oct 1992
 }
 
 export interface RosterPlayerEntry {
   player: Player;
-  status: 'original-2k27' | 'acquired-via-trade' | 'drafted-later';
+  status: 'original-2k27' | 'acquired-via-trade' | 'drafted-later' | 'signed-free-agent';
   acquiredFromTeamId?: string;
   acquiredTradeTitle?: string;
   acquiredDate?: string;
@@ -128,7 +161,8 @@ export interface RosterPlayerEntry {
 
 export interface DepartedPlayerEntry {
   player: Player;
-  tradedToTeamId: string;
+  tradedToTeamId: string; // 'FA' when released
+  via?: 'trade' | 'signing' | 'release';
   tradeTitle: string;
   tradeDate: string;
 }
@@ -140,6 +174,13 @@ export interface RetiredPlayerEntry {
   season: SeasonId;
   source: 'historical' | 'manual';
   historicalRetirementId?: string;
+}
+
+export interface FreeAgentEntry {
+  player: Player;
+  previousTeamId?: string;
+  since?: string; // display date
+  reason: 'released' | 'unsigned';
 }
 
 export interface TeamRosterSnapshot {
