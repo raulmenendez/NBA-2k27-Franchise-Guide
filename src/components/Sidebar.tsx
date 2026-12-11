@@ -1,4 +1,4 @@
-import { Compass, Download, RotateCcw, Upload } from 'lucide-react';
+import { ClipboardList, Compass, Download, RotateCcw, Upload } from 'lucide-react';
 import { useTeamLook } from '../teamLook';
 import { ChangeEvent, useRef } from 'react';
 import { ERA, HISTORICAL_RETIREMENTS, HISTORICAL_SIGNINGS } from '../data/era';
@@ -19,6 +19,7 @@ interface SidebarProps {
   onImportJson: (file: File) => void;
   onResetLedger: () => void;
   onOpenEraSetup: () => void;
+  onOpenLog: () => void;
   isOpenMobile: boolean;
   onCloseMobile: () => void;
 }
@@ -32,6 +33,7 @@ export function Sidebar({
   onImportJson,
   onResetLedger,
   onOpenEraSetup,
+  onOpenLog,
   isOpenMobile,
   onCloseMobile,
 }: SidebarProps) {
@@ -212,14 +214,24 @@ export function Sidebar({
 
       {/* Save Backup, Install & Baseline Reset */}
       <div className="p-5 mt-auto space-y-2">
-        <button
-          type="button"
-          onClick={onOpenEraSetup}
-          className="lg:hidden w-full inline-flex items-center justify-center gap-2 h-11 px-3 rounded-md bg-slate-100 hover:bg-slate-200 text-sm font-semibold text-slate-800 cursor-pointer"
-        >
-          <Compass className="w-4 h-4" />
-          <span>{t('Era Setup & Sliders')}</span>
-        </button>
+        <div className="lg:hidden grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={onOpenLog}
+            className="inline-flex items-center justify-center gap-2 h-11 px-3 rounded-md bg-slate-100 hover:bg-slate-200 text-sm font-semibold text-slate-800 cursor-pointer"
+          >
+            <ClipboardList className="w-4 h-4" />
+            <span>{t('Log')}</span>
+          </button>
+          <button
+            type="button"
+            onClick={onOpenEraSetup}
+            className="inline-flex items-center justify-center gap-2 h-11 px-3 rounded-md bg-slate-100 hover:bg-slate-200 text-sm font-semibold text-slate-800 cursor-pointer"
+          >
+            <Compass className="w-4 h-4" />
+            <span>{t('Era Setup')}</span>
+          </button>
+        </div>
         <div className="sm:hidden flex items-center justify-between gap-2 pb-3 mb-1 border-b border-slate-100">
           <LanguageToggle tone="light" />
           <TextSizeToggle tone="light" />
