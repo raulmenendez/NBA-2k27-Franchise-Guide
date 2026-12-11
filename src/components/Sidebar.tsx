@@ -1,6 +1,6 @@
-import { Download, RotateCcw, Upload } from 'lucide-react';
+import { Compass, Download, RotateCcw, Upload } from 'lucide-react';
 import { ChangeEvent, useRef } from 'react';
-import { ERA, HISTORICAL_RETIREMENTS } from '../data/era';
+import { ERA, HISTORICAL_RETIREMENTS, HISTORICAL_SIGNINGS } from '../data/era';
 import { HISTORICAL_TRADES } from '../data/era';
 import { SEASONS, TEAMS } from '../data/era';
 import { LeagueLedgerState, SeasonId } from '../types/nba';
@@ -17,6 +17,7 @@ interface SidebarProps {
   onExportJson: () => void;
   onImportJson: (file: File) => void;
   onResetLedger: () => void;
+  onOpenEraSetup: () => void;
   isOpenMobile: boolean;
   onCloseMobile: () => void;
 }
@@ -29,6 +30,7 @@ export function Sidebar({
   onExportJson,
   onImportJson,
   onResetLedger,
+  onOpenEraSetup,
   isOpenMobile,
   onCloseMobile,
 }: SidebarProps) {
@@ -164,6 +166,14 @@ export function Sidebar({
               {retiredHistoricalCount}/{HISTORICAL_RETIREMENTS.length}
             </span>
           </div>
+          {HISTORICAL_SIGNINGS.length > 0 && (
+            <div className="flex items-center justify-between">
+              <span className="text-slate-500">{t('Historical signings')}</span>
+              <span className="font-mono font-medium text-slate-900 tabular-nums">
+                {HISTORICAL_SIGNINGS.filter((sg) => state.signingDecisions?.[sg.id] === 'executed').length}/{HISTORICAL_SIGNINGS.length}
+              </span>
+            </div>
+          )}
           {manualRetiredCount > 0 && (
             <div className="flex items-center justify-between">
               <span className="text-slate-500">{t('Manual retirements')}</span>
@@ -200,6 +210,14 @@ export function Sidebar({
 
       {/* Save Backup, Install & Baseline Reset */}
       <div className="p-5 mt-auto space-y-2">
+        <button
+          type="button"
+          onClick={onOpenEraSetup}
+          className="lg:hidden w-full inline-flex items-center justify-center gap-2 h-11 px-3 rounded-md bg-slate-100 hover:bg-slate-200 text-sm font-semibold text-slate-800 cursor-pointer"
+        >
+          <Compass className="w-4 h-4" />
+          <span>{t('Era Setup & Sliders')}</span>
+        </button>
         <div className="sm:hidden flex items-center justify-between gap-2 pb-3 mb-1 border-b border-slate-100">
           <LanguageToggle tone="light" />
           <ThemeToggle tone="light" />

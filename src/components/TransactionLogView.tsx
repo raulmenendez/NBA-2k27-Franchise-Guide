@@ -1,5 +1,5 @@
 import { Download, RotateCcw, Trash2 } from 'lucide-react';
-import { ERA, HISTORICAL_RETIREMENTS } from '../data/era';
+import { ERA, HISTORICAL_RETIREMENTS, HISTORICAL_SIGNINGS } from '../data/era';
 import { HISTORICAL_TRADES } from '../data/era';
 import { LeagueLedgerState, TradeDecisionStatus } from '../types/nba';
 import { resolvePlayer } from '../utils/rosterEngine';
@@ -11,6 +11,8 @@ interface TransactionLogViewProps {
   onDeleteCustomTrade: (customTradeId: string) => void;
   onSetRetirementDecision: (retirementId: string, status: TradeDecisionStatus) => void;
   onRemoveManualRetirement: (playerId: string) => void;
+  onSetSigningDecision: (signingId: string, status: TradeDecisionStatus) => void;
+  onRemoveRosterMove: (moveId: string) => void;
   onGoToQueue: () => void;
 }
 
@@ -20,11 +22,15 @@ export function TransactionLogView({
   onDeleteCustomTrade,
   onSetRetirementDecision,
   onRemoveManualRetirement,
+  onSetSigningDecision,
+  onRemoveRosterMove,
   onGoToQueue,
 }: TransactionLogViewProps) {
   const { t, tier, formatDate, seasonShort, pick, tradeTitle, lang } = usePrefs();
-  const single = (en: 'Executed' | 'Retired' | 'Skipped') =>
-    lang === 'es' ? { Executed: 'Ejecutado', Retired: 'Retirado', Skipped: 'Omitido' }[en] : en;
+  const single = (en: 'Executed' | 'Retired' | 'Skipped' | 'Signed' | 'Released') =>
+    lang === 'es'
+      ? { Executed: 'Ejecutado', Retired: 'Retirado', Skipped: 'Omitido', Signed: 'Fichado', Released: 'Cortado' }[en]
+      : en;
   const historicalEntries = HISTORICAL_TRADES.filter(
     (tr) => state.decisions[tr.id] === 'executed' || state.decisions[tr.id] === 'skipped'
   ).map((tr) => ({
@@ -102,11 +108,53 @@ export function TransactionLogView({
     };
   });
 
+  const signingEntries = HISTORICAL_SIGNINGS.filter(
+    (sg) => state.signingDecisions?.[sg.id] === 'executed' || state.signingDecisions?.[sg.id] === 'skipped'
+  ).map((sg) => {
+    const player = resolvePlayer(sg.playerId, state.customPlayers);
+    return {
+      kind: 'signing' as const,
+      id: sg.id,
+      sortDate: sg.date,
+      displayDate: formatDate(sg.date),
+      season: sg.season,
+      title: t('{player} signs with {team}', { player: player ? player.name : sg.playerId, team: sg.toTeamId }),
+      teams: sg.fromTeamId ? `${sg.fromTeamId} → ${sg.toTeamId}` : sg.toTeamId,
+      status: state.signingDecisions![sg.id] as 'executed' | 'skipped',
+      summary: sg.summary,
+    };
+  });
+
+  const rosterMoveEntries = (state.rosterMoves ?? []).map((m) => {
+    const player = resolvePlayer(m.playerId, state.customPlayers);
+    const name = player ? player.name : m.playerId;
+    return {
+      kind: 'roster-move' as const,
+      id: m.id,
+      sortDate: m.createdAt,
+      displayDate: m.displayDate,
+      season: m.season,
+      title:
+        m.kind === 'release'
+          ? t('{player} released by {team}', { player: name, team: m.teamId })
+          : t('{player} signs with {team}', { player: name, team: m.teamId }),
+      teams: m.teamId,
+      status: 'executed' as const,
+      moveKind: m.kind,
+      summary:
+        m.kind === 'release'
+          ? t('Manual release to the free-agent pool.')
+          : t('Manual free-agent signing.'),
+    };
+  });
+
   const allEntries = [
     ...historicalEntries,
     ...customEntries,
     ...historicalRetirementEntries,
     ...manualRetirementEntries,
+    ...signingEntries,
+    ...rosterMoveEntries,
   ].sort((a, b) => a.sortDate.localeCompare(b.sortDate));
 
   type Entry = (typeof allEntries)[number];
@@ -117,7 +165,13 @@ export function TransactionLogView({
   const renderDecision = (entry: Entry) =>
     entry.status === 'executed' ? (
       <span className="inline-flex items-center px-2 py-0.5 rounded-full ring-1 ring-emerald-200 bg-emerald-50 text-[11px] font-semibold text-emerald-700">
-        {isRetirementEntry(entry) ? single('Retired') : single('Executed')}
+        {isRetirementEntry(entry)
+          ? single('Retired')
+          : entry.kind === 'signing'
+            ? single('Signed')
+            : entry.kind === 'roster-move'
+              ? single(entry.moveKind === 'release' ? 'Released' : 'Signed')
+              : single('Executed')}
       </span>
     ) : (
       <span className="inline-flex items-center px-2 py-0.5 rounded-full ring-1 ring-slate-200 bg-slate-100 text-[11px] font-semibold text-slate-500 line-through decoration-1">
@@ -128,7 +182,7 @@ export function TransactionLogView({
   const renderKindTag = (entry: Entry) =>
     entry.kind === 'custom' ? (
       <span className="ml-2 text-xs font-normal text-red-700">· {t('Custom')}</span>
-    ) : entry.kind === 'manual-retirement' ? (
+    ) : entry.kind === 'manual-retirement' || entry.kind === 'roster-move' ? (
       <span className="ml-2 text-xs font-normal text-red-700">· {t('Manual')}</span>
     ) : null;
 
@@ -145,6 +199,16 @@ export function TransactionLogView({
       <button type="button" onClick={() => onDeleteCustomTrade(entry.id)} className={`${actionClass} text-red-700 hover:text-red-800`}>
         <Trash2 className="w-3 h-3" />
         <span>{t('Remove')}</span>
+      </button>
+    ) : entry.kind === 'signing' ? (
+      <button type="button" onClick={() => onSetSigningDecision(entry.id, 'pending')} className={`${actionClass} text-slate-600 hover:text-slate-900`}>
+        <RotateCcw className="w-3 h-3" />
+        <span>{t('Undo')}</span>
+      </button>
+    ) : entry.kind === 'roster-move' ? (
+      <button type="button" onClick={() => onRemoveRosterMove(entry.id)} className={`${actionClass} text-red-700 hover:text-red-800`}>
+        <RotateCcw className="w-3 h-3" />
+        <span>{t('Undo')}</span>
       </button>
     ) : entry.kind === 'historical-retirement' ? (
       <button type="button" onClick={() => onSetRetirementDecision(entry.id, 'pending')} className={`${actionClass} text-slate-600 hover:text-slate-900`}>
@@ -168,15 +232,25 @@ export function TransactionLogView({
             ? t('Historical Trade')
             : entry.kind === 'manual-retirement'
               ? t('Manual Retirement')
-              : t('Historical Retirement');
+              : entry.kind === 'signing'
+                ? t('Free-Agent Signing')
+                : entry.kind === 'roster-move'
+                  ? t('Manual Roster Move')
+                  : t('Historical Retirement');
       const statusLabel =
         entry.kind === 'historical-retirement' || entry.kind === 'manual-retirement'
           ? entry.status === 'executed'
             ? single('Retired')
             : single('Skipped')
-          : entry.status === 'executed'
-            ? single('Executed')
-            : single('Skipped');
+          : entry.kind === 'roster-move'
+            ? single(entry.moveKind === 'release' ? 'Released' : 'Signed')
+            : entry.kind === 'signing'
+              ? entry.status === 'executed'
+                ? single('Signed')
+                : single('Skipped')
+              : entry.status === 'executed'
+                ? single('Executed')
+                : single('Skipped');
       return [
         `"${entry.displayDate}"`,
         entry.season,

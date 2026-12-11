@@ -11,6 +11,7 @@ import {
 import { Fragment, useState } from 'react';
 import { PLAYER_MAP } from '../data/era';
 import { TEAM_MAP } from '../data/era';
+import { useIsMobile } from '../hooks/useIsMobile';
 import { usePrefs } from '../i18n/PreferencesContext';
 import { HistoricalTrade, TradeDecisionStatus, TradeSignificance } from '../types/nba';
 import { TeamCrest } from './TeamCrest';
@@ -51,6 +52,8 @@ const SIGNIFICANCE_STYLE: Record<TradeSignificance, string> = {
 
 export function TradeCard({ trade, status, onSetDecision, onCustomizeTrade }: TradeCardProps) {
   const { t, formatDate, seasonShort, significance, pick, tradeTitle } = usePrefs();
+  const isMobile = useIsMobile();
+  const [open, setOpen] = useState(!isMobile);
   const [guideExpanded, setGuideExpanded] = useState(false);
   const [stepsDone, setStepsDone] = useState<boolean[]>([false, false, false]);
 
@@ -74,7 +77,7 @@ export function TradeCard({ trade, status, onSetDecision, onCustomizeTrade }: Tr
             : 'border-slate-200'
       }`}
     >
-      <div className="p-4 sm:p-6">
+      <div className="p-3.5 sm:p-6">
         {/* Meta row */}
         <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
@@ -108,6 +111,21 @@ export function TradeCard({ trade, status, onSetDecision, onCustomizeTrade }: Tr
         <h3 className="font-display text-base sm:text-lg font-semibold text-slate-900 leading-snug text-balance">
           {tradeTitle(trade.title)}
         </h3>
+        {!open && (
+          <p className="mt-1.5 text-xs text-slate-600 leading-relaxed line-clamp-2">
+            {trade.legs
+              .map(
+                (leg) =>
+                  `${leg.receivingTeamId}: ${
+                    [...leg.playersIn.map((id) => PLAYER_MAP[id]?.name ?? id), ...leg.picksIn.map(pick)].join(', ') || '—'
+                  }`
+              )
+              .join('  ⇄  ')}
+          </p>
+        )}
+
+        {open && (
+        <>
         <p className="mt-1.5 text-sm text-slate-600 leading-relaxed max-w-3xl">
           {trade.historicalImpact}
         </p>
@@ -216,19 +234,46 @@ export function TradeCard({ trade, status, onSetDecision, onCustomizeTrade }: Tr
           </div>
         )}
 
+        </>
+        )}
+
         {/* Actions */}
         <div className="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={() => setGuideExpanded((prev) => !prev)}
-            aria-expanded={guideExpanded}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 min-h-11 sm:min-h-8 py-1.5 cursor-pointer"
-          >
-            {guideExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-            <span>{t('2K Execution Guide')}</span>
-          </button>
+          {open ? (
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setGuideExpanded((prev) => !prev)}
+                aria-expanded={guideExpanded}
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 min-h-11 sm:min-h-8 py-1.5 cursor-pointer"
+              >
+                {guideExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                <span>{t('2K Execution Guide')}</span>
+              </button>
+              {isMobile && (
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  className="text-xs font-medium text-slate-500 hover:text-slate-900 min-h-11 cursor-pointer"
+                >
+                  {t('Hide details')}
+                </button>
+              )}
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              aria-expanded={false}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-slate-900 min-h-11 py-1.5 cursor-pointer"
+            >
+              <ChevronDown className="w-3.5 h-3.5" />
+              <span>{t('Show details')}</span>
+            </button>
+          )}
 
-          <div className="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
+          <div className={`grid ${open ? 'grid-cols-3' : 'grid-cols-2'} sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto`}>
+            {open && (
             <button
               type="button"
               onClick={() => onCustomizeTrade(trade)}
@@ -237,6 +282,7 @@ export function TradeCard({ trade, status, onSetDecision, onCustomizeTrade }: Tr
               <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
               <span>{t('Edit & Apply')}</span>
             </button>
+            )}
 
             {status !== 'skipped' ? (
               <button

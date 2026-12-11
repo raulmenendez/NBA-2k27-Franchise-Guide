@@ -15,6 +15,7 @@ import {
 } from '../types/nba';
 import { resolvePlayer } from '../utils/rosterEngine';
 import { TeamCrest } from './TeamCrest';
+import { useIsMobile } from '../hooks/useIsMobile';
 import { usePrefs } from '../i18n/PreferencesContext';
 
 interface RetirementCardProps {
@@ -32,6 +33,8 @@ export function RetirementCard({
   customPlayers,
   onSetDecision,
 }: RetirementCardProps) {
+  const isMobile = useIsMobile();
+  const [open, setOpen] = useState(!isMobile);
   const [guideExpanded, setGuideExpanded] = useState(false);
   const { t, tier, formatDate, seasonShort } = usePrefs();
 
@@ -70,7 +73,7 @@ export function RetirementCard({
             : 'border-slate-200'
       }`}
     >
-      <div className="p-4 sm:p-6">
+      <div className="p-3.5 sm:p-6">
         {/* Top Metadata Row — Zero-Pill unboxed text with typographic separators */}
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
@@ -138,12 +141,12 @@ export function RetirementCard({
         </div>
 
         {/* Historical Context */}
-        <p className="mt-3 text-sm text-slate-600 leading-relaxed max-w-3xl">
+        <p className={`mt-3 text-sm text-slate-600 leading-relaxed max-w-3xl ${open ? '' : 'line-clamp-2'}`}>
           {retirement.summary}
         </p>
 
         {/* NBA 2K Execution Guide Expandable */}
-        {guideExpanded && (
+        {open && guideExpanded && (
           <div className="mt-5 pt-4 border-t border-slate-100 text-sm text-slate-700 space-y-2">
             <div className="font-display text-xs font-semibold text-slate-900 tracking-wide">
               {t('NBA 2K MyNBA Retirement Steps')}
@@ -169,18 +172,32 @@ export function RetirementCard({
 
         {/* Action Row */}
         <div className="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-          <button
-            type="button"
-            onClick={() => setGuideExpanded((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 min-h-11 sm:min-h-8 py-1.5 cursor-pointer"
-          >
-            {guideExpanded ? (
-              <ChevronUp className="w-3.5 h-3.5" />
-            ) : (
+          {open ? (
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setGuideExpanded((prev) => !prev)}
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 min-h-11 sm:min-h-8 py-1.5 cursor-pointer"
+              >
+                {guideExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                <span>{t('2K Execution Guide')}</span>
+              </button>
+              {isMobile && (
+                <button type="button" onClick={() => setOpen(false)} className="text-xs font-medium text-slate-500 hover:text-slate-900 min-h-11 cursor-pointer">
+                  {t('Hide details')}
+                </button>
+              )}
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-slate-900 min-h-11 py-1.5 cursor-pointer"
+            >
               <ChevronDown className="w-3.5 h-3.5" />
-            )}
-            <span>{t('2K Execution Guide')}</span>
-          </button>
+              <span>{t('Show details')}</span>
+            </button>
+          )}
 
           <div className="flex flex-wrap items-center gap-2">
             {status !== 'skipped' ? (

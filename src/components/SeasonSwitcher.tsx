@@ -1,6 +1,6 @@
 import { Check, ChevronLeft, ChevronRight, Clock } from 'lucide-react';
 import { useEffect, useRef } from 'react';
-import { ERA, HISTORICAL_RETIREMENTS, HISTORICAL_TRADES, SEASONS } from '../data/era';
+import { ERA, HISTORICAL_RETIREMENTS, HISTORICAL_SIGNINGS, HISTORICAL_TRADES, SEASONS } from '../data/era';
 import { ERA_DATASETS, ERA_ORDER, isSeasonReady } from '../data/eras';
 import { useEraSwitch } from '../eraContext';
 import { usePrefs } from '../i18n/PreferencesContext';
@@ -14,11 +14,13 @@ interface SeasonSwitcherProps {
 function seasonProgress(state: LeagueLedgerState, season: SeasonId) {
   const trades = HISTORICAL_TRADES.filter((tr) => tr.season === season);
   const rets = HISTORICAL_RETIREMENTS.filter((r) => r.season === season);
+  const signings = HISTORICAL_SIGNINGS.filter((sg) => sg.season === season);
   const tradesDecided = trades.filter((tr) => state.decisions[tr.id]).length;
   const retsDecided = rets.filter((r) => state.retirementDecisions?.[r.id]).length;
-  const total = trades.length + rets.length;
-  const done = tradesDecided + retsDecided;
-  return { trades, rets, tradesDecided, retsDecided, total, done, pct: total === 0 ? 0 : Math.round((done / total) * 100) };
+  const signingsDecided = signings.filter((sg) => state.signingDecisions?.[sg.id]).length;
+  const total = trades.length + rets.length + signings.length;
+  const done = tradesDecided + retsDecided + signingsDecided;
+  return { trades, rets, signings, tradesDecided, retsDecided, signingsDecided, total, done, pct: total === 0 ? 0 : Math.round((done / total) * 100) };
 }
 
 /**
@@ -46,7 +48,7 @@ export function SeasonSwitcher({ state, onSelectSeason }: SeasonSwitcherProps) {
     'inline-flex items-center justify-center w-11 h-11 rounded-full bg-brand-cream/10 hover:bg-brand-cream/20 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition-colors shrink-0';
 
   return (
-    <div className="mb-5 sm:mb-6 space-y-2.5">
+    <div className="mb-4 sm:mb-6 space-y-2 sm:space-y-2.5">
       {/* Era selector */}
       <div
         role="tablist"
@@ -63,13 +65,13 @@ export function SeasonSwitcher({ state, onSelectSeason }: SeasonSwitcherProps) {
               role="tab"
               aria-selected={active}
               onClick={() => !active && switchEra(id)}
-              className={`flex-1 min-h-11 px-3 py-1.5 rounded-lg text-left transition-colors cursor-pointer ${
+              className={`flex-1 min-h-11 px-3 py-1 sm:py-1.5 rounded-lg text-left transition-colors cursor-pointer ${
                 active
                   ? 'bg-brand-navy text-brand-cream shadow-sm dark:bg-brand-orange dark:text-brand-navy'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-white/60 dark:hover:bg-brand-cream/5'
               }`}
             >
-              <span className="block font-condensed text-base sm:text-lg font-bold leading-tight">
+              <span className="block font-condensed text-sm sm:text-lg font-bold leading-tight">
                 {t(meta.name)}
               </span>
               <span
@@ -94,7 +96,7 @@ export function SeasonSwitcher({ state, onSelectSeason }: SeasonSwitcherProps) {
       >
         <div className="absolute right-0 top-0 bottom-0 w-2 sm:w-3 retro-stripes" aria-hidden="true" />
 
-        <div className="flex items-center gap-2 sm:gap-4 px-2 sm:px-4 pt-3 sm:pt-4 pb-2 pr-4 sm:pr-7">
+        <div className="flex items-center gap-2 sm:gap-4 px-2 sm:px-4 pt-2 sm:pt-4 pb-1.5 sm:pb-2 pr-4 sm:pr-7">
           <button
             type="button"
             className={arrowClass}
@@ -110,10 +112,10 @@ export function SeasonSwitcher({ state, onSelectSeason }: SeasonSwitcherProps) {
               <span className="hidden sm:inline">{t(ERA.name)} · </span>
               {t('Season {n} of {total}', { n: idx + 1, total: SEASONS.length })}
             </div>
-            <div className="font-condensed font-extrabold leading-none text-3xl sm:text-5xl tracking-tight mt-0.5">
+            <div className="font-condensed font-extrabold leading-none text-[28px] sm:text-5xl tracking-tight mt-0.5">
               {seasonShort(state.activeSeason)}
             </div>
-            <div className="text-xs sm:text-sm text-brand-cream/70 mt-1 truncate">{seasonLabel(state.activeSeason)}</div>
+            <div className="hidden sm:block text-sm text-brand-cream/70 mt-1 truncate">{seasonLabel(state.activeSeason)}</div>
           </div>
 
           <div className="hidden sm:block w-48 shrink-0">
@@ -128,6 +130,7 @@ export function SeasonSwitcher({ state, onSelectSeason }: SeasonSwitcherProps) {
                 </div>
                 <div className="mt-2 font-mono text-[11px] tabular-nums text-brand-cream/70">
                   {t('{a}/{b} trades', { a: p.tradesDecided, b: p.trades.length })} ·{' '}
+                  {p.signings.length > 0 && <>{t('{a}/{b} signings', { a: p.signingsDecided, b: p.signings.length })} · </>}
                   {t('{a}/{b} retirements', { a: p.retsDecided, b: p.rets.length })}
                 </div>
               </>
@@ -155,10 +158,7 @@ export function SeasonSwitcher({ state, onSelectSeason }: SeasonSwitcherProps) {
           {ready ? (
             <>
               <div className="flex justify-between font-mono text-[11px] tabular-nums text-brand-cream/70 mb-1">
-                <span>
-                  {t('{a}/{b} trades', { a: p.tradesDecided, b: p.trades.length })} ·{' '}
-                  {t('{a}/{b} retirements', { a: p.retsDecided, b: p.rets.length })}
-                </span>
+                <span>{t('{a}/{b} decisions this season', { a: p.done, b: p.total })}</span>
                 <span className="text-brand-cream">{p.pct}%</span>
               </div>
               <div className="h-1.5 rounded-full bg-brand-cream/15 overflow-hidden">
@@ -177,7 +177,7 @@ export function SeasonSwitcher({ state, onSelectSeason }: SeasonSwitcherProps) {
         <nav
           aria-label={t('Seasons in this era')}
           ref={chipRowRef}
-          className="scroll-row flex gap-1.5 overflow-x-auto px-3 sm:px-4 pb-3 pt-1 pr-5 sm:pr-7"
+          className="scroll-row flex gap-1.5 overflow-x-auto px-3 sm:px-4 pb-2.5 sm:pb-3 pt-1 pr-5 sm:pr-7"
         >
           {SEASONS.map((s) => {
             const active = s.id === state.activeSeason;

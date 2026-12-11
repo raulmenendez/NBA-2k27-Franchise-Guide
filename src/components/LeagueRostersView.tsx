@@ -1,6 +1,7 @@
-import { ArrowLeftRight, LayoutGrid, List, Lock, Plus, RotateCcw, Trash2, UserMinus, X } from 'lucide-react';
+import { ArrowLeftRight, LayoutGrid, List, Lock, Plus, RotateCcw, Trash2, UserMinus, UserPlus, UserX, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { ERA, TEAM_MAP, TEAMS } from '../data/era';
+import { ERA, FREE_AGENT_ID, TEAM_MAP, TEAMS } from '../data/era';
+import { FreeAgentPool } from './FreeAgentPool';
 import { Division, LeagueLedgerState, Player, RetiredPlayerEntry } from '../types/nba';
 import { computeLeagueRosters, isTeamActiveInSeason } from '../utils/rosterEngine';
 import { TeamCrest } from './TeamCrest';
@@ -14,6 +15,8 @@ interface LeagueRostersViewProps {
   onAddCustomPlayer: (player: Player) => void;
   onRemoveCustomPlayer: (playerId: string) => void;
   onManualRetirePlayer: (playerId: string, teamId: string) => void;
+  onReleasePlayer: (playerId: string, teamId: string) => void;
+  onSignFreeAgent: (playerId: string, teamId: string) => void;
   onRestoreRetiredPlayer: (entry: RetiredPlayerEntry) => void;
 }
 
@@ -32,6 +35,8 @@ export function LeagueRostersView({
   onAddCustomPlayer,
   onRemoveCustomPlayer,
   onManualRetirePlayer,
+  onReleasePlayer,
+  onSignFreeAgent,
   onRestoreRetiredPlayer,
 }: LeagueRostersViewProps) {
   const { t, seasonLabel, pick, lang } = usePrefs();
@@ -47,7 +52,7 @@ export function LeagueRostersView({
   const [rosterViewMode, setRosterViewMode] = useState<'baseline-2k27' | 'live'>(
     'baseline-2k27'
   );
-  const [layoutMode, setLayoutMode] = useState<'all-teams' | 'single-team'>(
+  const [layoutMode, setLayoutMode] = useState<'all-teams' | 'single-team' | 'free-agents'>(
     'all-teams'
   );
 
@@ -131,7 +136,7 @@ export function LeagueRostersView({
               ? t(ERA.rosters.title)
               : t('Live Simulated League Rosters')}
           </h1>
-          <p className="mt-1.5 text-sm text-slate-600 max-w-2xl">
+          <p className="mt-1.5 text-sm text-slate-600 max-w-2xl line-clamp-2 sm:line-clamp-none">
             {rosterViewMode === 'baseline-2k27'
               ? t(ERA.rosters.blurb)
               : t('Your current league rosters reflecting every trade and retirement executed in the ledger.')}
@@ -191,12 +196,29 @@ export function LeagueRostersView({
               <List className="w-3.5 h-3.5" />
               <span>{t('Team Detail')}</span>
             </button>
+            <button
+              type="button"
+              onClick={() => {
+                setLayoutMode('free-agents');
+                setRosterViewMode('live');
+              }}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                layoutMode === 'free-agents'
+                  ? 'bg-white text-slate-900 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <UserPlus className="w-3.5 h-3.5" />
+              <span>{t('Free Agents')}</span>
+            </button>
           </div>
         </div>
       </div>
 
       {/* ALL 27 TEAMS OVERVIEW GRID */}
-      {layoutMode === 'all-teams' ? (
+      {layoutMode === 'free-agents' ? (
+        <FreeAgentPool state={state} onSignFreeAgent={onSignFreeAgent} />
+      ) : layoutMode === 'all-teams' ? (
         <div className="space-y-8">
           {DIVISIONS.map(({ division, conference }) => {
             const divTeams = visibleTeams.filter((tm) => tm.division === division);
@@ -290,7 +312,7 @@ export function LeagueRostersView({
                               <div className="text-[11px] font-semibold text-slate-500 tracking-wide mb-1">
                                 {t('Bench Rotation')}
                               </div>
-                              <p className="text-xs text-slate-600 leading-relaxed">
+                              <p className="text-xs text-slate-600 leading-relaxed line-clamp-2 sm:line-clamp-none">
                                 {bench
                                   .map(
                                     (b) =>
@@ -311,8 +333,33 @@ export function LeagueRostersView({
         </div>
       ) : (
         <>
-          {/* Single-Team Selector Matrix */}
-          <div className="bg-white border border-slate-200 rounded-lg p-5">
+          {/* Phone: compact team picker */}
+          <div className="sm:hidden">
+            <label htmlFor="team-detail-select" className="block text-xs font-semibold text-slate-500 mb-1.5">
+              {t('Team')}
+            </label>
+            <select
+              id="team-detail-select"
+              value={selectedTeamId}
+              onChange={(e) => setSelectedTeamId(e.target.value)}
+              className="w-full h-11 px-3 rounded-md border border-slate-200 bg-white text-sm font-medium text-slate-900"
+            >
+              {DIVISIONS.map(({ division, conference }) => (
+                <optgroup key={division} label={`${confLabel(conference)} · ${divLabel(division)}`}>
+                  {visibleTeams
+                    .filter((tm) => tm.division === division)
+                    .map((tm) => (
+                      <option key={tm.id} value={tm.id}>
+                        {tm.city} {tm.name}
+                      </option>
+                    ))}
+                </optgroup>
+              ))}
+            </select>
+          </div>
+
+          {/* Single-Team Selector Matrix (tablet & desktop) */}
+          <div className="hidden sm:block bg-white border border-slate-200 rounded-lg p-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {DIVISIONS.map(({ division, conference }) => {
                 const divTeams = visibleTeams.filter(
@@ -431,7 +478,7 @@ export function LeagueRostersView({
                       <th className="py-2.5 px-3 w-24 hidden sm:table-cell">{t('Unit')}</th>
                       <th className="py-2.5 px-3 hidden md:table-cell">{t('Origin')}</th>
                       <th className="py-2.5 px-3 hidden md:table-cell">{t('Role / Acquisition')}</th>
-                      <th className="py-2.5 pl-3 pr-5 text-right w-40">{t('Action')}</th>
+                      <th className="py-2.5 pl-1 sm:pl-3 pr-2 sm:pr-5 text-right sm:w-40">{t('Action')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 text-sm">
@@ -462,12 +509,24 @@ export function LeagueRostersView({
                             )}
                           </td>
                           <td className="py-2 px-3 font-mono text-xs text-slate-500 hidden md:table-cell">
-                            {originTeam ? originTeam.id : entry.player.originTeamId}
-                            {entry.player.entrySeason !== ERA.startSeason &&
+                            {entry.player.originTeamId === FREE_AGENT_ID
+                              ? t('Free agent')
+                              : originTeam
+                                ? originTeam.id
+                                : entry.player.originTeamId}
+                            {entry.player.originTeamId !== FREE_AGENT_ID &&
+                              entry.player.entrySeason !== ERA.startSeason &&
                               ` (${t('{year} Draft', { year: entry.player.entrySeason.slice(0, 4) })})`}
                           </td>
                           <td className="py-2 px-3 text-xs hidden md:table-cell">
-                            {entry.status === 'acquired-via-trade' ? (
+                            {entry.status === 'signed-free-agent' ? (
+                              <span className="text-emerald-700 font-medium">
+                                {entry.acquiredFromTeamId && entry.acquiredFromTeamId !== FREE_AGENT_ID
+                                  ? t('Signed as free agent from {team}', { team: entry.acquiredFromTeamId })
+                                  : t('Signed as free agent')}{' '}
+                                · {entry.acquiredDate}
+                              </span>
+                            ) : entry.status === 'acquired-via-trade' ? (
                               <span className="text-emerald-700 font-medium">
                                 {t('Acquired from {team}', { team: entry.acquiredFromTeamId ?? '' })} ·{' '}
                                 {entry.acquiredDate}
@@ -484,8 +543,8 @@ export function LeagueRostersView({
                               </span>
                             )}
                           </td>
-                          <td className="py-2 pl-3 pr-5 text-right">
-                            <div className="inline-flex items-center justify-end gap-3">
+                          <td className="py-2 pl-1 sm:pl-3 pr-2 sm:pr-5 text-right">
+                            <div className="inline-flex items-center justify-end gap-0.5 sm:gap-3">
                               {isCustomAdded && (
                                 <button
                                   type="button"
@@ -503,29 +562,43 @@ export function LeagueRostersView({
                                 <>
                                   <button
                                     type="button"
+                                    aria-label={t('Trade')}
+                                    title={t('Trade')}
                                     onClick={() =>
                                       onInitiateTradeForPlayer(
                                         selectedSnapshot.team.id,
                                         entry.player.id
                                       )
                                     }
-                                    className="inline-flex items-center gap-1 min-h-11 sm:min-h-8 px-1.5 text-xs font-medium text-red-700 hover:text-red-800 whitespace-nowrap cursor-pointer"
+                                    className="inline-flex items-center gap-1 min-h-11 min-w-11 sm:min-w-0 justify-center sm:min-h-8 px-1.5 text-xs font-medium text-red-700 hover:text-red-800 whitespace-nowrap cursor-pointer"
                                   >
-                                    <ArrowLeftRight className="w-3 h-3" />
-                                    <span>{t('Trade')}</span>
+                                    <ArrowLeftRight className="w-4 h-4 sm:w-3 sm:h-3" />
+                                    <span className="hidden sm:inline">{t('Trade')}</span>
                                   </button>
                                   <button
                                     type="button"
+                                    aria-label={t('Retire')}
+                                    title={t('Retire')}
                                     onClick={() =>
                                       onManualRetirePlayer(
                                         entry.player.id,
                                         selectedSnapshot.team.id
                                       )
                                     }
-                                    className="inline-flex items-center gap-1 min-h-11 sm:min-h-8 px-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer"
+                                    className="inline-flex items-center gap-1 min-h-11 min-w-11 sm:min-w-0 justify-center sm:min-h-8 px-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer"
                                   >
-                                    <UserMinus className="w-3 h-3" />
-                                    <span>{t('Retire')}</span>
+                                    <UserMinus className="w-4 h-4 sm:w-3 sm:h-3" />
+                                    <span className="hidden sm:inline">{t('Retire')}</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    aria-label={t('Release')}
+                                    title={t('Release')}
+                                    onClick={() => onReleasePlayer(entry.player.id, selectedSnapshot.team.id)}
+                                    className="inline-flex items-center gap-1 min-h-11 min-w-11 sm:min-w-0 justify-center sm:min-h-8 px-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer"
+                                  >
+                                    <UserX className="w-4 h-4 sm:w-3 sm:h-3" />
+                                    <span className="hidden sm:inline">{t('Release')}</span>
                                   </button>
                                 </>
                               ) : (
@@ -559,7 +632,7 @@ export function LeagueRostersView({
                   <div className="p-5 sm:p-6 border-t border-slate-200 grid grid-cols-1 md:grid-cols-3 gap-6 bg-slate-50/40">
                     <div>
                       <h3 className="font-display text-xs font-semibold text-slate-500 tracking-wide mb-2.5">
-                        {t('Traded Away From {team}', { team: selectedSnapshot.team.id })}
+                        {t('Left {team}', { team: selectedSnapshot.team.id })}
                       </h3>
                       {selectedSnapshot.departedPlayers.length > 0 ? (
                         <ul className="space-y-1.5 text-xs">
@@ -572,14 +645,19 @@ export function LeagueRostersView({
                                 {dep.player.name}
                               </span>
                               <span className="font-mono text-slate-500 tabular-nums shrink-0">
-                                {t('to {team}', { team: dep.tradedToTeamId })} · {dep.tradeDate}
+                                {dep.via === 'release'
+                                  ? t('released')
+                                  : dep.via === 'signing'
+                                    ? t('signed with {team}', { team: dep.tradedToTeamId })
+                                    : t('to {team}', { team: dep.tradedToTeamId })}{' '}
+                                · {dep.tradeDate}
                               </span>
                             </li>
                           ))}
                         </ul>
                       ) : (
                         <p className="text-xs text-slate-400">
-                          {t('No players traded away.')}
+                          {t('No players have left.')}
                         </p>
                       )}
                     </div>

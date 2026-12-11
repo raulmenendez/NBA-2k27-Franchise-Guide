@@ -1,7 +1,7 @@
 import { Menu, Moon, Plus, Sun, X } from 'lucide-react';
 import { usePrefs } from '../i18n/PreferencesContext';
 
-export type ActiveTab = 'queue' | 'retirements' | 'rosters' | 'log' | 'timeline';
+export type ActiveTab = 'queue' | 'signings' | 'retirements' | 'rosters' | 'log' | 'timeline';
 
 interface TopBarProps {
   activeTab: ActiveTab;
@@ -13,6 +13,7 @@ interface TopBarProps {
 
 export const NAV_ITEMS: { id: ActiveTab; label: string; short: string; shortEs: string }[] = [
   { id: 'queue', label: 'Trades', short: 'Trades', shortEs: 'Traspasos' },
+  { id: 'signings', label: 'Signings', short: 'Signings', shortEs: 'Fichajes' },
   { id: 'retirements', label: 'Retirements', short: 'Retire', shortEs: 'Retiradas' },
   { id: 'rosters', label: 'League Rosters', short: 'Rosters', shortEs: 'Plantillas' },
   { id: 'log', label: 'Transaction Log', short: 'Log', shortEs: 'Registro' },
@@ -120,7 +121,7 @@ export function TopBar({
         </div>
 
         {/* Primary navigation (desktop) */}
-        <nav className="hidden lg:flex items-center gap-5 xl:gap-6 h-full" aria-label={t('Primary sections')}>
+        <nav className="hidden lg:flex items-center gap-4 xl:gap-6 h-full" aria-label={t('Primary sections')}>
           {NAV_ITEMS.map((item) => {
             const isActive = activeTab === item.id;
             return (
