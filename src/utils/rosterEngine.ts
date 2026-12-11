@@ -1,0 +1,215 @@
+import { HISTORICAL_TRADES } from '../data/historicalTrades';
+import { PLAYER_MAP, PLAYERS_DATABASE } from '../data/rosters1992';
+import { SEASONS, TEAMS_1992 } from '../data/teams1992';
+import {
+  DepartedPlayerEntry,
+  LeagueLedgerState,
+  Player,
+  RosterPlayerEntry,
+  SeasonId,
+  TeamRosterSnapshot,
+} from '../types/nba';
+
+const SEASON_ORDER: Record<SeasonId, number> = Object.fromEntries(
+  SEASONS.map((s, idx) => [s.id, idx])
+) as Record<SeasonId, number>;
+
+export function isSeasonIncluded(entrySeason: SeasonId, activeSeason: SeasonId): boolean {
+  return SEASON_ORDER[entrySeason] <= SEASON_ORDER[activeSeason];
+}
+
+export function isTeamActiveInSeason(teamId: string, activeSeason: SeasonId): boolean {
+  const team = TEAMS_1992.find((t) => t.id === teamId);
+  if (!team) return false;
+  if (!team.expansionSeason) return true;
+  return isSeasonIncluded(team.expansionSeason, activeSeason);
+}
+
+export function resolvePlayer(
+  playerId: string,
+  customPlayers?: Player[]
+): Player | undefined {
+  if (PLAYER_MAP[playerId]) return PLAYER_MAP[playerId];
+  return customPlayers?.find((p) => p.id === playerId);
+}
+
+/**
+ * Computes the live league rosters without ever mutating the immutable 2K27 Jordan Era (1991-92) baseline.
+ * Starts from 1991-92 Opening Night rosters (plus any custom roster players added by the user),
+ * adds draftees up through `activeSeason`, and applies all executed historical trades + custom trades.
+ */
+export function computeLeagueRosters(
+  state: LeagueLedgerState,
+  mode: 'live' | 'baseline-2k27' = 'live'
+): Record<string, TeamRosterSnapshot> {
+  const customPlayers = state.customPlayers ?? [];
+  const allPlayers: Player[] = [...PLAYERS_DATABASE, ...customPlayers];
+  const combinedPlayerMap: Record<string, Player> = {
+    ...PLAYER_MAP,
+    ...Object.fromEntries(customPlayers.map((p) => [p.id, p])),
+  };
+
+  const snapshots: Record<string, TeamRosterSnapshot> = {};
+
+  for (const team of TEAMS_1992) {
+    snapshots[team.id] = {
+      team,
+      activePlayers: [],
+      departedPlayers: [],
+      draftPicksAcquired: [],
+    };
+  }
+
+  const currentLocation: Record<
+    string,
+    {
+      teamId: string;
+      status: RosterPlayerEntry['status'];
+      acquiredFromTeamId?: string;
+      acquiredTradeTitle?: string;
+      acquiredDate?: string;
+    }
+  > = {};
+
+  for (const player of allPlayers) {
+    if (mode === 'baseline-2k27') {
+      if (player.entrySeason === '1991-92') {
+        currentLocation[player.id] = {
+          teamId: player.originTeamId,
+          status: 'original-2k27',
+        };
+      }
+      continue;
+    }
+
+    const activeIdx = SEASON_ORDER[state.activeSeason];
+    const entryIdx = SEASON_ORDER[player.entrySeason];
+    const inSeason = entryIdx <= activeIdx;
+
+    const movedInExecutedTrade =
+      HISTORICAL_TRADES.some(
+        (t) =>
+          state.decisions[t.id] === 'executed' &&
+          t.legs.some((leg) => leg.playersIn.includes(player.id))
+      ) ||
+      state.customTrades.some((ct) =>
+        ct.legs.some((leg) => leg.playersIn.includes(player.id))
+      );
+
+    if (inSeason || movedInExecutedTrade) {
+      currentLocation[player.id] = {
+        teamId: player.originTeamId,
+        status: player.entrySeason === '1991-92' ? 'original-2k27' : 'drafted-later',
+      };
+    }
+  }
+
+  if (mode === 'live') {
+    type UnifiedTx = {
+      sortDate: string;
+      displayDate: string;
+      title: string;
+      legs: { receivingTeamId: string; playersIn: string[]; picksIn: string[] }[];
+    };
+
+    const transactions: UnifiedTx[] = [];
+
+    for (const trade of HISTORICAL_TRADES) {
+      if (state.decisions[trade.id] === 'executed') {
+        transactions.push({
+          sortDate: trade.date,
+          displayDate: trade.displayDate,
+          title: trade.title,
+          legs: trade.legs,
+        });
+      }
+    }
+
+    for (const ct of state.customTrades) {
+      transactions.push({
+        sortDate: ct.createdAt,
+        displayDate: ct.displayDate,
+        title: ct.title,
+        legs: ct.legs,
+      });
+    }
+
+    transactions.sort((a, b) => a.sortDate.localeCompare(b.sortDate));
+
+    for (const tx of transactions) {
+      for (const leg of tx.legs) {
+        const destSnap = snapshots[leg.receivingTeamId];
+        if (!destSnap) continue;
+
+        for (const pick of leg.picksIn) {
+          destSnap.draftPicksAcquired.push(`${pick} (${tx.displayDate})`);
+        }
+
+        for (const playerId of leg.playersIn) {
+          const player = combinedPlayerMap[playerId];
+          if (!player) continue;
+
+          const prev = currentLocation[playerId];
+          const fromTeamId = prev ? prev.teamId : player.originTeamId;
+
+          if (fromTeamId && fromTeamId !== leg.receivingTeamId && snapshots[fromTeamId]) {
+            const existingDepIdx = snapshots[fromTeamId].departedPlayers.findIndex(
+              (d) => d.player.id === playerId
+            );
+            const depEntry: DepartedPlayerEntry = {
+              player,
+              tradedToTeamId: leg.receivingTeamId,
+              tradeTitle: tx.title,
+              tradeDate: tx.displayDate,
+            };
+            if (existingDepIdx >= 0) {
+              snapshots[fromTeamId].departedPlayers[existingDepIdx] = depEntry;
+            } else {
+              snapshots[fromTeamId].departedPlayers.push(depEntry);
+            }
+          }
+
+          currentLocation[playerId] = {
+            teamId: leg.receivingTeamId,
+            status:
+              player.entrySeason === '1991-92' && leg.receivingTeamId === player.originTeamId
+                ? 'original-2k27'
+                : 'acquired-via-trade',
+            acquiredFromTeamId: fromTeamId,
+            acquiredTradeTitle: tx.title,
+            acquiredDate: tx.displayDate,
+          };
+        }
+      }
+    }
+  }
+
+  const posRank: Record<string, number> = { PG: 1, SG: 2, SF: 3, PF: 4, C: 5 };
+  for (const [playerId, loc] of Object.entries(currentLocation)) {
+    const player = combinedPlayerMap[playerId];
+    const snap = snapshots[loc.teamId];
+    if (!player || !snap) continue;
+
+    snap.activePlayers.push({
+      player,
+      status: loc.status,
+      acquiredFromTeamId: loc.acquiredFromTeamId,
+      acquiredTradeTitle: loc.acquiredTradeTitle,
+      acquiredDate: loc.acquiredDate,
+    });
+  }
+
+  for (const snap of Object.values(snapshots)) {
+    snap.activePlayers.sort((a, b) => {
+      const aStarter = a.player.isStarter ? 0 : 1;
+      const bStarter = b.player.isStarter ? 0 : 1;
+      if (aStarter !== bStarter) return aStarter - bStarter;
+      const aRole = a.player.roleNote ? 0 : 1;
+      const bRole = b.player.roleNote ? 0 : 1;
+      if (aRole !== bRole) return aRole - bRole;
+      return (posRank[a.player.pos] ?? 9) - (posRank[b.player.pos] ?? 9);
+    });
+  }
+
+  return snapshots;
+}
