@@ -488,4 +488,5 @@ export const ES: Record<string, string> = {
   "C. Team Logos (Optional · Device Only)": "C. Logos de equipo (opcional · solo en el dispositivo)",
   "Stored on this device": "Se guarda en este dispositivo",
   "Text size: {size}": "Tamaño del texto: {size}",
+  "Filters": "Filtros",
 };
