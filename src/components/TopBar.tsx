@@ -1,4 +1,5 @@
-import { Menu, Plus, X } from 'lucide-react';
+import { Menu, Moon, Plus, Sun, X } from 'lucide-react';
+import { usePrefs } from '../i18n/PreferencesContext';
 
 export type ActiveTab = 'queue' | 'retirements' | 'rosters' | 'log' | 'timeline';
 
@@ -10,13 +11,70 @@ interface TopBarProps {
   onToggleMobileMenu: () => void;
 }
 
-const NAV_ITEMS: { id: ActiveTab; label: string }[] = [
-  { id: 'queue', label: 'Trades' },
-  { id: 'retirements', label: 'Retirements' },
-  { id: 'rosters', label: 'League Rosters' },
-  { id: 'log', label: 'Transaction Log' },
-  { id: 'timeline', label: 'Era Setup' },
+export const NAV_ITEMS: { id: ActiveTab; label: string; short: string; shortEs: string }[] = [
+  { id: 'queue', label: 'Trades', short: 'Trades', shortEs: 'Traspasos' },
+  { id: 'retirements', label: 'Retirements', short: 'Retire', shortEs: 'Retiradas' },
+  { id: 'rosters', label: 'League Rosters', short: 'Rosters', shortEs: 'Plantillas' },
+  { id: 'log', label: 'Transaction Log', short: 'Log', shortEs: 'Registro' },
+  { id: 'timeline', label: 'Era Setup', short: 'Era Setup', shortEs: 'Era' },
 ];
+
+export function LanguageToggle({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
+  const { lang, setLang, t } = usePrefs();
+  const base =
+    tone === 'dark'
+      ? 'bg-white/10 text-brand-cream/70'
+      : 'bg-slate-100 text-slate-600';
+  const active =
+    tone === 'dark' ? 'bg-brand-cream text-brand-navy' : 'bg-white text-slate-900 shadow-xs';
+  return (
+    <div
+      role="group"
+      aria-label={t('Language')}
+      className={`inline-flex items-center p-0.5 rounded-md text-[11px] font-semibold ${base}`}
+    >
+      {(
+        [
+          { id: 'en', label: 'EN', title: 'English' },
+          { id: 'es', label: 'ES', title: 'Español (España)' },
+        ] as const
+      ).map((opt) => (
+        <button
+          key={opt.id}
+          type="button"
+          title={opt.title}
+          aria-pressed={lang === opt.id}
+          onClick={() => setLang(opt.id)}
+          className={`min-w-9 h-8 px-2 rounded cursor-pointer transition-colors ${
+            lang === opt.id ? active : 'hover:opacity-100 opacity-90'
+          }`}
+        >
+          {opt.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function ThemeToggle({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
+  const { theme, setTheme, t } = usePrefs();
+  const isDark = theme === 'dark';
+  return (
+    <button
+      type="button"
+      onClick={() => setTheme(isDark ? 'light' : 'dark')}
+      aria-label={isDark ? t('Switch to light mode') : t('Switch to dark mode')}
+      title={isDark ? t('Switch to light mode') : t('Switch to dark mode')}
+      className={`inline-flex items-center justify-center w-9 h-9 rounded-md cursor-pointer transition-colors ${
+        tone === 'dark'
+          ? 'text-brand-cream/80 hover:text-brand-cream hover:bg-white/10'
+          : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+      }`}
+    >
+      {isDark ? <Sun className="w-4.5 h-4.5" /> : <Moon className="w-4.5 h-4.5" />}
+    </button>
+  );
+}
 
 export function TopBar({
   activeTab,
@@ -25,16 +83,19 @@ export function TopBar({
   mobileMenuOpen,
   onToggleMobileMenu,
 }: TopBarProps) {
+  const { t, lang } = usePrefs();
+  const iconUrl = `${import.meta.env.BASE_URL}icon.svg`;
+
   return (
-    <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200">
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-14 md:h-16 flex items-center justify-between gap-4 md:gap-8">
-        {/* Zone 1: Single text element wordmark */}
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0 min-w-0">
+    <header className="sticky top-0 z-30 bg-brand-navy text-brand-cream dark:bg-brand-navy-deep shadow-sm">
+      <div className="max-w-[1440px] mx-auto px-3 sm:px-6 h-14 lg:h-16 flex items-center justify-between gap-3 lg:gap-8">
+        {/* Brand */}
+        <div className="flex items-center gap-1.5 sm:gap-3 min-w-0 lg:shrink-0">
           <button
             type="button"
             onClick={onToggleMobileMenu}
-            className="lg:hidden inline-flex items-center justify-center w-11 h-11 -ml-2 rounded-md text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-red-700 cursor-pointer"
-            aria-label={mobileMenuOpen ? 'Close season sidebar' : 'Open season sidebar'}
+            className="lg:hidden inline-flex items-center justify-center w-11 h-11 -ml-1 rounded-md text-brand-cream/80 hover:text-brand-cream hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-brand-orange cursor-pointer"
+            aria-label={mobileMenuOpen ? t('Close season sidebar') : t('Open season sidebar')}
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -44,14 +105,22 @@ export function TopBar({
               e.preventDefault();
               onSelectTab('queue');
             }}
-            className="font-display text-base sm:text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 truncate"
+            className="flex items-center gap-2.5 min-w-0"
           >
-            NBA 2K27 Franchise Guide
+            <img src={iconUrl} alt="" className="w-8 h-8 lg:w-9 lg:h-9 rounded-lg shrink-0" />
+            <span className="min-w-0 leading-none">
+              <span className="block font-condensed text-[11px] font-semibold tracking-[0.18em] uppercase text-brand-orange">
+                NBA 2K27
+              </span>
+              <span className="block font-display text-[15px] sm:text-lg font-bold tracking-tight truncate">
+                Franchise Guide
+              </span>
+            </span>
           </a>
         </div>
 
-        {/* Zone 2: 5 concise single-line text navigation links (Desktop) */}
-        <nav className="hidden md:flex items-center gap-5 lg:gap-7" aria-label="Primary sections">
+        {/* Primary navigation (desktop) */}
+        <nav className="hidden lg:flex items-center gap-5 xl:gap-6 h-full" aria-label={t('Primary sections')}>
           {NAV_ITEMS.map((item) => {
             const isActive = activeTab === item.id;
             return (
@@ -59,16 +128,16 @@ export function TopBar({
                 key={item.id}
                 type="button"
                 onClick={() => onSelectTab(item.id)}
-                className={`relative py-2 text-sm font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-red-700 cursor-pointer ${
-                  isActive
-                    ? 'text-slate-900'
-                    : 'text-slate-500 hover:text-slate-900'
+                aria-current={isActive ? 'page' : undefined}
+                className={`relative h-full text-sm font-medium transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-brand-orange cursor-pointer ${
+                  isActive ? 'text-brand-cream' : 'text-brand-cream/60 hover:text-brand-cream'
                 }`}
               >
-                {item.label}
+                <span className="xl:hidden">{lang === 'es' ? item.shortEs : item.short}</span>
+                <span className="hidden xl:inline">{t(item.label)}</span>
                 {isActive && (
                   <span
-                    className="absolute left-0 right-0 -bottom-[17px] h-0.5 bg-red-700"
+                    className="absolute left-0 right-0 bottom-0 h-[3px] rounded-t bg-brand-orange"
                     aria-hidden="true"
                   />
                 )}
@@ -77,18 +146,24 @@ export function TopBar({
           })}
         </nav>
 
-        {/* Zone 3: 1 primary action */}
-        <div className="flex items-center shrink-0">
+        {/* Preferences + primary action */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div className="hidden sm:flex items-center gap-1.5">
+            <LanguageToggle />
+            <ThemeToggle />
+          </div>
           <button
             type="button"
             onClick={onOpenCustomTrade}
-            className="inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-2 min-h-11 sm:min-h-10 rounded-md bg-red-700 hover:bg-red-800 text-white text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 cursor-pointer"
+            aria-label={t('Custom Trade')}
+            className="inline-flex items-center justify-center gap-2 w-11 h-11 sm:w-auto sm:h-10 sm:px-4 lg:w-10 lg:px-0 xl:w-auto xl:px-4 rounded-md bg-brand-orange hover:brightness-110 text-brand-navy text-sm font-semibold transition whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-cream cursor-pointer"
           >
-            <Plus className="w-4 h-4 shrink-0" />
-            <span>Custom Trade</span>
+            <Plus className="w-5 h-5 sm:w-4 sm:h-4 shrink-0" strokeWidth={2.5} />
+            <span className="hidden sm:inline lg:hidden xl:inline">{t('Custom Trade')}</span>
           </button>
         </div>
       </div>
+      <div className="h-1 retro-stripes" aria-hidden="true" />
     </header>
   );
 }

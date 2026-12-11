@@ -4,8 +4,10 @@ import { HISTORICAL_RETIREMENTS } from '../data/historicalRetirements';
 import { HISTORICAL_TRADES } from '../data/historicalTrades';
 import { SEASONS, TEAMS_1992 } from '../data/teams1992';
 import { LeagueLedgerState, SeasonId } from '../types/nba';
+import { usePrefs } from '../i18n/PreferencesContext';
 import { isTeamActiveInSeason } from '../utils/rosterEngine';
 import { PWAInstallButton } from './PWAInstallButton';
+import { LanguageToggle, ThemeToggle } from './TopBar';
 
 interface SidebarProps {
   state: LeagueLedgerState;
@@ -31,6 +33,7 @@ export function Sidebar({
   onCloseMobile,
 }: SidebarProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { t, seasonShort } = usePrefs();
 
   const executedCount = HISTORICAL_TRADES.filter(
     (t) => state.decisions[t.id] === 'executed'
@@ -65,7 +68,7 @@ export function Sidebar({
             htmlFor="sidebar-season-select"
             className="font-display text-xs font-semibold text-slate-500 tracking-wide"
           >
-            Simulation Season
+            {t('Simulation Season')}
           </label>
           <span className="font-mono text-xs text-slate-400 tabular-nums">
             1991–2002
@@ -88,7 +91,7 @@ export function Sidebar({
             ).length;
             return (
               <option key={season.id} value={season.id}>
-                {season.label} ({seasonExecuted}/{seasonTrades.length})
+                {seasonShort(season.id)} · {seasonExecuted}/{seasonTrades.length} {t('trades')}
               </option>
             );
           })}
@@ -110,10 +113,11 @@ export function Sidebar({
 
           return (
             <div className="mt-2 font-mono text-[11px] text-slate-500 tabular-nums">
-              {activeTradesExec}/{activeTrades.length} trades
+              {t('{a}/{b} trades executed', { a: activeTradesExec, b: activeTrades.length })}
+              {' · '}
               {activeRetirements.length > 0
-                ? ` · ${activeRetirementsExec}/${activeRetirements.length} retired`
-                : ' · 0 retirements'}
+                ? t('{a}/{b} retired', { a: activeRetirementsExec, b: activeRetirements.length })
+                : t('0 retirements')}
             </div>
           );
         })()}
@@ -121,32 +125,33 @@ export function Sidebar({
 
       {/* Decision Summary */}
       <div className="p-5 border-b border-slate-200">
-        <h2 className="font-display text-xs font-semibold text-slate-500 tracking-wide mb-3">
-          League Decisions
+        <h2 className="font-display text-xs font-semibold text-slate-500 tracking-wide">
+          {t('Whole league decisions')}
         </h2>
+        <p className="text-[11px] text-slate-400 mb-3">{t('All seasons 1991–2002')}</p>
         <div className="grid grid-cols-3 gap-2">
           <div>
             <div className="font-mono text-lg font-semibold text-emerald-700 tabular-nums">
               {executedCount}
             </div>
-            <div className="text-xs text-slate-500">Executed</div>
+            <div className="text-xs text-slate-500">{t('Executed')}</div>
           </div>
           <div>
             <div className="font-mono text-lg font-semibold text-amber-700 tabular-nums">
               {pendingCount}
             </div>
-            <div className="text-xs text-slate-500">Pending</div>
+            <div className="text-xs text-slate-500">{t('Pending')}</div>
           </div>
           <div>
             <div className="font-mono text-lg font-semibold text-slate-600 tabular-nums">
               {skippedCount}
             </div>
-            <div className="text-xs text-slate-500">Skipped</div>
+            <div className="text-xs text-slate-500">{t('Skipped')}</div>
           </div>
         </div>
         {state.customTrades.length > 0 && (
           <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-            <span className="text-slate-500">Custom manual trades</span>
+            <span className="text-slate-500">{t('Custom manual trades')}</span>
             <span className="font-mono font-medium text-slate-900 tabular-nums">
               {state.customTrades.length}
             </span>
@@ -154,14 +159,14 @@ export function Sidebar({
         )}
         <div className="mt-3 pt-3 border-t border-slate-100 space-y-1.5 text-xs">
           <div className="flex items-center justify-between">
-            <span className="text-slate-500">Historical retirements</span>
+            <span className="text-slate-500">{t('Historical retirements')}</span>
             <span className="font-mono font-medium text-slate-900 tabular-nums">
               {retiredHistoricalCount}/{HISTORICAL_RETIREMENTS.length}
             </span>
           </div>
           {manualRetiredCount > 0 && (
             <div className="flex items-center justify-between">
-              <span className="text-slate-500">Manual retirements</span>
+              <span className="text-slate-500">{t('Manual retirements')}</span>
               <span className="font-mono font-medium text-slate-900 tabular-nums">
                 {manualRetiredCount}
               </span>
@@ -176,7 +181,7 @@ export function Sidebar({
           htmlFor="sidebar-team-filter"
           className="block font-display text-xs font-semibold text-slate-500 tracking-wide mb-2"
         >
-          Filter Franchise
+          {t('Filter Franchise')}
         </label>
         <select
           id="sidebar-team-filter"
@@ -184,7 +189,7 @@ export function Sidebar({
           onChange={(e) => onSelectTeamFilter(e.target.value)}
           className="w-full h-10 px-3 rounded-md border border-slate-200 bg-white text-sm text-slate-900 focus:outline-none focus:border-slate-400"
         >
-          <option value="ALL">All Franchises ({activeTeams.length})</option>
+          <option value="ALL">{t('All Franchises ({n})', { n: activeTeams.length })}</option>
           {activeTeams.map((team) => (
             <option key={team.id} value={team.id}>
               {team.id} — {team.city} {team.name}
@@ -195,8 +200,12 @@ export function Sidebar({
 
       {/* Save Backup, Install & Baseline Reset */}
       <div className="p-5 mt-auto space-y-2">
+        <div className="sm:hidden flex items-center justify-between gap-2 pb-3 mb-1 border-b border-slate-100">
+          <LanguageToggle tone="light" />
+          <ThemeToggle tone="light" />
+        </div>
         <div className="text-xs text-slate-500 mb-2">
-          2K27 1991–92 Base Rosters stay locked. Auto-saved offline.
+          {t('2K27 1991–92 Base Rosters stay locked. Auto-saved offline.')}
         </div>
         <PWAInstallButton variant="full" />
         <div className="grid grid-cols-2 gap-2">
@@ -206,7 +215,7 @@ export function Sidebar({
             className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 whitespace-nowrap cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
-            <span>Export</span>
+            <span>{t('Export')}</span>
           </button>
           <button
             type="button"
@@ -214,7 +223,7 @@ export function Sidebar({
             className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 whitespace-nowrap cursor-pointer"
           >
             <Upload className="w-3.5 h-3.5" />
-            <span>Import</span>
+            <span>{t('Import')}</span>
           </button>
           <input
             ref={fileInputRef}
@@ -230,7 +239,7 @@ export function Sidebar({
           className="w-full inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-md border border-slate-200 bg-white hover:bg-red-50 hover:border-red-200 hover:text-red-700 text-xs font-medium text-slate-600 transition-colors whitespace-nowrap cursor-pointer"
         >
           <RotateCcw className="w-3.5 h-3.5" />
-          <span>Reset to 2K27 Start</span>
+          <span>{t('Reset to 2K27 Start')}</span>
         </button>
       </div>
     </div>
@@ -245,7 +254,7 @@ export function Sidebar({
       {isOpenMobile && (
         <div className="fixed inset-0 z-40 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-slate-900/40"
+            className="fixed inset-0 bg-black/50"
             onClick={onCloseMobile}
             aria-hidden="true"
           />

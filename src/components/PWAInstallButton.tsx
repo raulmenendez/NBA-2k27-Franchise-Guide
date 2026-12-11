@@ -1,6 +1,7 @@
 import { Download, Share, Smartphone, X } from 'lucide-react';
 import { useState } from 'react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
+import { usePrefs } from '../i18n/PreferencesContext';
 
 interface PWAInstallButtonProps {
   variant?: 'compact' | 'full';
@@ -9,6 +10,7 @@ interface PWAInstallButtonProps {
 export function PWAInstallButton({ variant = 'full' }: PWAInstallButtonProps) {
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
   const [showIOSGuide, setShowIOSGuide] = useState(false);
+  const { t } = usePrefs();
 
   if (isInstalled) {
     return null;
@@ -35,7 +37,7 @@ export function PWAInstallButton({ variant = 'full' }: PWAInstallButtonProps) {
           className="inline-flex items-center gap-1.5 px-3 py-2 min-h-11 sm:min-h-9 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-800 whitespace-nowrap shrink-0 cursor-pointer"
         >
           <Smartphone className="w-3.5 h-3.5 text-red-700 shrink-0" />
-          <span>{isIOS ? 'Add App' : 'Install App'}</span>
+          <span>{isIOS ? t('Add App') : t('Install App')}</span>
         </button>
       ) : (
         <button
@@ -44,13 +46,13 @@ export function PWAInstallButton({ variant = 'full' }: PWAInstallButtonProps) {
           className="w-full inline-flex items-center justify-center gap-2 min-h-10 px-3 py-2 rounded-md bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
         >
           <Download className="w-3.5 h-3.5 shrink-0" />
-          <span>{isIOS ? 'Install on iPhone / iPad' : 'Install Mobile App'}</span>
+          <span>{isIOS ? t('Install on iPhone / iPad') : t('Install Mobile App')}</span>
         </button>
       )}
 
       {showIOSGuide && (
         <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/50"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50"
           role="dialog"
           aria-modal="true"
           aria-labelledby="ios-install-title"
@@ -62,16 +64,16 @@ export function PWAInstallButton({ variant = 'full' }: PWAInstallButtonProps) {
                   id="ios-install-title"
                   className="font-display text-base font-bold text-slate-900"
                 >
-                  Install on iPhone / iPad
+                  {t('Install on iPhone / iPad')}
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Use NBA 2K27 Franchise Guide full-screen &amp; offline next to 2K27.
+                  {t('Use NBA 2K27 Franchise Guide full-screen & offline next to 2K27.')}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowIOSGuide(false)}
-                aria-label="Close instructions"
+                aria-label={t('Close instructions')}
                 className="w-10 h-10 -mr-2 -mt-2 inline-flex items-center justify-center rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -84,11 +86,11 @@ export function PWAInstallButton({ variant = 'full' }: PWAInstallButtonProps) {
                   01
                 </span>
                 <span>
-                  Tap the{' '}
+                  {t('Tap the')}{' '}
                   <span className="inline-flex items-center gap-1 font-semibold text-slate-900">
-                    Share <Share className="w-3.5 h-3.5 inline" />
+                    {t('Share')} <Share className="w-3.5 h-3.5 inline" />
                   </span>{' '}
-                  button in Safari’s toolbar.
+                  {t('button in Safari’s toolbar.')}
                 </span>
               </li>
               <li className="flex items-start gap-2.5">
@@ -96,9 +98,9 @@ export function PWAInstallButton({ variant = 'full' }: PWAInstallButtonProps) {
                   02
                 </span>
                 <span>
-                  Scroll down and tap{' '}
+                  {t('Scroll down and tap')}{' '}
                   <span className="font-semibold text-slate-900">
-                    Add to Home Screen
+                    {t('Add to Home Screen')}
                   </span>
                   .
                 </span>
@@ -110,7 +112,7 @@ export function PWAInstallButton({ variant = 'full' }: PWAInstallButtonProps) {
               onClick={() => setShowIOSGuide(false)}
               className="w-full min-h-11 rounded-md bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium cursor-pointer"
             >
-              Got It
+              {t('Got It')}
             </button>
           </div>
         </div>

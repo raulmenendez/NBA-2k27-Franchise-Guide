@@ -2,7 +2,7 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
-  Clock,
+  CircleDashed,
   RotateCcw,
   SkipForward,
 } from 'lucide-react';
@@ -15,6 +15,7 @@ import {
 } from '../types/nba';
 import { resolvePlayer } from '../utils/rosterEngine';
 import { TeamCrest } from './TeamCrest';
+import { usePrefs } from '../i18n/PreferencesContext';
 
 interface RetirementCardProps {
   retirement: HistoricalRetirement;
@@ -32,6 +33,7 @@ export function RetirementCard({
   onSetDecision,
 }: RetirementCardProps) {
   const [guideExpanded, setGuideExpanded] = useState(false);
+  const { t, tier, formatDate, seasonShort } = usePrefs();
 
   const player = resolvePlayer(retirement.playerId, customPlayers);
   const historicalTeam = TEAM_MAP[retirement.teamId];
@@ -41,17 +43,17 @@ export function RetirementCard({
   const statusConfig = {
     pending: {
       label: 'Pending Decision',
-      colorClass: 'text-amber-700',
-      Icon: Clock,
+      colorClass: 'bg-amber-50 text-amber-700 ring-amber-300',
+      Icon: CircleDashed,
     },
     executed: {
       label: 'Retired in MyNBA',
-      colorClass: 'text-emerald-700',
+      colorClass: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
       Icon: CheckCircle2,
     },
     skipped: {
       label: 'Skipped (Stayed Active)',
-      colorClass: 'text-slate-500',
+      colorClass: 'bg-slate-100 text-slate-500 ring-slate-200 line-through decoration-1',
       Icon: SkipForward,
     },
   }[status];
@@ -60,7 +62,7 @@ export function RetirementCard({
 
   return (
     <article
-      className={`bg-white border rounded-lg transition-colors ${
+      className={`bg-white border rounded-xl transition-colors ${
         status === 'executed'
           ? 'border-emerald-200'
           : status === 'skipped'
@@ -68,34 +70,33 @@ export function RetirementCard({
             : 'border-slate-200'
       }`}
     >
-      <div className="p-5 sm:p-6">
+      <div className="p-4 sm:p-6">
         {/* Top Metadata Row — Zero-Pill unboxed text with typographic separators */}
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-            <span className="font-mono tabular-nums font-medium text-slate-700">
-              {retirement.displayDate}
-            </span>
-            <span aria-hidden="true">·</span>
-            <span className="font-mono tabular-nums">{retirement.season}</span>
-            <span aria-hidden="true">·</span>
             <span
-              className={
+              className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
                 retirement.tier === 'Legend'
-                  ? 'font-semibold text-red-700'
+                  ? 'bg-red-700 text-white'
                   : retirement.tier === 'All-Star'
-                    ? 'font-medium text-slate-700'
-                    : 'font-medium text-slate-600'
-              }
+                    ? 'bg-slate-900 text-white'
+                    : 'bg-slate-100 text-slate-700'
+              }`}
             >
-              {retirement.tier}
+              {tier(retirement.tier)}
             </span>
+            <span className="font-mono tabular-nums font-medium text-slate-700">
+              {formatDate(retirement.date)}
+            </span>
+            <span aria-hidden="true">·</span>
+            <span className="font-mono tabular-nums">{seasonShort(retirement.season)}</span>
           </div>
 
           <div
-            className={`inline-flex items-center gap-1.5 text-xs font-medium ${statusConfig.colorClass}`}
+            className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-full ring-1 text-[11px] font-semibold ${statusConfig.colorClass}`}
           >
             <StatusIcon className="w-3.5 h-3.5 shrink-0" />
-            <span>{statusConfig.label}</span>
+            <span>{t(statusConfig.label)}</span>
           </div>
         </div>
 
@@ -115,7 +116,7 @@ export function RetirementCard({
             </div>
             <div className="text-xs text-slate-500 mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
               <span>
-                Historical final team:{' '}
+                {t('Historical final team:')}{' '}
                 <span className="font-medium text-slate-700">
                   {historicalTeam
                     ? `${historicalTeam.city} ${historicalTeam.name}`
@@ -126,11 +127,9 @@ export function RetirementCard({
                 <>
                   <span aria-hidden="true">·</span>
                   <span className="text-emerald-700 font-medium">
-                    Currently on{' '}
-                    {displayTeam
-                      ? `${displayTeam.city} ${displayTeam.name}`
-                      : liveTeamId}{' '}
-                    in live league
+                    {t('Currently on {team} in live league', {
+                      team: displayTeam ? `${displayTeam.city} ${displayTeam.name}` : liveTeamId,
+                    })}
                   </span>
                 </>
               )}
@@ -147,33 +146,22 @@ export function RetirementCard({
         {guideExpanded && (
           <div className="mt-5 pt-4 border-t border-slate-100 text-sm text-slate-700 space-y-2">
             <div className="font-display text-xs font-semibold text-slate-900 tracking-wide">
-              NBA 2K MyNBA Retirement Steps
+              {t('NBA 2K MyNBA Retirement Steps')}
             </div>
             <p className="text-sm text-slate-600 leading-relaxed">
               {retirement.nba2kExecutionNote}
             </p>
-            <ol className="list-decimal list-inside text-xs text-slate-600 space-y-1 pt-1">
+            <ol className="list-decimal list-inside text-xs text-slate-600 space-y-1.5 pt-1">
               <li>
-                During the offseason or mid-season in MyNBA, check{' '}
-                <span className="font-medium text-slate-800">
-                  League History / Retirements
-                </span>{' '}
-                to see if the CPU retired{' '}
-                <span className="font-medium text-slate-800">
-                  {player ? player.name : retirement.playerId}
-                </span>{' '}
-                automatically.
+                {t('During the offseason or mid-season in MyNBA, check League History / Retirements to see if the CPU retired {player} automatically.', {
+                  player: player ? player.name : retirement.playerId,
+                })}
               </li>
               <li>
-                If still active in 2K, open{' '}
-                <span className="font-medium text-slate-800">
-                  Roster &gt; Edit Player &gt; Vitals
-                </span>{' '}
-                to raise age/retirement likelihood before the offseason, or release them to Free Agency.
+                {t('If still active in 2K, open Roster > Edit Player > Vitals to raise age/retirement likelihood before the offseason, or release them to Free Agency.')}
               </li>
               <li>
-                Click <span className="font-medium text-slate-800">Mark Retired</span>{' '}
-                here to remove them from your Live Simulated roster (you can undo anytime for comebacks).
+                {t('Tap Mark Retired here to remove them from your Live Simulated roster (you can undo anytime for comebacks).')}
               </li>
             </ol>
           </div>
@@ -191,7 +179,7 @@ export function RetirementCard({
             ) : (
               <ChevronDown className="w-3.5 h-3.5" />
             )}
-            <span>2K Execution Guide</span>
+            <span>{t('2K Execution Guide')}</span>
           </button>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -202,7 +190,7 @@ export function RetirementCard({
                 className="inline-flex items-center gap-1.5 px-3 py-2 min-h-11 sm:min-h-9 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <SkipForward className="w-3.5 h-3.5" />
-                <span>Skip</span>
+                <span>{t('Skip')}</span>
               </button>
             ) : (
               <button
@@ -211,7 +199,7 @@ export function RetirementCard({
                 className="inline-flex items-center gap-1.5 px-3 py-2 min-h-11 sm:min-h-9 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-                <span>Restore Pending</span>
+                <span>{t('Restore Pending')}</span>
               </button>
             )}
 
@@ -222,7 +210,7 @@ export function RetirementCard({
                 className="inline-flex items-center gap-1.5 px-4 py-2 min-h-11 sm:min-h-9 rounded-md bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>Mark Retired</span>
+                <span>{t('Mark Retired')}</span>
               </button>
             ) : (
               <button
@@ -231,7 +219,7 @@ export function RetirementCard({
                 className="inline-flex items-center gap-1.5 px-3 py-2 min-h-11 sm:min-h-9 rounded-md border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-xs font-medium text-emerald-800 whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-                <span>Undo Retired</span>
+                <span>{t('Undo Retired')}</span>
               </button>
             )}
           </div>

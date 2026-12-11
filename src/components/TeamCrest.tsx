@@ -18,9 +18,10 @@ export function TeamCrest({ teamId, size = 'md' }: TeamCrestProps) {
 
   return (
     <span
-      className={`inline-flex items-center justify-center rounded font-mono font-semibold tracking-tight text-white shrink-0 select-none ${dimensions}`}
+      className={`inline-flex items-center justify-center rounded font-mono font-semibold tracking-tight shrink-0 select-none ${dimensions}`}
       style={{
         backgroundColor: team.primaryColor,
+        color: '#ffffff',
         boxShadow: `inset 0 -2px 0 ${team.secondaryColor}`,
       }}
       title={`${team.city} ${team.name}`}

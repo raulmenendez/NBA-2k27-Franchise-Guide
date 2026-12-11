@@ -13,6 +13,7 @@ import {
   resolvePlayer,
 } from '../utils/rosterEngine';
 import { TeamCrest } from './TeamCrest';
+import { usePrefs } from '../i18n/PreferencesContext';
 
 export interface CustomTradeSeed {
   teamAId?: string;
@@ -67,6 +68,7 @@ export function CustomTradeModal({
   onClose,
   onSubmitCustomTrade,
 }: CustomTradeModalProps) {
+  const { t, seasonLabel } = usePrefs();
   const [season, setSeason] = useState<SeasonId>(state.activeSeason);
   const [teamAId, setTeamAId] = useState<string>('CHI');
   const [teamBId, setTeamBId] = useState<string>('SAS');
@@ -92,7 +94,7 @@ export function CustomTradeModal({
     setTeamAPicksIn(seed?.teamAPicksIn ?? '');
     setTeamBPicksIn(seed?.teamBPicksIn ?? '');
     setTitle(seed?.title ?? '');
-    setDisplayDate(seed?.displayDate ?? 'Mid-Season');
+    setDisplayDate(seed?.displayDate ?? t('Mid-Season'));
     setNote(seed?.note ?? '');
   }, [isOpen, seed, state.activeSeason]);
 
@@ -100,7 +102,7 @@ export function CustomTradeModal({
 
   const availableTeams = useMemo(
     () =>
-      TEAMS_1992.filter((t) => isTeamActiveInSeason(t.id, season)).sort((a, b) =>
+      TEAMS_1992.filter((tm) => isTeamActiveInSeason(tm.id, season)).sort((a, b) =>
         a.city.localeCompare(b.city)
       ),
     [season]
@@ -127,7 +129,7 @@ export function CustomTradeModal({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (teamAId === teamBId) {
-      setErrorMsg('Select two different franchises to execute a trade.');
+      setErrorMsg(t('Select two different franchises to execute a trade.'));
       return;
     }
 
@@ -146,7 +148,7 @@ export function CustomTradeModal({
       picksA.length === 0 &&
       picksB.length === 0
     ) {
-      setErrorMsg('Select at least one player or draft pick to trade.');
+      setErrorMsg(t('Select at least one player or draft pick to trade.'));
       return;
     }
 
@@ -155,7 +157,7 @@ export function CustomTradeModal({
       `${teamAId} ↔ ${teamBId}: ${[...teamBOutgoing, ...teamAOutgoing]
         .slice(0, 2)
         .map((id) => resolvePlayer(id, state.customPlayers)?.name ?? id)
-        .join(' / ') || 'Draft Pick Swap'}`;
+        .join(' / ') || t('Draft Pick Swap')}`;
 
     const newTrade: CustomTrade = {
       id: `custom-${Date.now()}`,
@@ -178,7 +180,7 @@ export function CustomTradeModal({
       ],
       note:
         note.trim() ||
-        'Manual commissioner trade executed directly in MyNBA.',
+        t('Manual commissioner trade executed directly in MyNBA.'),
       basedOnHistoricalTradeId: seed?.basedOnHistoricalTradeId,
     };
 
@@ -188,54 +190,54 @@ export function CustomTradeModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50"
       role="dialog"
       aria-modal="true"
       aria-labelledby="custom-trade-modal-title"
     >
-      <div className="bg-white border border-slate-200 rounded-lg w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div className="bg-white border border-slate-200 rounded-t-2xl sm:rounded-xl w-full max-w-4xl max-h-[94vh] sm:max-h-[90vh] flex flex-col overflow-hidden">
         {/* Modal Header */}
-        <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-4">
+        <div className="px-4 sm:px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-4">
           <div>
             <h2
               id="custom-trade-modal-title"
               className="font-display text-lg font-bold text-slate-900"
             >
-              Manual League Trade Composer
+              {t('Manual League Trade Composer')}
             </h2>
             <p className="text-xs text-slate-500">
-              Trade players or picks between any two franchises on your live simulated rosters.
+              {t('Trade players or picks between any two franchises on your live simulated rosters.')}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close trade composer"
-            className="w-9 h-9 inline-flex items-center justify-center rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"
+            aria-label={t('Close trade composer')}
+            className="w-11 h-11 inline-flex items-center justify-center rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-5">
+        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
           {/* Top Metadata Inputs */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label className="block text-xs font-medium text-slate-600 mb-1">
-                Trade Title
+                {t('Trade Title')}
               </label>
               <input
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="e.g., Custom Deadline Swap"
+                placeholder={t('e.g., Custom Deadline Swap')}
                 className="w-full h-10 px-3 rounded-md border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-slate-400"
               />
             </div>
 
             <div>
               <label className="block text-xs font-medium text-slate-600 mb-1">
-                Season
+                {t('Season')}
               </label>
               <select
                 value={season}
@@ -244,7 +246,7 @@ export function CustomTradeModal({
               >
                 {SEASONS.map((s) => (
                   <option key={s.id} value={s.id}>
-                    {s.label}
+                    {seasonLabel(s.id)}
                   </option>
                 ))}
               </select>
@@ -252,13 +254,13 @@ export function CustomTradeModal({
 
             <div>
               <label className="block text-xs font-medium text-slate-600 mb-1">
-                In-Game Date Label
+                {t('In-Game Date Label')}
               </label>
               <input
                 type="text"
                 value={displayDate}
                 onChange={(e) => setDisplayDate(e.target.value)}
-                placeholder="e.g., Feb 22, 1994"
+                placeholder={t('e.g., Feb 22, 1994')}
                 className="w-full h-10 px-3 rounded-md border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-slate-400"
               />
             </div>
@@ -271,7 +273,7 @@ export function CustomTradeModal({
               <div className="flex items-center gap-2.5">
                 <TeamCrest teamId={teamAId} size="md" />
                 <select
-                  aria-label="Select Franchise A"
+                  aria-label={t('Select Franchise A')}
                   value={teamAId}
                   onChange={(e) => {
                     setTeamAId(e.target.value);
@@ -279,16 +281,16 @@ export function CustomTradeModal({
                   }}
                   className="flex-1 h-10 px-3 rounded-md border border-slate-200 bg-white text-sm font-medium text-slate-900 focus:outline-none focus:border-slate-400"
                 >
-                  {availableTeams.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.city} {t.name} ({t.id})
+                  {availableTeams.map((tm) => (
+                    <option key={tm.id} value={tm.id}>
+                      {tm.city} {tm.name} ({tm.id})
                     </option>
                   ))}
                 </select>
               </div>
 
               <div className="text-xs font-medium text-slate-500">
-                Select players {teamAId} sends to {teamBId}:
+                {t('Select players {a} sends to {b}:', { a: teamAId, b: teamBId })}
               </div>
 
               <div className="border border-slate-200 rounded-md max-h-56 overflow-y-auto divide-y divide-slate-100">
@@ -322,20 +324,20 @@ export function CustomTradeModal({
                 })}
                 {rosterA.length === 0 && (
                   <div className="p-4 text-xs text-slate-400 text-center">
-                    No active players tracked on {teamAId}.
+                    {t('No active players tracked on {team}.', { team: teamAId })}
                   </div>
                 )}
               </div>
 
               <div>
                 <label className="block text-xs font-medium text-slate-600 mb-1">
-                  Draft Picks / Cash Received by {teamAId}
+                  {t('Draft Picks / Cash Received by {team}', { team: teamAId })}
                 </label>
                 <input
                   type="text"
                   value={teamAPicksIn}
                   onChange={(e) => setTeamAPicksIn(e.target.value)}
-                  placeholder="e.g., 1995 1st Rd Pick (comma-separated)"
+                  placeholder={t('e.g., 1995 1st Rd Pick (comma-separated)')}
                   className="w-full h-9 px-3 rounded-md border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-slate-400"
                 />
               </div>
@@ -346,7 +348,7 @@ export function CustomTradeModal({
               <div className="flex items-center gap-2.5">
                 <TeamCrest teamId={teamBId} size="md" />
                 <select
-                  aria-label="Select Franchise B"
+                  aria-label={t('Select Franchise B')}
                   value={teamBId}
                   onChange={(e) => {
                     setTeamBId(e.target.value);
@@ -354,16 +356,16 @@ export function CustomTradeModal({
                   }}
                   className="flex-1 h-10 px-3 rounded-md border border-slate-200 bg-white text-sm font-medium text-slate-900 focus:outline-none focus:border-slate-400"
                 >
-                  {availableTeams.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.city} {t.name} ({t.id})
+                  {availableTeams.map((tm) => (
+                    <option key={tm.id} value={tm.id}>
+                      {tm.city} {tm.name} ({tm.id})
                     </option>
                   ))}
                 </select>
               </div>
 
               <div className="text-xs font-medium text-slate-500">
-                Select players {teamBId} sends to {teamAId}:
+                {t('Select players {a} sends to {b}:', { a: teamBId, b: teamAId })}
               </div>
 
               <div className="border border-slate-200 rounded-md max-h-56 overflow-y-auto divide-y divide-slate-100">
@@ -397,20 +399,20 @@ export function CustomTradeModal({
                 })}
                 {rosterB.length === 0 && (
                   <div className="p-4 text-xs text-slate-400 text-center">
-                    No active players tracked on {teamBId}.
+                    {t('No active players tracked on {team}.', { team: teamBId })}
                   </div>
                 )}
               </div>
 
               <div>
                 <label className="block text-xs font-medium text-slate-600 mb-1">
-                  Draft Picks / Cash Received by {teamBId}
+                  {t('Draft Picks / Cash Received by {team}', { team: teamBId })}
                 </label>
                 <input
                   type="text"
                   value={teamBPicksIn}
                   onChange={(e) => setTeamBPicksIn(e.target.value)}
-                  placeholder="e.g., 1996 2nd Rd Pick (comma-separated)"
+                  placeholder={t('e.g., 1996 2nd Rd Pick (comma-separated)')}
                   className="w-full h-9 px-3 rounded-md border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-slate-400"
                 />
               </div>
@@ -421,25 +423,25 @@ export function CustomTradeModal({
           <div className="p-4 rounded-md bg-slate-50 border border-slate-200 text-xs text-slate-600 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <span className="font-semibold text-slate-900">
-                {TEAM_MAP[teamAId]?.id} receives:
+                {t('{team} receives:', { team: TEAM_MAP[teamAId]?.id ?? teamAId })}
               </span>{' '}
               {teamBOutgoing.length > 0
                 ? teamBOutgoing
                     .map((id) => resolvePlayer(id, state.customPlayers)?.name ?? id)
                     .join(', ')
-                : 'No players'}
+                : t('No players')}
               {teamAPicksIn.trim() ? ` + ${teamAPicksIn.trim()}` : ''}
             </div>
             <ArrowLeftRight className="w-4 h-4 text-slate-400 hidden sm:block shrink-0" />
             <div>
               <span className="font-semibold text-slate-900">
-                {TEAM_MAP[teamBId]?.id} receives:
+                {t('{team} receives:', { team: TEAM_MAP[teamBId]?.id ?? teamBId })}
               </span>{' '}
               {teamAOutgoing.length > 0
                 ? teamAOutgoing
                     .map((id) => resolvePlayer(id, state.customPlayers)?.name ?? id)
                     .join(', ')
-                : 'No players'}
+                : t('No players')}
               {teamBPicksIn.trim() ? ` + ${teamBPicksIn.trim()}` : ''}
             </div>
           </div>
@@ -447,13 +449,13 @@ export function CustomTradeModal({
           {/* Commissioner Note */}
           <div>
             <label className="block text-xs font-medium text-slate-600 mb-1">
-              Commissioner Note (Optional)
+              {t('Commissioner Note (Optional)')}
             </label>
             <input
               type="text"
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="e.g., Adjusted pick protection for MyNBA salary cap matching"
+              placeholder={t('e.g., Adjusted pick protection for MyNBA salary cap matching')}
               className="w-full h-10 px-3 rounded-md border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-slate-400"
             />
           </div>
@@ -469,13 +471,13 @@ export function CustomTradeModal({
               onClick={onClose}
               className="px-4 py-2 min-h-10 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 cursor-pointer"
             >
-              Cancel
+              {t('Cancel')}
             </button>
             <button
               type="submit"
-              className="px-4 py-2 min-h-10 rounded-md bg-red-700 hover:bg-red-800 text-white text-xs font-medium cursor-pointer"
+              className="px-4 py-2 min-h-11 sm:min-h-10 rounded-md bg-red-700 hover:bg-red-800 text-white text-xs font-semibold cursor-pointer"
             >
-              Execute Custom Trade
+              {t('Execute Custom Trade')}
             </button>
           </div>
         </form>
