@@ -52,6 +52,9 @@ export interface EraMeta {
     retireStep1: string;
     retireStep2: string;
     extraNote: { label: string; body: string };
+    /** Coaches protected by keeping Staff Hiring & Firing on MANUAL. */
+    coaches: string;
+    relocationWhy: string;
   };
 }
 
@@ -91,17 +94,17 @@ const JORDAN: EraDataset = {
       step1Label: 'Step 1 · Load 1991–92 Roster',
       step1Title: 'Start Clean With All Stars Included',
       step1Body:
-        'Load your custom 1991–92 roster (with Charles Barkley on Philadelphia, Reggie Miller on Indiana, Bird on Boston, and Magic on Los Angeles) and leave it unedited. Select all 27 teams so you act as league commissioner.',
+        'Load DeEMoE420’s **’91-92 UPDATED** custom roster (primary recommendation, with Charles Barkley on Philadelphia, Reggie Miller on Indiana, Bird on Boston, and Magic on Los Angeles) at save creation and leave it unedited. Select all 27 teams so you act as league commissioner with total override authority.',
       teamControlValue: 'All 27–29 Teams',
       rulesWhy:
-        'Control 1995 expansion (TOR/VAN) and rule changes (1994–97 22 ft arc, 2001–02 zone defense) manually instead of random CPU votes.',
+        'Control the 1995 expansion (Raptors/Grizzlies) and the 3PT arc line shifts (1994–97 22 ft arc), plus 2001–02 zone defense, manually instead of random CPU votes.',
       partBTitle: 'B. Custom Rosters & Draft Class Workflow (Huffs Hoops & 2K Share)',
       partBRange: '1991–92 Base · 1992–2001 Drafts',
       partBSteps: [
         {
           label: 'Step 1 · Base vs. Drafts',
           title: 'Load 1991–92 Once, Drafts Yearly',
-          body: 'Load your **1991–92 custom roster** only at save creation (**User-Created Rosters**). Each following season, load **Huffs Hoops** 1992, 1993, 1994+ files via **Scouting > Load Draft Class** so real rookies replace generic filler players.',
+          body: 'Load DeEMoE420’s **’91-92 UPDATED** roster only at save creation (**User-Created Rosters**). Each following season, load **Huffs Hoops** or **TrillysRosters** 1992, 1993, 1994+ draft classes via **Scouting > Load Draft Class** so real rookies replace generic filler players.',
         },
         {
           label: 'Step 2 · Draft-Night Swaps',
@@ -117,7 +120,7 @@ const JORDAN: EraDataset = {
       resources: [
         {
           label: 'Recommended 1991–92 Starting Rosters:',
-          body: 'MJWizards / `jd@os` (full CAPs for Barkley & Reggie Miller) · Attention to Detail (ATD simulation sliders & tendencies) · NLSC Forums / Stildo33 (PC cyberface packs) · Player DNA individual imports.',
+          body: '**DeEMoE420 (’91-92 UPDATED) — primary recommendation** · MJWizards / `jd@os` (full CAPs for Barkley & Reggie Miller) · Attention to Detail (ATD simulation sliders & tendencies) · NLSC Forums / Stildo33 (PC cyberface packs) · Player DNA individual imports.',
         },
         {
           label: 'Recommended 1992–2001 Draft Classes:',
@@ -129,11 +132,13 @@ const JORDAN: EraDataset = {
       retireStep1:
         'Open the **Retirements** tab each season to see who retired in real life (Bird, Magic, Jordan, Isiah, Drexler, Barkley, Ewing). After checking MyNBA’s offseason **League History / Retirements**, click **Mark Retired**—or **Skip** to keep them active.',
       retireStep2:
-        'If a star refuses to retire in MyNBA, edit their **Roster > Edit Player > Vitals** age before the offseason so CPU retires them, or release them to Free Agency with a 0-minute rotation. For temporary exits (Jordan 1993, Magic 1991), stash them in Free Agency instead of retiring permanently.',
+        'If a veteran refuses to retire in MyNBA, edit their **Roster > Edit Player > Vitals** age before the offseason, or release them to Free Agency with a 0-minute rotation. For temporary exits (Jordan 1993 & 1999, Magic 1991 & 1996), use **Release** in Team Detail to stash them in the free-agent pool during their absence and sign them back when they return.',
       extraNote: {
         label: 'Multi-Retirement Stars:',
         body: 'Jordan (1993 & 1999) and Magic (1991 & 1996) are listed at each historical exit so you can simulate their absences and restore them for their comebacks.',
       },
+      coaches: 'Phil Jackson, Pat Riley, Chuck Daly',
+      relocationWhy: 'Prevents classic franchises (Bulls, Celtics, Lakers) from moving or changing uniforms.',
     },
   },
   seasons: JORDAN_SEASONS,
@@ -213,6 +218,9 @@ const KOBE: EraDataset = {
         label: 'Unsigned Veterans:',
         body: 'Some legends (Karl Malone, Mark Jackson) simply never signed again: leave them in free agency or mark them retired before the next season.',
       },
+      coaches: 'Phil Jackson, Gregg Popovich, Larry Brown',
+      relocationWhy:
+        'Prevents classic franchises from moving or rebranding, and lets you decide when (or whether) Seattle becomes Oklahoma City in 2008.',
     },
   },
   seasons: KOBE_SEASONS,

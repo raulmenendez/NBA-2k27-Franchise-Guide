@@ -35,7 +35,7 @@ export const SEASON_SLIDER_PROFILES: SeasonSliderProfile[] = [
       gameSpeed: '52 / 100',
       threePa: '7.6',
       threePct: '33.1%',
-      fta: '27.8',
+      fta: '26.7',
     },
     eraRuleNote:
       'Early-90s transition and paint-dominant basketball. Teams take under 8 threes per game—keep 3PT tendency low, game speed brisk (52), and mid-range/post usage high.',
@@ -61,7 +61,7 @@ export const SEASON_SLIDER_PROFILES: SeasonSliderProfile[] = [
       {
         category: 'Offense & Pace',
         sliderName: 'Game Speed / Player Speed',
-        value: '52 / 52',
+        value: '52 / 50',
         effect: 'Crisp early-90s up-and-down court rhythm without arcade sprint speed.',
       },
       {
@@ -79,8 +79,8 @@ export const SEASON_SLIDER_PROFILES: SeasonSliderProfile[] = [
       {
         category: 'Defense & Physicality',
         sliderName: 'Shooting Foul / Contact Frequency',
-        value: '58 / 60',
-        effect: 'Produces ~27–28 FTA per game with physical paint collisions.',
+        value: '56 / 60',
+        effect: 'Produces ~27 FTA per game with physical paint collisions.',
       },
       {
         category: 'Defense & Physicality',
@@ -100,10 +100,10 @@ export const SEASON_SLIDER_PROFILES: SeasonSliderProfile[] = [
       gameSpeed: '52 / 100',
       threePa: '9.0',
       threePct: '33.6%',
-      fta: '28.5',
+      fta: '27.7',
     },
     eraRuleNote:
-      'High-scoring Suns/Bulls/Knicks campaign with peak free-throw volume (28.5 FTA/G), brisk 96.8 pace, and slightly rising perimeter shooting.',
+      'High-scoring Suns/Bulls/Knicks campaign with peak free-throw volume (27.7 FTA/G), brisk 96.8 pace, and slightly rising perimeter shooting.',
     sliders: [
       {
         category: 'Shooting',
@@ -127,7 +127,7 @@ export const SEASON_SLIDER_PROFILES: SeasonSliderProfile[] = [
       {
         category: 'Offense & Pace',
         sliderName: 'Game Speed / Player Speed',
-        value: '52 / 52',
+        value: '52 / 50',
         effect: 'Maintains the fast 1993 rhythm (highest pace of the decade at 96.8).',
       },
       {
@@ -145,7 +145,7 @@ export const SEASON_SLIDER_PROFILES: SeasonSliderProfile[] = [
       {
         category: 'Defense & Physicality',
         sliderName: 'Shooting Foul / Contact Frequency',
-        value: '60 / 62',
+        value: '56 / 60',
         deltaNote: 'Era Peak',
         effect: 'Replicates physical 1993 whistle and high free-throw totals.',
       },
@@ -167,7 +167,7 @@ export const SEASON_SLIDER_PROFILES: SeasonSliderProfile[] = [
       gameSpeed: '49 / 100',
       threePa: '9.9',
       threePct: '33.3%',
-      fta: '26.7',
+      fta: '26.6',
     },
     eraRuleNote:
       'Scoring drops nearly 4 PPG as half-court defense tightens across the league (Rockets vs. Knicks Finals era). Step Game Speed down slightly to 49.',
@@ -175,8 +175,8 @@ export const SEASON_SLIDER_PROFILES: SeasonSliderProfile[] = [
       {
         category: 'Shooting',
         sliderName: '3PT Attempt Tendency (CPU / Sim)',
-        value: '27 / 100',
-        deltaNote: '+3 vs 92–93',
+        value: '26 / 100',
+        deltaNote: '+2 vs 92–93',
         effect: 'Reflects ~10 3PA/G as 4-out spacing around centers begins.',
       },
       {
@@ -215,13 +215,19 @@ export const SEASON_SLIDER_PROFILES: SeasonSliderProfile[] = [
         category: 'Defense & Physicality',
         sliderName: 'Shooting Foul / Contact Frequency',
         value: '56 / 58',
-        effect: 'Allows heavy hand-checking with ~26.7 FTA/G.',
+        effect: 'Allows heavy hand-checking with ~26.6 FTA/G.',
       },
       {
         category: 'Defense & Physicality',
         sliderName: 'On-Ball Contest / Defensive Awareness',
         value: '58 / 56',
         effect: 'Brings scoring averages down toward 101 PPG.',
+      },
+      {
+        category: 'Defense & Physicality',
+        sliderName: 'Inside Shot Contest',
+        value: '60 / 58',
+        effect: 'Tougher interior contests as Olajuwon, Ewing and Robinson anchor half-court defenses.',
       },
     ],
   },
@@ -235,7 +241,7 @@ export const SEASON_SLIDER_PROFILES: SeasonSliderProfile[] = [
       gameSpeed: '48 / 100',
       threePa: '15.3',
       threePct: '35.9%',
-      fta: '26.8',
+      fta: '27.1',
     },
     eraRuleNote:
       'RULE CHANGE: NBA shortens the 3-point line to a uniform 22 feet! League 3PA explodes by +54% overnight (9.9 → 15.3) while pace slows to 92.9.',
@@ -244,7 +250,7 @@ export const SEASON_SLIDER_PROFILES: SeasonSliderProfile[] = [
         category: 'Shooting',
         sliderName: '3PT Attempt Tendency (CPU / Sim)',
         value: '42 / 100',
-        deltaNote: '+15 Jump (22 ft line)',
+        deltaNote: '+16 Jump (22 ft line)',
         effect: 'Essential boost so teams fire ~15 threes per game (HOU, ORL, IND).',
       },
       {
@@ -263,7 +269,7 @@ export const SEASON_SLIDER_PROFILES: SeasonSliderProfile[] = [
       {
         category: 'Offense & Pace',
         sliderName: 'Game Speed / Player Speed',
-        value: '48 / 49',
+        value: '48 / 50',
         effect: 'Steady half-court rhythm as teams set up inside-out post kicks.',
       },
       {
@@ -282,7 +288,7 @@ export const SEASON_SLIDER_PROFILES: SeasonSliderProfile[] = [
         category: 'Defense & Physicality',
         sliderName: 'Shooting Foul / Contact Frequency',
         value: '57 / 58',
-        effect: 'Maintains physical paint play and ~26.8 FTA/G.',
+        effect: 'Maintains physical paint play and ~27.1 FTA/G.',
       },
       {
         category: 'Defense & Physicality',
@@ -310,7 +316,7 @@ export const SEASON_SLIDER_PROFILES: SeasonSliderProfile[] = [
       {
         category: 'Shooting',
         sliderName: '3PT Attempt Tendency (CPU / Sim)',
-        value: '45 / 100',
+        value: '44 / 100',
         deltaNote: 'Shortened 22 ft line',
         effect: 'Sustains ~16 3PA/G (Steve Kerr, Dennis Scott, Tim Legler).',
       },
@@ -330,7 +336,7 @@ export const SEASON_SLIDER_PROFILES: SeasonSliderProfile[] = [
       {
         category: 'Offense & Pace',
         sliderName: 'Game Speed / Player Speed',
-        value: '47 / 49',
+        value: '47 / 50',
         effect: 'Methodical triangle/half-court cadence that keeps 2K realistic.',
       },
       {
@@ -357,6 +363,12 @@ export const SEASON_SLIDER_PROFILES: SeasonSliderProfile[] = [
         value: '59 / 56',
         effect: 'Captures Chicago/Seattle trapping perimeter defense.',
       },
+      {
+        category: 'Offense & Pace',
+        sliderName: 'Offensive Consistency',
+        value: '48 / 50',
+        effect: 'Slightly streakier offense keeps league scoring below 100 PPG.',
+      },
     ],
   },
   {
@@ -377,7 +389,7 @@ export const SEASON_SLIDER_PROFILES: SeasonSliderProfile[] = [
       {
         category: 'Shooting',
         sliderName: '3PT Attempt Tendency (CPU / Sim)',
-        value: '47 / 100',
+        value: '46 / 100',
         deltaNote: '90s Peak Volume',
         effect: 'Highest 3PA of the entire Jordan Era (~16.8 per game).',
       },
@@ -396,7 +408,7 @@ export const SEASON_SLIDER_PROFILES: SeasonSliderProfile[] = [
       {
         category: 'Offense & Pace',
         sliderName: 'Game Speed / Player Speed',
-        value: '45 / 48',
+        value: '45 / 49',
         deltaNote: 'Half-Court Grind',
         effect: 'Slows played gameplay rhythm to match 90.1 possessions per game.',
       },
@@ -424,6 +436,12 @@ export const SEASON_SLIDER_PROFILES: SeasonSliderProfile[] = [
         value: '60 / 57',
         effect: 'Reflects Heat/Knicks/Bulls gritty half-court defense.',
       },
+      {
+        category: 'Defense & Physicality',
+        sliderName: 'Help Defense',
+        value: '62 / 60',
+        effect: 'Stronger rotations for the slow, physical 90.1-pace half-court game.',
+      },
     ],
   },
   {
@@ -436,7 +454,7 @@ export const SEASON_SLIDER_PROFILES: SeasonSliderProfile[] = [
       gameSpeed: '45 / 100',
       threePa: '12.7',
       threePct: '34.6%',
-      fta: '26.2',
+      fta: '26.3',
     },
     eraRuleNote:
       'RULE CHANGE: NBA moves the 3PT line BACK to 23\'9" (22\' corners). 3PA drops sharply from 16.8 down to 12.7 per game; Last Dance half-court grind.',
@@ -445,14 +463,14 @@ export const SEASON_SLIDER_PROFILES: SeasonSliderProfile[] = [
         category: 'Shooting',
         sliderName: '3PT Attempt Tendency (CPU / Sim)',
         value: '34 / 100',
-        deltaNote: '-13 Drop (Line Restored)',
+        deltaNote: '-12 Drop (Line Restored)',
         effect: 'Pulls 3PA back down to ~12.7 per game after 3PT arc moves back.',
       },
       {
         category: 'Shooting',
         sliderName: '3PT Success (User / CPU)',
-        value: '49 / 100',
-        deltaNote: '-4 vs 96–97',
+        value: '50 / 100',
+        deltaNote: '-3 vs 96–97',
         effect: 'Lowers accuracy to ~34.6% from full regulation distance.',
       },
       {
@@ -464,7 +482,7 @@ export const SEASON_SLIDER_PROFILES: SeasonSliderProfile[] = [
       {
         category: 'Offense & Pace',
         sliderName: 'Game Speed / Player Speed',
-        value: '45 / 48',
+        value: '45 / 49',
         effect: 'Keeps the heavy, shot-clock-working Last Dance playoff feel.',
       },
       {
@@ -483,7 +501,7 @@ export const SEASON_SLIDER_PROFILES: SeasonSliderProfile[] = [
         category: 'Defense & Physicality',
         sliderName: 'Shooting Foul / Contact Frequency',
         value: '56 / 57',
-        effect: 'Matches ~26.2 FTA/G.',
+        effect: 'Matches ~26.3 FTA/G.',
       },
       {
         category: 'Defense & Physicality',
@@ -530,7 +548,7 @@ export const SEASON_SLIDER_PROFILES: SeasonSliderProfile[] = [
       {
         category: 'Offense & Pace',
         sliderName: 'Game Speed / Player Speed',
-        value: '43 / 46',
+        value: '43 / 48',
         deltaNote: 'Slowest Era Rhythm',
         effect: 'Recreates heavy legs and grinding half-court possessions in 1999.',
       },
@@ -543,8 +561,8 @@ export const SEASON_SLIDER_PROFILES: SeasonSliderProfile[] = [
       },
       {
         category: 'Offense & Pace',
-        sliderName: 'Fatigue Rate / Stamina Recovery',
-        value: '56 / 44',
+        sliderName: 'Stamina / Fatigue Rate',
+        value: '55 / 52',
         effect: 'Simulates condensed 50-game lockout schedule fatigue.',
       },
       {
@@ -579,7 +597,7 @@ export const SEASON_SLIDER_PROFILES: SeasonSliderProfile[] = [
       {
         category: 'Shooting',
         sliderName: '3PT Attempt Tendency (CPU / Sim)',
-        value: '37 / 100',
+        value: '36 / 100',
         effect: 'Produces ~13.7 3PA/G (Miller, Allen, Stojaković, Houston).',
       },
       {
@@ -626,6 +644,12 @@ export const SEASON_SLIDER_PROFILES: SeasonSliderProfile[] = [
         value: '57 / 55',
         effect: 'Balanced perimeter coverage.',
       },
+      {
+        category: 'Offense & Pace',
+        sliderName: 'Attack the Basket',
+        value: '58 / 52',
+        effect: 'More drives and transition attacks as pace rebounds (Sacramento, Dallas, Shaq/Kobe Lakers).',
+      },
     ],
   },
   {
@@ -646,7 +670,7 @@ export const SEASON_SLIDER_PROFILES: SeasonSliderProfile[] = [
       {
         category: 'Shooting',
         sliderName: '3PT Attempt Tendency (CPU / Sim)',
-        value: '37 / 100',
+        value: '36 / 100',
         effect: 'Steady at ~13.7 3PA/G.',
       },
       {
@@ -691,6 +715,12 @@ export const SEASON_SLIDER_PROFILES: SeasonSliderProfile[] = [
         value: '56 / 55',
         effect: 'Rewards Mutombo, Ratliff, Shaq, and Camby rim defense.',
       },
+      {
+        category: 'Defense & Physicality',
+        sliderName: 'On-Ball Contest',
+        value: '60 / 58',
+        effect: 'Physical perimeter contact against isolation scorers (Iverson, Vince Carter, Kobe).',
+      },
     ],
   },
   {
@@ -711,7 +741,7 @@ export const SEASON_SLIDER_PROFILES: SeasonSliderProfile[] = [
       {
         category: 'Shooting',
         sliderName: '3PT Attempt Tendency (CPU / Sim)',
-        value: '41 / 100',
+        value: '40 / 100',
         deltaNote: '+4 vs 00–01 (Zone Era)',
         effect: 'Teams shoot ~14.7 3PA/G to punish legalized zone coverage.',
       },
@@ -755,7 +785,7 @@ export const SEASON_SLIDER_PROFILES: SeasonSliderProfile[] = [
       {
         category: 'Defense & Physicality',
         sliderName: 'Help Defense & Zone Rotations',
-        value: '64 / 100',
+        value: '65 / 60',
         deltaNote: 'Zone Legalized',
         effect: 'Enables strong weak-side help and paint shading introduced in 2001–02.',
       },
