@@ -4,6 +4,7 @@ import { HISTORICAL_RETIREMENTS as JORDAN_RETIREMENTS } from './historicalRetire
 import { HISTORICAL_TRADES as JORDAN_TRADES } from './historicalTrades';
 import { KOBE_SLIDER_PROFILES } from './kobe/gameplaySliders';
 import { KOBE_RETIREMENTS } from './kobe/historicalRetirements';
+import { JORDAN_SIGNINGS } from './historicalSigningsJordan';
 import { KOBE_SIGNINGS } from './kobe/historicalSignings';
 import { KOBE_TRADES } from './kobe/historicalTrades';
 import { KOBE_PLAYER_MAP, KOBE_PLAYERS_DATABASE } from './kobe/rosters2003';
@@ -82,7 +83,7 @@ const JORDAN: EraDataset = {
     storageKey: 'jordan-era-trade-ledger-v3',
     legacyStorageKeys: ['jordan-era-trade-ledger-v2', 'jordan-era-trade-ledger-v1'],
     readySeasons: 'all',
-    signingsReadySeasons: [],
+    signingsReadySeasons: 'all',
     rosters: {
       kicker: 'NBA 2K27 Custom 1991–92 Start · Full Stars Included (27 Teams)',
       title: '2K27 Jordan Era Starting Rosters',
@@ -148,7 +149,7 @@ const JORDAN: EraDataset = {
   playerMap: JORDAN_PLAYER_MAP,
   trades: JORDAN_TRADES,
   retirements: JORDAN_RETIREMENTS,
-  signings: [],
+  signings: JORDAN_SIGNINGS,
   sliders: JORDAN_SLIDERS,
 };
 

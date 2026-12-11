@@ -2,6 +2,10 @@ import { Player } from '../types/nba';
 
 // Complete NBA 2K27 Jordan Era Starting Rosters (1991-92 Season) for all 27 teams
 // (Authentic Starting 5 + Key Bench Rotation) plus 1992-2001 Draft Classes.
+
+/** Players who start in the free-agent pool for the Jordan Era (not on any Opening Night roster). */
+export const JORDAN_FREE_AGENTS: Player[] = [];
+
 export const PLAYERS_DATABASE: Player[] = [
   // =========================================================================
   // ATLANTA HAWKS (1991-92 Jordan Era Start)
@@ -428,6 +432,8 @@ export const PLAYERS_DATABASE: Player[] = [
   { id: 'toni-kukoc', name: 'Toni Kukoc', pos: 'SF', jersey: '7', originTeamId: 'CHI', entrySeason: '1993-94', roleNote: '1996 Sixth Man of the Year' },
   { id: 'steve-kerr', name: 'Steve Kerr', pos: 'PG', jersey: '25', originTeamId: 'CHI', entrySeason: '1993-94', roleNote: 'All-Time 3PT Percentage Leader' },
   { id: 'chris-mills', name: 'Chris Mills', pos: 'SF', jersey: '24', originTeamId: 'CLE', entrySeason: '1993-94' },
+  { id: 'allan-houston', name: 'Allan Houston', pos: 'SG', jersey: '20', originTeamId: 'DET', entrySeason: '1993-94', roleNote: '1993 #11 Overall Pick' },
+  { id: 'david-wesley', name: 'David Wesley', pos: 'PG', jersey: '4', originTeamId: 'NJN', entrySeason: '1993-94', roleNote: 'Undrafted · Signed NJN 1993' },
   { id: 'isaiah-morris', name: 'Isaiah Morris', pos: 'PF', jersey: '33', originTeamId: 'MIA', entrySeason: '1992-93' },
 
   // 1994 Draft Class
@@ -462,6 +468,7 @@ export const PLAYERS_DATABASE: Player[] = [
   { id: 'carlos-rogers', name: 'Carlos Rogers', pos: 'PF', jersey: '34', originTeamId: 'GSW', entrySeason: '1995-96' },
   { id: 'matt-geiger', name: 'Matt Geiger', pos: 'C', jersey: '52', originTeamId: 'MIA', entrySeason: '1995-96' },
   { id: 'rex-walters', name: 'Rex Walters', pos: 'SG', jersey: '23', originTeamId: 'NJN', entrySeason: '1995-96' },
+  { id: 'arvydas-sabonis', name: 'Arvydas Sabonis', pos: 'C', jersey: '11', originTeamId: 'POR', entrySeason: '1995-96', roleNote: '1995 International Signing (Lithuania)' },
 
   // 1996 Draft Class
   { id: 'shareef-abdur-rahim', name: 'Shareef Abdur-Rahim', pos: 'PF', jersey: '3', originTeamId: 'VAN', entrySeason: '1996-97', roleNote: '1996 #3 Overall Pick' },
