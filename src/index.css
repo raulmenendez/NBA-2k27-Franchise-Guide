@@ -125,3 +125,34 @@
     display: none;
   }
 }
+
+/* ---------- Printable dossier / Export PDF ---------- */
+.print-root {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 14mm 12mm;
+  }
+  html.printing,
+  html.printing body {
+    background: #fff !important;
+  }
+  html.printing body > *:not(.print-root) {
+    display: none !important;
+  }
+  html.printing .print-root {
+    display: block;
+    color: #000;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .dossier-season,
+  .dossier-table tr {
+    break-inside: avoid;
+  }
+  .dossier-h2 {
+    break-after: avoid;
+  }
+}
