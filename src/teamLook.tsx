@@ -98,6 +98,109 @@ export function fileToCrestDataUrl(file: File): Promise<string> {
   });
 }
 
+/** Well-known filename slug → team ID mapping for logo zip imports. */
+const SLUG_TO_TEAM: Record<string, string> = {
+  'atlanta-hawks': 'ATL', 'boston-celtics': 'BOS', 'charlotte-hornets': 'CHA',
+  'charlotte-bobcats': 'CHA', 'chicago-bulls': 'CHI', 'cleveland-cavaliers': 'CLE',
+  'dallas-mavericks': 'DAL', 'denver-nuggets': 'DEN', 'detroit-pistons': 'DET',
+  'golden-state-warriors': 'GSW', 'houston-rockets': 'HOU', 'indiana-pacers': 'IND',
+  'la-clippers': 'LAC', 'los-angeles-clippers': 'LAC',
+  'la-lakers': 'LAL', 'los-angeles-lakers': 'LAL',
+  'miami-heat': 'MIA', 'milwaukee-bucks': 'MIL', 'minnesota-timberwolves': 'MIN',
+  'new-jersey-nets': 'NJN', 'brooklyn-nets': 'NJN',
+  'new-orleans-hornets': 'NOH', 'new-orleans-pelicans': 'NOH',
+  'new-york-knicks': 'NYK', 'orlando-magic': 'ORL', 'philadelphia-76ers': 'PHI',
+  'phoenix-suns': 'PHX', 'portland-trail-blazers': 'POR',
+  'sacramento-kings': 'SAC', 'san-antonio-spurs': 'SAS',
+  'seattle-supersonics': 'SEA', 'oklahoma-city-thunder': 'SEA',
+  'toronto-raptors': 'TOR', 'utah-jazz': 'UTA',
+  'vancouver-grizzlies': 'VAN', 'memphis-grizzlies': 'MEM',
+  'washington-bullets': 'WAS', 'washington-wizards': 'WAS',
+};
+
+function slugFromFilename(name: string): string {
+  // Remove directory paths & extension, lowercase, replace spaces/underscores with hyphens
+  const base = name.split('/').pop()!.replace(/\.[^.]+$/, '').toLowerCase().replace(/[_ ]+/g, '-');
+  return base;
+}
+
+/** Convert a Blob/File image to a crest-sized data URL. */
+function blobToCrestDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, MAX_LOGO_PX / Math.max(img.width, img.height));
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = MAX_LOGO_PX;
+        canvas.height = MAX_LOGO_PX;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return reject(new Error('canvas'));
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, (MAX_LOGO_PX - w) / 2, (MAX_LOGO_PX - h) / 2, w, h);
+        resolve(canvas.toDataURL('image/png'));
+      };
+      img.onerror = () => reject(new Error('image'));
+      img.src = reader.result as string;
+    };
+    reader.onerror = () => reject(new Error('read'));
+    reader.readAsDataURL(blob);
+  });
+}
+
+export interface BulkImportResult {
+  imported: number;
+  skipped: string[];
+  error?: string;
+}
+
+/**
+ * Import team logos from a zip file. Each image inside is matched to a team ID
+ * by its filename slug (e.g. "chicago-bulls.png" → CHI). Images are resized
+ * and stored in localStorage, keyed by era.
+ */
+export async function importLogosFromZip(
+  file: File,
+  eraPrefix: string,
+  currentLogos: Record<string, string>
+): Promise<{ logos: Record<string, string>; result: BulkImportResult }> {
+  const { BlobReader, ZipReader, BlobWriter } = await import('@zip.js/zip.js');
+  const reader = new ZipReader(new BlobReader(file));
+  const entries = await reader.getEntries();
+  const next = { ...currentLogos };
+  const skipped: string[] = [];
+  let imported = 0;
+
+  for (const entry of entries) {
+    if (entry.directory || !entry.getData) continue;
+    const name = entry.filename;
+    // Skip non-image files and __MACOSX junk
+    if (name.startsWith('__MACOSX') || name.startsWith('.')) continue;
+    if (!/\.(png|jpg|jpeg|gif|svg|webp)$/i.test(name)) { skipped.push(name); continue; }
+    // Skip files named "nba-logo" or similar (league logo, not a team)
+    const slug = slugFromFilename(name);
+    if (slug === 'nba-logo' || slug === 'nba') continue;
+
+    const teamId = SLUG_TO_TEAM[slug];
+    if (!teamId) { skipped.push(name); continue; }
+
+    try {
+      const blob = await entry.getData(new BlobWriter());
+      const dataUrl = await blobToCrestDataUrl(blob);
+      next[eraPrefix + teamId] = dataUrl;
+      imported++;
+    } catch {
+      skipped.push(name);
+    }
+  }
+
+  await reader.close();
+  return { logos: next, result: { imported, skipped } };
+}
+
 interface TeamLookValue {
   season?: SeasonId;
   getLook: (teamId: string, atSeason?: SeasonId) => TeamLook | null;
@@ -105,6 +208,9 @@ interface TeamLookValue {
   hasCustomLogo: (teamId: string) => boolean;
   setLogo: (teamId: string, dataUrl: string) => boolean;
   clearLogo: (teamId: string) => void;
+  bulkSetLogos: (logos: Record<string, string>) => boolean;
+  logoCount: number;
+  clearAllLogos: () => void;
 }
 
 const TeamLookContext = createContext<TeamLookValue | null>(null);
@@ -167,6 +273,17 @@ export function TeamLookProvider({ season, children }: { season: SeasonId; child
         saveLogos(next);
         setLogos(next);
       },
+      bulkSetLogos: (newLogos) => {
+        if (!saveLogos(newLogos)) return false;
+        setLogos(newLogos);
+        return true;
+      },
+      logoCount: Object.keys(logos).filter((k) => k.startsWith(prefix)).length,
+      clearAllLogos: () => {
+        const next = Object.fromEntries(Object.entries(logos).filter(([k]) => !k.startsWith(prefix)));
+        saveLogos(next);
+        setLogos(next);
+      },
     }),
     [getLook, logos, prefix, season]
   );
@@ -189,6 +306,9 @@ export function useTeamLook(): TeamLookValue {
       return team ? `${team.city} ${team.name}` : teamId;
     },
     hasCustomLogo: () => false,
+    bulkSetLogos: () => false,
+    logoCount: 0,
+    clearAllLogos: () => undefined,
     setLogo: () => false,
     clearLogo: () => undefined,
   };
