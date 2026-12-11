@@ -487,4 +487,5 @@ export const ES: Record<string, string> = {
   "Upload a .zip with one image per team (e.g. chicago-bulls.png). The images are saved on this device only and never uploaded to the server.": "Sube un .zip con una imagen por equipo (p. ej. chicago-bulls.png). Las imágenes se guardan solo en este dispositivo y nunca se suben al servidor.",
   "C. Team Logos (Optional · Device Only)": "C. Logos de equipo (opcional · solo en el dispositivo)",
   "Stored on this device": "Se guarda en este dispositivo",
+  "Text size: {size}": "Tamaño del texto: {size}",
 };
