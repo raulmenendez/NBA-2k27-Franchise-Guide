@@ -1,3 +1,4 @@
+import { TeamLookProvider } from './teamLook';
 import { useEffect, useState } from 'react';
 import { BackToTop } from './components/BackToTop';
 import {
@@ -386,6 +387,7 @@ export default function App() {
   };
 
   return (
+    <TeamLookProvider season={state.activeSeason}>
     <div id="top" className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
       <TopBar
         activeTab={activeTab}
@@ -579,5 +581,6 @@ export default function App() {
         </div>
       )}
     </div>
+    </TeamLookProvider>
   );
 }
