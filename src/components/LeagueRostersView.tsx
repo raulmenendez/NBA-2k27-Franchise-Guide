@@ -127,7 +127,7 @@ export function LeagueRostersView({
   return (
     <div className="space-y-5">
       {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
+      <div className="flex flex-col gap-3">
         <div>
           <div className="text-xs font-medium text-slate-500 mb-1">
             {rosterViewMode === 'baseline-2k27'
@@ -146,35 +146,39 @@ export function LeagueRostersView({
           </p>
         </div>
 
-        {/* Mode + Layout Controls — always visible, compact */}
-        <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-1.5 sm:gap-2">
-          <div className="inline-flex items-center p-0.5 sm:p-1 bg-slate-100 rounded-md">
+        {/* Mode + Layout Controls — one compact row on every screen size */}
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="inline-flex items-center p-0.5 bg-slate-100 rounded-md">
             <button type="button" onClick={() => setRosterViewMode('baseline-2k27')}
-              className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 min-h-9 sm:min-h-8 text-xs font-medium rounded transition-colors whitespace-nowrap cursor-pointer ${rosterViewMode === 'baseline-2k27' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}>
+              aria-pressed={rosterViewMode === 'baseline-2k27'}
+              title={t('2K27 Start ({start})', { start: ERA.startLabel })}
+              className={`inline-flex items-center justify-center gap-1 px-2 sm:px-2.5 h-8 text-xs font-medium rounded transition-colors whitespace-nowrap cursor-pointer ${rosterViewMode === 'baseline-2k27' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}>
               <Lock className="w-3 h-3" />
-              <span>{t('2K27 Start ({start})', { start: ERA.startLabel })}</span>
+              <span className="sm:hidden">{t('2K27 Start')}</span>
+              <span className="hidden sm:inline">{t('2K27 Start ({start})', { start: ERA.startLabel })}</span>
             </button>
             <button type="button" onClick={() => setRosterViewMode('live')}
-              className={`flex-1 sm:flex-initial px-2.5 sm:px-3 py-1.5 min-h-9 sm:min-h-8 text-xs font-medium rounded transition-colors whitespace-nowrap cursor-pointer text-center ${rosterViewMode === 'live' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}>
+              aria-pressed={rosterViewMode === 'live'}
+              className={`px-2 sm:px-2.5 h-8 text-xs font-medium rounded transition-colors whitespace-nowrap cursor-pointer ${rosterViewMode === 'live' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}>
               {t('Live Simulated')}
             </button>
           </div>
-          <div className="inline-flex items-center p-0.5 sm:p-1 bg-slate-100 rounded-md">
-            <button type="button" onClick={() => setLayoutMode('all-teams')}
-              className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-1 px-2 sm:px-2.5 py-1.5 min-h-9 sm:min-h-8 text-xs font-medium rounded transition-colors whitespace-nowrap cursor-pointer ${layoutMode === 'all-teams' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}>
-              <LayoutGrid className="w-3.5 h-3.5" />
-              <span>{t('All Teams')}</span>
-            </button>
-            <button type="button" onClick={() => setLayoutMode('single-team')}
-              className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-1 px-2 sm:px-2.5 py-1.5 min-h-9 sm:min-h-8 text-xs font-medium rounded transition-colors whitespace-nowrap cursor-pointer ${layoutMode === 'single-team' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}>
-              <List className="w-3.5 h-3.5" />
-              <span>{t('Team Detail')}</span>
-            </button>
-            <button type="button" onClick={() => { setLayoutMode('free-agents'); setRosterViewMode('live'); }}
-              className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-1 px-2 sm:px-2.5 py-1.5 min-h-9 sm:min-h-8 text-xs font-medium rounded transition-colors whitespace-nowrap cursor-pointer ${layoutMode === 'free-agents' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}>
-              <UserPlus className="w-3.5 h-3.5" />
-              <span>{t('Free Agents')}</span>
-            </button>
+          <div className="inline-flex items-center p-0.5 bg-slate-100 rounded-md ml-auto">
+            {([
+              { mode: 'all-teams', Icon: LayoutGrid, label: t('All Teams') },
+              { mode: 'single-team', Icon: List, label: t('Team Detail') },
+              { mode: 'free-agents', Icon: UserPlus, label: t('Free Agents') },
+            ] as const).map(({ mode, Icon, label }) => (
+              <button key={mode} type="button"
+                onClick={() => { setLayoutMode(mode); if (mode === 'free-agents') setRosterViewMode('live'); }}
+                aria-pressed={layoutMode === mode}
+                aria-label={label}
+                title={label}
+                className={`inline-flex items-center justify-center gap-1 w-9 sm:w-auto sm:px-2.5 h-8 text-xs font-medium rounded transition-colors whitespace-nowrap cursor-pointer ${layoutMode === mode ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}>
+                <Icon className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">{label}</span>
+              </button>
+            ))}
           </div>
         </div>
       </div>

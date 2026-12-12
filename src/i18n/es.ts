@@ -13,6 +13,7 @@ export const ES: Record<string, string> = {
   "2K27 Jordan Era Starting Rosters": "Plantillas iniciales de la Era Jordan en 2K27",
   "2K27 Kobe Era Starting Rosters": "Plantillas iniciales de la Era Kobe en 2K27",
   "2K27 Slider": "Slider de 2K27",
+  "2K27 Start": "Inicio 2K27",
   "2K27 Start ({start})": "Inicio 2K27 ({start})",
   "2K27 {start} Base Rosters stay locked. Auto-saved offline.": "Las plantillas base {start} de 2K27 no se tocan. Se guarda solo, también sin conexión.",
   "3. Retirements": "3. Retiradas",
