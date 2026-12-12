@@ -111,9 +111,9 @@ function loadInitialState(): LeagueLedgerState {
   }
 }
 
-export default function App() {
+export default function App({ initialTab = 'queue' }: { initialTab?: ActiveTab } = {}) {
   const [state, setState] = useState<LeagueLedgerState>(loadInitialState);
-  const [activeTab, setActiveTab] = useState<ActiveTab>('queue');
+  const [activeTab, setActiveTab] = useState<ActiveTab>(initialTab);
   const [selectedTeamFilter, setSelectedTeamFilter] = useState<string>('ALL');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 

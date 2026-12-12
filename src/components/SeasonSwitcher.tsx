@@ -2,7 +2,7 @@ import { Check, History, ChevronDown, LayoutGrid, ChevronLeft, ChevronRight, Clo
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ERA, HISTORICAL_RETIREMENTS, HISTORICAL_SIGNINGS, HISTORICAL_TRADES, SEASONS } from '../data/era';
-import { ERA_DATASETS, ERA_ORDER, EraId, isSeasonReady } from '../data/eras';
+import { ERA_DATASETS, EraId, isSeasonReady } from '../data/eras';
 import { useEraSwitch } from '../eraContext';
 import { usePrefs } from '../i18n/PreferencesContext';
 import { LeagueLedgerState, SeasonId } from '../types/nba';
@@ -12,8 +12,6 @@ interface SeasonNavProps {
   onSelectSeason: (season: SeasonId) => void;
 }
 
-/** Set before an era switch so the picker reopens after <App> remounts with the new era. */
-const REOPEN_KEY = 'ui-season-picker-reopen';
 
 function seasonProgress(state: LeagueLedgerState, season: SeasonId) {
   const trades = HISTORICAL_TRADES.filter((tr) => tr.season === season);
@@ -42,20 +40,6 @@ export function SeasonPill({ state, onSelectSeason, tone = 'dark', className = '
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
 
-  // Reopen after an era switch (the switch remounts the whole app). Only the
-  // visible pill claims the flag, so the hidden desktop/mobile twin stays shut.
-  useEffect(() => {
-    const el = buttonRef.current;
-    if (!el || el.offsetParent === null) return;
-    try {
-      if (sessionStorage.getItem(REOPEN_KEY) === '1') {
-        sessionStorage.removeItem(REOPEN_KEY);
-        setOpen(true);
-      }
-    } catch {
-      /* ignore */
-    }
-  }, []);
 
   const base =
     tone === 'dark'
@@ -117,7 +101,7 @@ function SeasonPickerPanel({
   onClose: () => void;
 }) {
   const { t, seasonShort, seasonLabel } = usePrefs();
-  const { eraId, switchEra, openHome } = useEraSwitch();
+  const { openHome } = useEraSwitch();
   const panelRef = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
 
@@ -155,15 +139,7 @@ function SeasonPickerPanel({
   const signed = HISTORICAL_SIGNINGS.filter((sg) => state.signingDecisions?.[sg.id] === 'executed').length;
   const manualRetired = Object.keys(state.manualRetirements ?? {}).length;
 
-  const handleEra = (id: EraId) => {
-    if (id === eraId) return;
-    try {
-      sessionStorage.setItem(REOPEN_KEY, '1');
-    } catch {
-      /* ignore */
-    }
-    switchEra(id);
-  };
+
 
   const kpi = (value: number | string, label: string, color = 'text-slate-900') => (
     <div className="min-w-0">
@@ -200,47 +176,26 @@ function SeasonPickerPanel({
           </button>
         </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            onClose();
-            openHome();
-          }}
-          className="w-full mb-2 inline-flex items-center justify-between gap-2 min-h-10 px-3 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:text-slate-900 hover:border-slate-400 cursor-pointer focus-visible:outline-2 focus-visible:outline-brand-orange"
-        >
-          <span className="inline-flex items-center gap-2">
+        {/* Current era. Changing era happens on the start screen. */}
+        <div className="flex items-center justify-between gap-3 rounded-xl bg-slate-100 pl-3 pr-1.5 py-1.5">
+          <div className="min-w-0">
+            <span className="block font-condensed text-base sm:text-lg font-bold leading-tight truncate">{t(ERA.name)}</span>
+            <span className="block font-mono text-[11px] tabular-nums truncate text-slate-500">
+              {ERA.range}
+              {ERA.readySeasons !== 'all' && <span className="font-sans"> · {t('In progress')}</span>}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              openHome();
+            }}
+            className="shrink-0 inline-flex items-center gap-1.5 min-h-10 px-3 rounded-lg bg-white border border-slate-200 text-sm font-semibold text-slate-700 hover:text-slate-900 hover:border-slate-400 cursor-pointer focus-visible:outline-2 focus-visible:outline-brand-orange"
+          >
             <LayoutGrid className="w-4 h-4 text-brand-orange" />
-            {t('All eras · start screen')}
-          </span>
-          <ChevronRight className="w-4 h-4 text-slate-400" />
-        </button>
-
-        {/* Era segmented control */}
-        <div role="tablist" aria-label={t('Era')} className="flex gap-1 p-1 rounded-xl bg-slate-100">
-          {ERA_ORDER.map((id) => {
-            const meta = ERA_DATASETS[id].meta;
-            const active = id === eraId;
-            return (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => handleEra(id)}
-                className={`flex-1 min-w-0 min-h-11 px-3 py-1.5 rounded-lg text-left transition-colors cursor-pointer ${
-                  active
-                    ? 'bg-brand-navy text-brand-cream shadow-sm dark:bg-brand-orange dark:text-brand-navy'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
-                }`}
-              >
-                <span className="block font-condensed text-base sm:text-lg font-bold leading-tight truncate">{t(meta.name)}</span>
-                <span className={`block font-mono text-[11px] tabular-nums truncate ${active ? 'opacity-80' : 'text-slate-500'}`}>
-                  {meta.range}
-                  {meta.readySeasons !== 'all' && <span className="font-sans"> · {t('In progress')}</span>}
-                </span>
-              </button>
-            );
-          })}
+            {t('Change era')}
+          </button>
         </div>
 
         {/* Season grid */}

@@ -37,7 +37,7 @@ export const CONTROL_SETTINGS: SettingRow[] = [
     setting: 'Financial Trade Rules',
     value: 'OFF',
     tone: 'neutral',
-    why: 'Prevents salary-matching percentages and base-year exceptions from blocking real 1990s contracts and lopsided deals.',
+    why: 'Prevents salary-matching percentages and base-year exceptions from blocking the era’s real contracts and lopsided deals.',
   },
   {
     menu: 'Trade',

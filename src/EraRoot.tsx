@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import App from './App';
 import { EraHome } from './components/EraHome';
+import type { ActiveTab } from './components/TopBar';
 import { setActiveEra } from './data/era';
 import { ERA_DATASETS, EraId } from './data/eras';
 import { EraContext } from './eraContext';
@@ -36,6 +37,8 @@ export function EraRoot() {
   // The start screen shows when the app is opened, then stays out of the way
   // until it is asked for again (reloads in the same session skip it).
   const [showHome, setShowHome] = useState(() => !readHomeSeen());
+  // Tab the app opens on after leaving the start screen ('timeline' = Era Setup).
+  const [startTab, setStartTab] = useState<ActiveTab>('queue');
 
   // Must run before <App> renders so every component reads this era's data.
   setActiveEra(eraId);
@@ -58,13 +61,14 @@ export function EraRoot() {
     window.scrollTo({ top: 0 });
   }, []);
 
-  const enterEra = useCallback((id: EraId) => {
+  const enterEra = useCallback((id: EraId, tab: ActiveTab = 'queue') => {
     try {
       sessionStorage.setItem(HOME_SEEN_KEY, '1');
     } catch {
       /* ignore */
     }
     setEraId(id);
+    setStartTab(tab);
     setShowHome(false);
     window.scrollTo({ top: 0 });
   }, []);
@@ -73,7 +77,7 @@ export function EraRoot() {
 
   return (
     <EraContext.Provider value={value}>
-      {showHome ? <EraHome eraId={eraId} onEnter={enterEra} /> : <App key={eraId} />}
+      {showHome ? <EraHome eraId={eraId} onEnter={enterEra} /> : <App key={eraId} initialTab={startTab} />}
     </EraContext.Provider>
   );
 }
