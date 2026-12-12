@@ -123,7 +123,15 @@ export function LeagueRostersView({
     const rotation = all.reduce((n, c) => n + c.rotationOnRoster, 0);
     const rotationOf = all.reduce((n, c) => n + c.rotationTracked, 0);
     if (!startersOf) return null;
-    return { starters, startersOf, rotation, rotationOf, pct: Math.round((starters / startersOf) * 100) };
+    return {
+      starters,
+      startersOf,
+      rotation,
+      rotationOf,
+      // Rotation already includes the starters, so starters weigh double and bench moves still count
+      // Floor: 100% only when every tracked player matches
+      pct: Math.floor(((starters + rotation) / (startersOf + rotationOf)) * 100),
+    };
   }, [realComparisons]);
   const selectedSnapshot = activeRosters[selectedTeamId] ?? activeRosters['CHI'];
 
