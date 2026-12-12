@@ -3,6 +3,7 @@ import { ChangeEvent, useRef } from 'react';
 import { ERA } from '../data/era';
 import { usePrefs } from '../i18n/PreferencesContext';
 import { PWAInstallButton } from './PWAInstallButton';
+import { APP_VERSION } from '../pwaUpdate';
 
 export interface BackupActionsProps {
   onExportJson: () => void;
@@ -64,6 +65,9 @@ export function BackupActions({ onExportJson, onImportJson, onResetLedger, onDon
         <RotateCcw className="w-3.5 h-3.5" />
         <span>{t('Reset to 2K Start')}</span>
       </button>
+      <div className="pt-1 text-center font-mono text-[10px] text-slate-400 tabular-nums">
+        {t('Version {v}', { v: APP_VERSION })}
+      </div>
     </div>
   );
 }
