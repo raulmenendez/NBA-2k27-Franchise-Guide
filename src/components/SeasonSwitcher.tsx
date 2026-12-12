@@ -1,4 +1,4 @@
-import { Check, History, ChevronDown, ChevronLeft, ChevronRight, Clock, X } from 'lucide-react';
+import { Check, History, ChevronDown, LayoutGrid, ChevronLeft, ChevronRight, Clock, X } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ERA, HISTORICAL_RETIREMENTS, HISTORICAL_SIGNINGS, HISTORICAL_TRADES, SEASONS } from '../data/era';
@@ -117,7 +117,7 @@ function SeasonPickerPanel({
   onClose: () => void;
 }) {
   const { t, seasonShort, seasonLabel } = usePrefs();
-  const { eraId, switchEra } = useEraSwitch();
+  const { eraId, switchEra, openHome } = useEraSwitch();
   const panelRef = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
 
@@ -199,6 +199,21 @@ function SeasonPickerPanel({
             <X className="w-5 h-5" />
           </button>
         </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            onClose();
+            openHome();
+          }}
+          className="w-full mb-2 inline-flex items-center justify-between gap-2 min-h-10 px-3 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:text-slate-900 hover:border-slate-400 cursor-pointer focus-visible:outline-2 focus-visible:outline-brand-orange"
+        >
+          <span className="inline-flex items-center gap-2">
+            <LayoutGrid className="w-4 h-4 text-brand-orange" />
+            {t('All eras · start screen')}
+          </span>
+          <ChevronRight className="w-4 h-4 text-slate-400" />
+        </button>
 
         {/* Era segmented control */}
         <div role="tablist" aria-label={t('Era')} className="flex gap-1 p-1 rounded-xl bg-slate-100">
