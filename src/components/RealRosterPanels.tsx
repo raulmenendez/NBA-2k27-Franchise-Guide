@@ -127,19 +127,16 @@ export function RealTeamPanel({
               </span>
               {compare && cmp?.player && !cmp.onRoster && (
                 <span className="block sm:inline sm:ml-1.5 text-[11px] text-red-700">
-                  {t('in your league: {team}', {
-                    team:
-                      cmp.liveTeamId === RETIRED_LOCATION
-                        ? t('retired')
-                        : cmp.liveTeamId ?? t('free agent'),
-                  })}
+                  <span className="sm:hidden">→ </span>
+                  <span className="hidden sm:inline">{t('in your league: {team}', { team: '' })}</span>
+                  {cmp.liveTeamId === RETIRED_LOCATION ? t('retired') : cmp.liveTeamId ?? t('free agent')}
                 </span>
               )}
               {compare && !cmp?.player && (
                 <span className="block sm:inline sm:ml-1.5 text-[11px]">{t('not tracked by the app')}</span>
               )}
             </span>
-            <span className="font-mono text-[11px] text-slate-500 tabular-nums shrink-0">
+            <span className={`font-mono text-[11px] text-slate-500 tabular-nums shrink-0 ${compare ? 'hidden sm:inline' : ''}`}>
               {pos}
               <span className={compare ? 'hidden sm:inline' : ''}>
                 {' '}· {t('{g} G', { g })} · {t('{gs} GS', { gs })}
@@ -205,7 +202,7 @@ export function RealTeamPanel({
                           ) : match === 'rotation' ? (
                             <span className="hidden sm:inline">{t('rotation')}</span>
                           ) : (
-                            entry.player.pos
+                            <span className="hidden sm:inline">{entry.player.pos}</span>
                           )}
                         </span>
                       </li>
@@ -232,6 +229,41 @@ export function RealTeamPanel({
         ) : (
           realList
         )}
+      </div>
+    </div>
+  );
+}
+
+interface RealityMeterProps {
+  pct: number;
+  starters: number;
+  startersOf: number;
+  rotation: number;
+  rotationOf: number;
+  seasonText: string;
+}
+
+/** League-wide closeness of your simulated league to the real season. */
+export function RealityMeter({ pct, starters, startersOf, rotation, rotationOf, seasonText }: RealityMeterProps) {
+  const { t } = usePrefs();
+  const tone = pct >= 85 ? 'bg-emerald-700' : pct >= 65 ? 'bg-amber-700' : 'bg-red-700';
+  const text = pct >= 85 ? 'text-emerald-700' : pct >= 65 ? 'text-amber-700' : 'text-red-700';
+  return (
+    <div className="bg-white border border-slate-200 rounded-lg px-3 sm:px-4 py-2.5">
+      <div className="flex items-center gap-3">
+        <div className="min-w-0 flex-1">
+          <div className="text-[11px] sm:text-xs font-semibold text-slate-600">
+            {t('Your league vs real NBA {season}', { season: seasonText })}
+          </div>
+          <div className="mt-1.5 h-1.5 rounded-full bg-slate-100 overflow-hidden" role="presentation">
+            <div className={`h-full rounded-full ${tone}`} style={{ width: `${pct}%` }} />
+          </div>
+        </div>
+        <div className={`font-display text-xl sm:text-2xl font-bold tabular-nums shrink-0 ${text}`}>{pct}%</div>
+      </div>
+      <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] font-mono text-slate-500 tabular-nums">
+        <span>{t('{n}/{of} real starters in place', { n: starters, of: startersOf })}</span>
+        <span>{t('{n}/{of} rotation', { n: rotation, of: rotationOf })}</span>
       </div>
     </div>
   );
