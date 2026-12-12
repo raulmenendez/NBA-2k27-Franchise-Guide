@@ -1,5 +1,10 @@
 /* Spanish (Spain) UI strings. Keys are the English source text. */
 export const ES: Record<string, string> = {
+  "1 move done": "1 movimiento hecho",
+  "Change era": "Cambiar de era",
+  "Before you start in 2K": "Antes de empezar en 2K",
+  "Each era has its own setup: starting roster, MyNBA settings and gameplay sliders for every season.": "Cada era tiene su propio setup: plantilla inicial, ajustes de MyNBA y sliders de juego para cada temporada.",
+  "Set up {era}": "Configurar {era}",
   "Available": "Disponible",
   "Partial": "Parcial",
   "Coming soon": "Próximamente",
@@ -305,7 +310,7 @@ export const ES: Record<string, string> = {
   "Pre-Opening Night 1992": "Antes del inicio de 1992",
   "Pre-Tipoff & Offseason Prep": "Antes de empezar y en verano",
   "Prevents future consecutive first-round pick restrictions from rejecting multi-pick historical trades.": "Evita que la norma sobre primeras rondas consecutivas bloquee traspasos históricos con varias elecciones.",
-  "Prevents salary-matching percentages and base-year exceptions from blocking real 1990s contracts and lopsided deals.": "Evita que las reglas de equilibrio salarial y las excepciones bloqueen contratos reales de los 90 o traspasos descompensados.",
+  "Prevents salary-matching percentages and base-year exceptions from blocking the era’s real contracts and lopsided deals.": "Evita que las reglas de equilibrio salarial y las excepciones bloqueen los contratos reales de la época y los traspasos desequilibrados.",
   "Previous season": "Temporada anterior",
   "Previous season: {s}": "Temporada anterior: {s}",
   "Primary sections": "Secciones principales",

@@ -1,4 +1,5 @@
-import { ArrowRight, Lock } from 'lucide-react';
+import { ArrowRight, Lock, SlidersHorizontal } from 'lucide-react';
+import type { ActiveTab } from './TopBar';
 import { ERA_DATASETS, EraId } from '../data/eras';
 import { usePrefs } from '../i18n/PreferencesContext';
 
@@ -98,7 +99,7 @@ function AppIcon({ className = '' }: { className?: string }) {
   return <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" className={`shrink-0 ${className}`} />;
 }
 
-export function EraHome({ eraId, onEnter }: { eraId: EraId; onEnter: (id: EraId) => void }) {
+export function EraHome({ eraId, onEnter }: { eraId: EraId; onEnter: (id: EraId, tab?: ActiveTab) => void }) {
   const { t } = usePrefs();
   const save = readSave(eraId);
   const eraName = t(ERA_DATASETS[eraId].meta.name);
@@ -108,11 +109,11 @@ export function EraHome({ eraId, onEnter }: { eraId: EraId; onEnter: (id: EraId)
     ? t('{era} · season {season}', { era: eraName, season: save.season })
     : t('Start with the {era}', { era: eraName });
   const continueSub = save
-    ? t('{n} moves done', { n: save.done })
+    ? save.done === 1 ? t('1 move done') : t('{n} moves done', { n: save.done })
     : t('Your progress is saved on this device.');
 
   const tiles = HOME_ERAS.map((e) => (
-    <EraTile key={e.key} era={e} current={e.id === eraId} onEnter={onEnter} />
+    <EraTile key={e.key} era={e} current={e.id === eraId} onEnter={(id) => onEnter(id)} />
   ));
 
   return (
@@ -197,6 +198,36 @@ export function EraHome({ eraId, onEnter }: { eraId: EraId; onEnter: (id: EraId)
           {save && <span className="max-[359px]:hidden font-sans text-xs font-medium opacity-75 tabular-nums whitespace-nowrap">{save.season}</span>}
           <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={2.5} />
         </button>
+
+        {/* Before you start: each era's own setup (Era Setup tab) */}
+        <section className="mt-4 sm:mt-3.5 rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 sm:flex sm:items-center sm:gap-5">
+          <div className="flex gap-3 sm:flex-1 min-w-0">
+            <span className="shrink-0 inline-flex items-center justify-center w-10 h-10 rounded-xl bg-brand-orange/15 text-brand-orange">
+              <SlidersHorizontal className="w-5 h-5" />
+            </span>
+            <div className="min-w-0">
+              <h2 className="font-display text-base font-bold leading-tight">{t('Before you start in 2K')}</h2>
+              <p className="mt-0.5 text-[13px] leading-snug text-slate-600">
+                {t('Each era has its own setup: starting roster, MyNBA settings and gameplay sliders for every season.')}
+              </p>
+            </div>
+          </div>
+          <div className="mt-3 sm:mt-0 grid grid-cols-2 sm:flex gap-2 sm:shrink-0">
+            {HOME_ERAS.filter((e) => e.id).map((e) => (
+              <button
+                key={e.key}
+                type="button"
+                onClick={() => onEnter(e.id as EraId, 'timeline')}
+                aria-label={t('Set up {era}', { era: t(e.name) })}
+                className="inline-flex items-center justify-center gap-1.5 min-h-11 px-3 rounded-xl border border-slate-300 text-sm font-semibold text-slate-800 hover:border-slate-500 hover:bg-slate-50 cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-brand-orange"
+              >
+                <span className="sm:hidden">{t(e.name)}</span>
+                <span className="hidden sm:inline">{t('Set up {era}', { era: t(e.name) })}</span>
+                <ArrowRight className="w-4 h-4 shrink-0 text-brand-orange" strokeWidth={2.5} />
+              </button>
+            ))}
+          </div>
+        </section>
 
         <p className="mt-4 text-center text-[11px] text-slate-500">
           {t('Fan project, not affiliated with the NBA or 2K')}
