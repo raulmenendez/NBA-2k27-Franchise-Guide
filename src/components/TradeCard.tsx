@@ -273,7 +273,7 @@ export function TradeCard({ trade, status, onSetDecision, onCustomizeTrade }: Tr
             </button>
           )}
 
-          <div className={`grid ${open ? 'grid-cols-3' : 'grid-cols-2'} sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto`}>
+          <div className={`grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto`}>
             {open && (
             <button
               type="button"
@@ -309,7 +309,7 @@ export function TradeCard({ trade, status, onSetDecision, onCustomizeTrade }: Tr
               <button
                 type="button"
                 onClick={() => onSetDecision(trade.id, 'executed')}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-11 sm:min-h-9 rounded-md bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold whitespace-nowrap cursor-pointer"
+                className={`${open ? 'col-span-2 sm:col-span-1 ' : ''}inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-11 sm:min-h-9 rounded-md bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold whitespace-nowrap cursor-pointer`}
               >
                 <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                 <span>{t('Mark Executed')}</span>
@@ -318,7 +318,7 @@ export function TradeCard({ trade, status, onSetDecision, onCustomizeTrade }: Tr
               <button
                 type="button"
                 onClick={() => onSetDecision(trade.id, 'pending')}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-11 sm:min-h-9 rounded-md border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-xs font-medium text-emerald-800 whitespace-nowrap cursor-pointer"
+                className={`${open ? 'col-span-2 sm:col-span-1 ' : ''}inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-11 sm:min-h-9 rounded-md border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-xs font-medium text-emerald-800 whitespace-nowrap cursor-pointer`}
               >
                 <RotateCcw className="w-3.5 h-3.5 shrink-0" />
                 <span>{t('Undo Executed')}</span>
