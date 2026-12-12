@@ -431,14 +431,14 @@ export default function App() {
         onToggleMobileMenu={() => setMobileMenuOpen((prev) => !prev)}
         state={state}
         onSelectSeason={handleSelectSeason}
+        onExportJson={handleExportJson}
+        onImportJson={handleImportJson}
+        onResetLedger={() => setResetConfirmOpen(true)}
       />
       <SeasonStrip state={state} onSelectSeason={handleSelectSeason} />
 
       <div className="flex-1 max-w-[1440px] w-full mx-auto flex">
         <Sidebar
-          state={state}
-          selectedTeamFilter={selectedTeamFilter}
-          onSelectTeamFilter={setSelectedTeamFilter}
           onExportJson={handleExportJson}
           onImportJson={handleImportJson}
           onResetLedger={() => setResetConfirmOpen(true)}
@@ -482,7 +482,7 @@ export default function App() {
             <TradeQueueView
               state={state}
               selectedTeamFilter={selectedTeamFilter}
-              onClearTeamFilter={() => setSelectedTeamFilter('ALL')}
+              onSelectTeamFilter={setSelectedTeamFilter}
               onSetDecision={handleSetDecision}
               onCustomizeTrade={handleCustomizeHistoricalTrade}
             />
@@ -492,7 +492,7 @@ export default function App() {
             <SigningQueueView
               state={state}
               selectedTeamFilter={selectedTeamFilter}
-              onClearTeamFilter={() => setSelectedTeamFilter('ALL')}
+              onSelectTeamFilter={setSelectedTeamFilter}
               onSetSigningDecision={handleSetSigningDecision}
               onSignElsewhere={handleSignFreeAgent}
             />
@@ -502,7 +502,7 @@ export default function App() {
             <RetirementQueueView
               state={state}
               selectedTeamFilter={selectedTeamFilter}
-              onClearTeamFilter={() => setSelectedTeamFilter('ALL')}
+              onSelectTeamFilter={setSelectedTeamFilter}
               onSetRetirementDecision={handleSetRetirementDecision}
             />
           )}

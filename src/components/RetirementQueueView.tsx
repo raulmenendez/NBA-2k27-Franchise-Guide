@@ -1,4 +1,3 @@
-import { X } from 'lucide-react';
 import { FilterBar } from './FilterBar';
 import { useTeamLook } from '../teamLook';
 import { useMemo, useState } from 'react';
@@ -18,14 +17,14 @@ import { SeasonInPreparation } from './SeasonInPreparation';
 interface RetirementQueueViewProps {
   state: LeagueLedgerState;
   selectedTeamFilter: string;
-  onClearTeamFilter: () => void;
+  onSelectTeamFilter: (teamId: string) => void;
   onSetRetirementDecision: (retirementId: string, status: TradeDecisionStatus) => void;
 }
 
 export function RetirementQueueView({
   state,
   selectedTeamFilter,
-  onClearTeamFilter,
+  onSelectTeamFilter,
   onSetRetirementDecision,
 }: RetirementQueueViewProps) {
   const { fullName } = useTeamLook();
@@ -129,22 +128,11 @@ export function RetirementQueueView({
           </p>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          {selectedTeamFilter !== 'ALL' && (
-            <button
-              type="button"
-              onClick={onClearTeamFilter}
-              className="inline-flex items-center gap-1.5 px-3 py-2 min-h-11 sm:min-h-9 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 whitespace-nowrap cursor-pointer"
-            >
-              <X className="w-3.5 h-3.5" />
-              <span>{t('Clear Team ({team})', { team: selectedTeamFilter })}</span>
-            </button>
-          )}
-        </div>
       </div>
 
       {/* Filter & Search */}
       <FilterBar
+        teamFilter={{ value: selectedTeamFilter, onChange: onSelectTeamFilter, season: state.activeSeason }}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         searchPlaceholder={t('Search player, team, or retirement note...')}
@@ -232,7 +220,7 @@ export function RetirementQueueView({
                 setStatusFilter('all');
                 setTierFilter('all');
                 setScope('all');
-                onClearTeamFilter();
+                onSelectTeamFilter('ALL');
               }}
               className="px-4 py-2 min-h-11 sm:min-h-10 rounded-md bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium whitespace-nowrap cursor-pointer"
             >
