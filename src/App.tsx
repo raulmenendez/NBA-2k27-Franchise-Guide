@@ -58,7 +58,19 @@ function isEraSeason(season: unknown): season is SeasonId {
   return SEASONS.some((s) => s.id === season);
 }
 
-function normalizeState(parsed: Partial<LeagueLedgerState>): LeagueLedgerState {
+/**
+ * The Jordan Era used to have a separate "1992 Offseason" season; its moves now
+ * live in 1992-93 like every other summer. Rewrite old saves and backups.
+ */
+function migrateLegacySeasons(parsed: Partial<LeagueLedgerState>): Partial<LeagueLedgerState> {
+  const raw = JSON.stringify(parsed);
+  return raw.includes('"1992-offseason"')
+    ? (JSON.parse(raw.replaceAll('"1992-offseason"', '"1992-93"')) as Partial<LeagueLedgerState>)
+    : parsed;
+}
+
+function normalizeState(input: Partial<LeagueLedgerState>): LeagueLedgerState {
+  const parsed = migrateLegacySeasons(input);
   return {
     activeSeason: isEraSeason(parsed.activeSeason) ? parsed.activeSeason : ERA.startSeason,
     decisions: parsed.decisions ?? {},

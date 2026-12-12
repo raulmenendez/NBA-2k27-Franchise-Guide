@@ -4,7 +4,6 @@ export type Division = 'Atlantic' | 'Central' | 'Midwest' | 'Pacific' | 'Southea
 
 export type SeasonId =
   | '1991-92'
-  | '1992-offseason'
   | '1992-93'
   | '1993-94'
   | '1994-95'

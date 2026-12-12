@@ -242,16 +242,10 @@ export function TimelineView({ state, onOpenHistory }: TimelineViewProps) {
   const [dossierOpen, setDossierOpen] = useState(false);
   const { print, portal: printPortal } = usePrintDossier();
 
-  const defaultSliderSeason: SeasonId =
-    state.activeSeason === '1992-offseason' ? '1992-93' : state.activeSeason;
-  const [selectedSliderSeason, setSelectedSliderSeason] = useState<SeasonId>(defaultSliderSeason);
+  const [selectedSliderSeason, setSelectedSliderSeason] = useState<SeasonId>(state.activeSeason);
 
   useEffect(() => {
-    if (state.activeSeason !== '1992-offseason') {
-      setSelectedSliderSeason(state.activeSeason);
-    } else {
-      setSelectedSliderSeason('1992-93');
-    }
+    setSelectedSliderSeason(state.activeSeason);
   }, [state.activeSeason]);
 
   const activeSliderProfile =
@@ -438,7 +432,7 @@ export function TimelineView({ state, onOpenHistory }: TimelineViewProps) {
                   const isSelected = profile.seasonId === activeSliderProfile.seasonId;
                   const isCurrentSimSeason =
                     profile.seasonId ===
-                    (state.activeSeason === '1992-offseason' ? '1992-93' : state.activeSeason);
+                    state.activeSeason;
                   return (
                     <button
                       key={profile.seasonId}
