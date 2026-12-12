@@ -334,6 +334,7 @@ export const ES: Record<string, string> = {
   "Signed in MyNBA": "Fichado en MyNBA",
   "Signed with another team in your save:": "En tu partida fichó por otro equipo:",
   "Signed {player} with {team}.": "{player} ficha por {team}.",
+  "Signed {player} with {team} (historical signing marked as executed).": "{player} ficha por {team} (fichaje histórico marcado como ejecutado).",
   "Signings": "Fichajes",
   "Simulation Season": "Temporada simulada",
   "Skip": "Omitir",

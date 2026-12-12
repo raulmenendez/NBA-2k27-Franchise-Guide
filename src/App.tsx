@@ -19,7 +19,7 @@ import { TimelineView } from './components/TimelineView';
 import { ActiveTab, TopBar } from './components/TopBar';
 import { TradeQueueView } from './components/TradeQueueView';
 import { TransactionLogView } from './components/TransactionLogView';
-import { ERA, HISTORICAL_RETIREMENTS, SEASONS } from './data/era';
+import { ERA, HISTORICAL_RETIREMENTS, HISTORICAL_SIGNINGS, SEASONS } from './data/era';
 import { usePWAInstall } from './hooks/usePWAInstall';
 import { usePrefs } from './i18n/PreferencesContext';
 import {
@@ -362,13 +362,43 @@ export default function App() {
 
   const handleSignFreeAgent = (playerId: string, teamId: string, basedOnSigningId?: string) => {
     const player = resolvePlayer(playerId, state.customPlayers);
+    const playerName = player ? player.name : playerId;
+
+    // Signing from the Free Agents pool: link it to this season's pending historical signing, if any.
+    if (!basedOnSigningId) {
+      const historical = HISTORICAL_SIGNINGS.find(
+        (sg) => sg.playerId === playerId && sg.season === state.activeSeason && !state.signingDecisions?.[sg.id]
+      );
+      if (historical?.toTeamId === teamId) {
+        // Same move as history: mark the historical signing executed instead of adding a duplicate manual move.
+        handleSetSigningDecision(historical.id, 'executed');
+        setToastMessage(t('Signed {player} with {team} (historical signing marked as executed).', { player: playerName, team: teamId }));
+        return;
+      }
+      if (historical) basedOnSigningId = historical.id;
+    }
+
     addRosterMove({ kind: 'sign', playerId, teamId, basedOnSigningId });
     if (basedOnSigningId) handleSetSigningDecision(basedOnSigningId, 'skipped');
-    setToastMessage(t('Signed {player} with {team}.', { player: player ? player.name : playerId, team: teamId }));
+    setToastMessage(t('Signed {player} with {team}.', { player: playerName, team: teamId }));
   };
 
   const handleRemoveRosterMove = (moveId: string) => {
-    setState((prev) => ({ ...prev, rosterMoves: (prev.rosterMoves ?? []).filter((m) => m.id !== moveId) }));
+    setState((prev) => {
+      const removed = (prev.rosterMoves ?? []).find((m) => m.id === moveId);
+      const next = { ...prev, rosterMoves: (prev.rosterMoves ?? []).filter((m) => m.id !== moveId) };
+      // Undoing a signing that replaced a historical one sends that historical signing back to pending.
+      const linkedId = removed?.basedOnSigningId;
+      if (linkedId && prev.signingDecisions?.[linkedId] === 'skipped') {
+        const nextDecisions = { ...prev.signingDecisions };
+        const nextTimestamps = { ...(prev.signingTimestamps ?? {}) };
+        delete nextDecisions[linkedId];
+        delete nextTimestamps[linkedId];
+        next.signingDecisions = nextDecisions;
+        next.signingTimestamps = nextTimestamps;
+      }
+      return next;
+    });
     setToastMessage(t('Undid roster move and recalculated rosters.'));
   };
 
