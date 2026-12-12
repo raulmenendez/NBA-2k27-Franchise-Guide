@@ -1,6 +1,6 @@
-import { ArrowLeftRight, LayoutGrid, List, Lock, MoreHorizontal, Plus, RotateCcw, Trash2, UserMinus, UserX, X } from 'lucide-react';
+import { ArrowLeftRight, BookOpen, Check, LayoutGrid, List, Lock, MoreHorizontal, Plus, RotateCcw, Trash2, UserMinus, UserX, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { ERA, FREE_AGENT_ID, TEAM_MAP, TEAMS } from '../data/era';
+import { ERA, FREE_AGENT_ID, PLAYERS_DATABASE, TEAM_MAP, TEAMS } from '../data/era';
 import { Division, LeagueLedgerState, Player, RetiredPlayerEntry } from '../types/nba';
 import { computeLeagueRosters, isTeamActiveInSeason } from '../utils/rosterEngine';
 import { TeamCrest } from './TeamCrest';
@@ -9,6 +9,8 @@ import { PlayerNameWithHonor } from './HonorBadge';
 import { PlayerActionSheet } from './PlayerActionSheet';
 import { useTeamLook } from '../teamLook';
 import { usePrefs } from '../i18n/PreferencesContext';
+import { buildNameIndex, compareTeam, realSeasonFor, RETIRED_LOCATION, TeamComparison, useRealRosters } from '../utils/realRosters';
+import { RealMatchChip, RealRecord, RealTeamCardBody, RealTeamPanel } from './RealRosterPanels';
 
 interface LeagueRostersViewProps {
   state: LeagueLedgerState;
@@ -40,7 +42,7 @@ export function LeagueRostersView({
   onReleasePlayer,
   onRestoreRetiredPlayer,
 }: LeagueRostersViewProps) {
-  const { t, seasonLabel, pick, lang } = usePrefs();
+  const { t, seasonLabel, seasonShort, pick, lang } = usePrefs();
   const { getLook, fullName } = useTeamLook();
   const confLabel = (c: 'East' | 'West') =>
     lang === 'es' ? (c === 'East' ? 'Conferencia Este' : 'Conferencia Oeste') : `${c}ern Conference`;
@@ -51,7 +53,7 @@ export function LeagueRostersView({
   const [selectedTeamId, setSelectedTeamId] = useState<string>(
     initialTeamId && initialTeamId !== 'ALL' ? initialTeamId : 'CHI'
   );
-  const [rosterViewMode, setRosterViewMode] = useState<'baseline-2k27' | 'live'>(
+  const [rosterViewMode, setRosterViewMode] = useState<'baseline-2k27' | 'live' | 'real'>(
     'baseline-2k27'
   );
   const [layoutMode, setLayoutMode] = useState<'all-teams' | 'single-team'>(
@@ -79,7 +81,31 @@ export function LeagueRostersView({
   );
 
   const activeRosters =
-    rosterViewMode === 'live' ? liveRosters : baselineRosters;
+    rosterViewMode === 'baseline-2k27' ? baselineRosters : liveRosters;
+
+  // Real-life NBA rosters for the active season (loaded on demand) and the comparison with your league
+  const realData = useRealRosters(ERA.id);
+  const realSeason = realSeasonFor(state.activeSeason);
+  const realSeasonText = seasonShort(realSeason);
+  const realTeams = realData?.seasons[realSeason];
+  const realComparisons = useMemo(() => {
+    const out: Record<string, TeamComparison> = {};
+    if (!realTeams) return out;
+    const index = buildNameIndex([...PLAYERS_DATABASE, ...(state.customPlayers ?? [])]);
+    const locations: Record<string, string> = {};
+    for (const snap of Object.values(liveRosters)) {
+      for (const r of snap.retiredPlayers) locations[r.player.id] = RETIRED_LOCATION;
+    }
+    for (const [teamId, snap] of Object.entries(liveRosters)) {
+      for (const e of snap.activePlayers) locations[e.player.id] = teamId;
+    }
+    for (const [teamId, snap] of Object.entries(liveRosters)) {
+      const real = realTeams[teamId];
+      if (!real) continue;
+      out[teamId] = compareTeam(real, new Set(snap.activePlayers.map((e) => e.player.id)), index, locations);
+    }
+    return out;
+  }, [realTeams, liveRosters, state.customPlayers]);
   const selectedSnapshot = activeRosters[selectedTeamId] ?? activeRosters['CHI'];
 
   const visibleTeams = useMemo(
@@ -133,17 +159,23 @@ export function LeagueRostersView({
           <div className="text-xs font-medium text-slate-500 mb-1">
             {rosterViewMode === 'baseline-2k27'
               ? t(ERA.rosters.kicker)
-              : t('{season} · Live Simulated League', { season: seasonLabel(state.activeSeason) })}
+              : rosterViewMode === 'real'
+                ? t('{season} · Real NBA reference', { season: seasonLabel(state.activeSeason) })
+                : t('{season} · Live Simulated League', { season: seasonLabel(state.activeSeason) })}
           </div>
           <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-slate-900 text-balance">
             {rosterViewMode === 'baseline-2k27'
               ? t(ERA.rosters.title)
-              : t('Live Simulated League Rosters')}
+              : rosterViewMode === 'real'
+                ? t('Real NBA Rosters {season}', { season: realSeasonText })
+                : t('Live Simulated League Rosters')}
           </h1>
           <p className="hidden sm:block mt-1.5 text-sm text-slate-600 max-w-2xl">
             {rosterViewMode === 'baseline-2k27'
               ? t(ERA.rosters.blurb)
-              : t('Your current league rosters reflecting every trade and retirement executed in the ledger.')}
+              : rosterViewMode === 'real'
+                ? t('What each team really looked like that season: the most frequent starting five and the rotation by minutes. Read-only reference.')
+                : t('Your current league rosters reflecting every trade and retirement executed in the ledger.')}
           </p>
         </div>
 
@@ -162,6 +194,14 @@ export function LeagueRostersView({
               aria-pressed={rosterViewMode === 'live'}
               className={`px-2 sm:px-2.5 h-8 text-xs font-medium rounded transition-colors whitespace-nowrap cursor-pointer ${rosterViewMode === 'live' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}>
               {t('Live Simulated')}
+            </button>
+            <button type="button" onClick={() => setRosterViewMode('real')}
+              aria-pressed={rosterViewMode === 'real'}
+              title={t('Real {season}', { season: realSeasonText })}
+              className={`inline-flex items-center justify-center gap-1 px-2 sm:px-2.5 h-8 text-xs font-medium rounded transition-colors whitespace-nowrap cursor-pointer ${rosterViewMode === 'real' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}>
+              <BookOpen className="w-3 h-3" />
+              <span className="sm:hidden">{t('Real')}</span>
+              <span className="hidden sm:inline">{t('Real {season}', { season: realSeasonText })}</span>
             </button>
           </div>
           <div className="inline-flex items-center p-0.5 bg-slate-100 rounded-md ml-auto">
@@ -211,6 +251,10 @@ export function LeagueRostersView({
                       rosterViewMode === 'baseline-2k27'
                         ? players.filter((p) => !p.player.isStarter)
                         : players.slice(5);
+                    const cmp = rosterViewMode === 'live' ? realComparisons[team.id] : undefined;
+                    const missingStarters = cmp
+                      ? cmp.rows.filter((r) => r.isStarter && r.player && !r.onRoster)
+                      : [];
 
                     return (
                       <article
@@ -228,10 +272,16 @@ export function LeagueRostersView({
                                   {fullName(team.id)}
                                 </h3>
                                 <div className="text-[11px] text-slate-500 font-mono tabular-nums">
-                                  {t('{n} players', { n: players.length })}
-                                  {rosterViewMode === 'live' && (snap?.retiredPlayers.length ?? 0) > 0
-                                    ? ` · ${t('{n} retired', { n: snap?.retiredPlayers.length ?? 0 })}`
-                                    : ''}
+                                  {rosterViewMode === 'real' ? (
+                                    <RealRecord real={realTeams?.[team.id]} />
+                                  ) : (
+                                    <>
+                                      {t('{n} players', { n: players.length })}
+                                      {rosterViewMode === 'live' && (snap?.retiredPlayers.length ?? 0) > 0
+                                        ? ` · ${t('{n} retired', { n: snap?.retiredPlayers.length ?? 0 })}`
+                                        : ''}
+                                    </>
+                                  )}
                                 </div>
                               </div>
                             </div>
@@ -248,12 +298,19 @@ export function LeagueRostersView({
                             </button>
                           </div>
 
+                          {rosterViewMode === 'real' ? (
+                            <RealTeamCardBody real={realTeams?.[team.id]} />
+                          ) : (
+                          <>
                           {/* Starting 5 */}
                           <div className="mt-3 space-y-1.5">
-                            <div className="text-[11px] font-semibold text-slate-500 tracking-wide">
-                              {rosterViewMode === 'baseline-2k27'
-                                ? t('Starting 5')
-                                : t('Top 5 / Core')}
+                            <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-slate-500 tracking-wide">
+                              <span>
+                                {rosterViewMode === 'baseline-2k27'
+                                  ? t('Starting 5')
+                                  : t('Top 5 / Core')}
+                              </span>
+                              {rosterViewMode === 'live' && cmp && <RealMatchChip comparison={cmp} />}
                             </div>
                             <ul className="space-y-1 text-xs">
                               {starters.map((entry) => (
@@ -265,11 +322,30 @@ export function LeagueRostersView({
                                     {entry.player.name}
                                   </span>
                                   <span className="font-mono text-[11px] text-slate-500 tabular-nums shrink-0">
+                                    {rosterViewMode === 'live' && cmp?.liveMatches.get(entry.player.id) === 'starter' && (
+                                      <Check className="inline w-3 h-3 mr-1 -mt-0.5 text-emerald-700" aria-label={t('Real starter')} />
+                                    )}
                                     {entry.player.pos} · #{entry.player.jersey}
                                   </span>
                                 </li>
                               ))}
                             </ul>
+                            {rosterViewMode === 'live' && missingStarters.length > 0 && (
+                              <p className="pt-1 text-[11px] text-slate-500 leading-snug">
+                                {t('Real starters elsewhere:')}{' '}
+                                {missingStarters.map((r, i) => (
+                                  <span key={r.row[0]}>
+                                    {i > 0 && ', '}
+                                    <span className="font-medium text-red-700">{r.player?.name ?? r.row[0]}</span>
+                                    {` (${
+                                      r.liveTeamId === RETIRED_LOCATION
+                                        ? t('retired')
+                                        : r.liveTeamId ?? t('free agent')
+                                    })`}
+                                  </span>
+                                ))}
+                              </p>
+                            )}
                           </div>
 
                           {/* Bench */}
@@ -287,6 +363,8 @@ export function LeagueRostersView({
                                   .join(', ')}
                               </p>
                             </div>
+                          )}
+                          </>
                           )}
                         </div>
                       </article>
@@ -390,8 +468,17 @@ export function LeagueRostersView({
             </div>
           </div>
 
+          {/* Real mode: the real roster replaces the franchise table */}
+          {rosterViewMode === 'real' && selectedSnapshot && (
+            <RealTeamPanel
+              teamId={selectedSnapshot.team.id}
+              real={realTeams?.[selectedSnapshot.team.id]}
+              realSeasonText={realSeasonText}
+            />
+          )}
+
           {/* Selected Franchise Roster Table */}
-          {selectedSnapshot && (
+          {rosterViewMode !== 'real' && selectedSnapshot && (
             <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
               <div className="p-5 sm:p-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-center gap-3.5">
@@ -700,6 +787,18 @@ export function LeagueRostersView({
                   </div>
                 )}
             </div>
+          )}
+
+          {/* Live mode: side-by-side comparison with the real roster of the same season */}
+          {rosterViewMode === 'live' && selectedSnapshot && realTeams?.[selectedSnapshot.team.id] && (
+            <RealTeamPanel
+              teamId={selectedSnapshot.team.id}
+              real={realTeams[selectedSnapshot.team.id]}
+              realSeasonText={realSeasonText}
+              comparison={realComparisons[selectedSnapshot.team.id]}
+              liveEntries={selectedSnapshot.activePlayers}
+              onJumpToTeamTrades={onJumpToTeamTrades}
+            />
           )}
         </>
       )}

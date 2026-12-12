@@ -1,0 +1,238 @@
+import { ArrowLeftRight, BookOpen, Check } from 'lucide-react';
+import { RosterPlayerEntry } from '../types/nba';
+import { usePrefs } from '../i18n/PreferencesContext';
+import { RealTeamSeason, RETIRED_LOCATION, TeamComparison } from '../utils/realRosters';
+
+/** "Real 4/5" pill: how many of the real starters are on the simulated roster. */
+export function RealMatchChip({ comparison, compact = false }: { comparison: TeamComparison; compact?: boolean }) {
+  const { t } = usePrefs();
+  const { startersOnRoster: n, startersTracked: of } = comparison;
+  if (of === 0) return null;
+  const tone =
+    n === of
+      ? 'bg-emerald-50 text-emerald-700'
+      : n >= of - 1
+        ? 'bg-amber-50 text-amber-700'
+        : 'bg-red-50 text-red-700';
+  return (
+    <span
+      title={t('Real starters on your roster')}
+      className={`inline-flex items-center gap-1 px-2 h-5 rounded-full text-[11px] font-semibold tabular-nums whitespace-nowrap ${tone}`}
+    >
+      {compact ? `${n}/${of}` : t('vs real {n}/{of}', { n, of })}
+    </span>
+  );
+}
+
+const recordText = (real: RealTeamSeason, t: ReturnType<typeof usePrefs>['t']) =>
+  real.w == null
+    ? ''
+    : `${real.w}-${real.l}${real.playoffs ? ` · ${t('Playoffs')}` : real.playoffs === false ? ` · ${t('No playoffs')}` : ''}`;
+
+/** Card body for the "Real" mode in the all-teams grid. */
+export function RealTeamCardBody({ real }: { real: RealTeamSeason | undefined }) {
+  const { t } = usePrefs();
+  if (!real) {
+    return <p className="mt-3 text-xs text-slate-500">{t('No real-life data for this team and season.')}</p>;
+  }
+  const starters = real.players.slice(0, 5);
+  const bench = real.players.slice(5);
+  return (
+    <>
+      <div className="mt-3 space-y-1.5">
+        <div className="flex items-baseline justify-between text-[11px] font-semibold text-slate-500 tracking-wide">
+          <span>{t('Most frequent starting 5')}</span>
+          <span className="font-mono font-normal">{t('GS · MIN')}</span>
+        </div>
+        <ul className="space-y-1 text-xs">
+          {starters.map(([name, pos, , gs, mpg]) => (
+            <li key={name} className="flex items-baseline justify-between gap-2">
+              <span className="font-medium text-slate-900 truncate">{name}</span>
+              <span className="font-mono text-[11px] text-slate-500 tabular-nums shrink-0">
+                {pos} · {gs} · {mpg.toFixed(1)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      {bench.length > 0 && (
+        <div className="mt-3 pt-2.5 border-t border-slate-100">
+          <div className="text-[11px] font-semibold text-slate-500 tracking-wide mb-1">{t('Rotation (by minutes)')}</div>
+          <p className="text-xs text-slate-600 leading-relaxed">
+            {bench.map(([name, pos, , , mpg]) => `${name} (${pos}, ${mpg.toFixed(1)})`).join(', ')}
+          </p>
+        </div>
+      )}
+    </>
+  );
+}
+
+/** One-line team record shown under the team name in Real mode. */
+export function RealRecord({ real }: { real: RealTeamSeason | undefined }) {
+  const { t } = usePrefs();
+  if (!real || real.w == null) return null;
+  return <>{t('Real record: {record}', { record: recordText(real, t) })}</>;
+}
+
+interface RealTeamPanelProps {
+  teamId: string;
+  real: RealTeamSeason | undefined;
+  realSeasonText: string;
+  /** Present in Live mode: compare the simulated roster with the real one. */
+  comparison?: TeamComparison;
+  liveEntries?: RosterPlayerEntry[];
+  onJumpToTeamTrades?: (teamId: string) => void;
+}
+
+/** Team-detail panel: the real roster alone (Real mode) or side by side with your league (Live mode). */
+export function RealTeamPanel({
+  teamId,
+  real,
+  realSeasonText,
+  comparison,
+  liveEntries,
+  onJumpToTeamTrades,
+}: RealTeamPanelProps) {
+  const { t } = usePrefs();
+  const compare = !!comparison && !!liveEntries;
+
+  if (!real) {
+    return (
+      <div className="bg-white border border-slate-200 rounded-lg p-5 text-sm text-slate-500">
+        {t('No real-life data for this team and season.')}
+      </div>
+    );
+  }
+
+  const realList = (
+    <ul className="space-y-1">
+      {real.players.map((row, i) => {
+        const [name, pos, g, gs, mpg] = row;
+        const cmp = comparison?.rows[i];
+        const tone = !compare
+          ? ''
+          : !cmp?.player
+            ? 'bg-slate-50 text-slate-500'
+            : cmp.onRoster
+              ? 'bg-emerald-50'
+              : 'bg-red-50';
+        return (
+          <li
+            key={name}
+            className={`flex items-center justify-between gap-2 px-2 py-1.5 rounded text-xs ${tone} ${i === 5 ? 'mt-2' : ''}`}
+          >
+            <span className="min-w-0">
+              <span className={`${i < 5 ? 'font-semibold' : ''} ${compare && !cmp?.player ? '' : 'text-slate-900'}`}>
+                {cmp?.player?.name ?? name}
+              </span>
+              {compare && cmp?.player && !cmp.onRoster && (
+                <span className="block sm:inline sm:ml-1.5 text-[11px] text-red-700">
+                  {t('in your league: {team}', {
+                    team:
+                      cmp.liveTeamId === RETIRED_LOCATION
+                        ? t('retired')
+                        : cmp.liveTeamId ?? t('free agent'),
+                  })}
+                </span>
+              )}
+              {compare && !cmp?.player && (
+                <span className="block sm:inline sm:ml-1.5 text-[11px]">{t('not tracked by the app')}</span>
+              )}
+            </span>
+            <span className="font-mono text-[11px] text-slate-500 tabular-nums shrink-0">
+              {pos}
+              <span className={compare ? 'hidden sm:inline' : ''}>
+                {' '}· {t('{g} G', { g })} · {t('{gs} GS', { gs })}
+              </span>{' '}
+              · {mpg.toFixed(1)}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+
+  return (
+    <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
+      <div className="px-4 sm:px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h3 className="font-display text-sm font-bold text-slate-900 flex items-center gap-2">
+            <BookOpen className="w-4 h-4 text-slate-500 shrink-0" />
+            {compare
+              ? t('Compare with real {season}', { season: realSeasonText })
+              : t('Real {season} roster', { season: realSeasonText })}
+          </h3>
+          <p className="text-xs text-slate-500 mt-0.5">
+            {real.w != null && <span className="font-mono tabular-nums">{recordText(real, t)} · </span>}
+            {t('Starters by games started, rotation by minutes. Source: Basketball-Reference.')}
+          </p>
+        </div>
+        {compare && comparison && (
+          <div className="flex items-center gap-2">
+            <RealMatchChip comparison={comparison} />
+            <span className="text-[11px] font-mono text-slate-500 tabular-nums whitespace-nowrap">
+              {t('{n}/{of} rotation', { n: comparison.rotationOnRoster, of: comparison.rotationTracked })}
+            </span>
+          </div>
+        )}
+      </div>
+
+      <div className="p-4 sm:p-6">
+        {compare && liveEntries && comparison ? (
+          <>
+            <div className="flex flex-wrap gap-x-4 gap-y-1 mb-3 text-[11px] text-slate-600">
+              <span className="inline-flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-emerald-700" />{t('matches')}</span>
+              <span className="inline-flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-red-700" />{t('missing from your team')}</span>
+              <span className="inline-flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-slate-300" />{t('only in your league / not tracked')}</span>
+            </div>
+            <div className="grid grid-cols-2 gap-2 sm:gap-6">
+              <div className="min-w-0">
+                <h4 className="text-xs font-semibold text-slate-700 mb-2">{t('Your league')}</h4>
+                <ul className="space-y-1">
+                  {liveEntries.map((entry, i) => {
+                    const match = comparison.liveMatches.get(entry.player.id);
+                    return (
+                      <li
+                        key={entry.player.id}
+                        className={`flex items-center justify-between gap-2 px-2 py-1.5 rounded text-xs ${match ? 'bg-emerald-50' : 'bg-slate-50'} ${i === 5 ? 'mt-2' : ''}`}
+                      >
+                        <span className={`min-w-0 truncate text-slate-900 ${i < 5 ? 'font-semibold' : ''}`}>
+                          {entry.player.name}
+                        </span>
+                        <span className="font-mono text-[11px] text-slate-500 shrink-0">
+                          {match === 'starter' ? (
+                            <Check className="w-3.5 h-3.5 text-emerald-700" aria-label={t('Real starter')} />
+                          ) : match === 'rotation' ? (
+                            <span className="hidden sm:inline">{t('rotation')}</span>
+                          ) : (
+                            entry.player.pos
+                          )}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+              <div className="min-w-0">
+                <h4 className="text-xs font-semibold text-slate-700 mb-2">{t('Real {season}', { season: realSeasonText })}</h4>
+                {realList}
+              </div>
+            </div>
+            {comparison.rows.some((r) => r.player && !r.onRoster) && onJumpToTeamTrades && (
+              <button
+                type="button"
+                onClick={() => onJumpToTeamTrades(teamId)}
+                className="mt-4 inline-flex items-center gap-1.5 min-h-9 text-xs font-semibold text-red-700 hover:text-red-800 cursor-pointer"
+              >
+                <ArrowLeftRight className="w-3.5 h-3.5" />
+                {t('Check this team’s pending trades')}
+              </button>
+            )}
+          </>
+        ) : (
+          realList
+        )}
+      </div>
+    </div>
+  );
+}
