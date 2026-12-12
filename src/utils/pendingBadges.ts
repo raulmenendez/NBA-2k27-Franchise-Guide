@@ -1,0 +1,40 @@
+import { ERA, HISTORICAL_RETIREMENTS, HISTORICAL_SIGNINGS, HISTORICAL_TRADES } from '../data/era';
+import { areSigningsReady } from '../data/eras';
+import { LeagueLedgerState } from '../types/nba';
+import type { ActiveTab } from '../components/TopBar';
+
+/** A nav badge: a count of moves still to decide, or just a dot. */
+export type NavBadge = { count: number } | { dot: true };
+export type NavBadges = Partial<Record<ActiveTab, NavBadge>>;
+
+const undecided = (status: string | undefined) => !status || status === 'pending';
+
+/**
+ * What is still to do in the active season, per section: historical moves you have neither
+ * executed nor skipped, and a dot on Rosters while the league is not 100% real.
+ * Free Agents is a pool, not a to-do list, so it never gets a badge.
+ */
+export function computeNavBadges(state: LeagueLedgerState, realityPct: number | null): NavBadges {
+  const season = state.activeSeason;
+  const trades = HISTORICAL_TRADES.filter((tr) => tr.season === season && undecided(state.decisions[tr.id])).length;
+  const signings = areSigningsReady(ERA, season)
+    ? HISTORICAL_SIGNINGS.filter((sg) => sg.season === season && undecided(state.signingDecisions?.[sg.id])).length
+    : 0;
+  const retirements = HISTORICAL_RETIREMENTS.filter(
+    (r) => r.season === season && undecided(state.retirementDecisions?.[r.id])
+  ).length;
+
+  const out: NavBadges = {};
+  if (trades) out.queue = { count: trades };
+  if (signings) out.signings = { count: signings };
+  if (retirements) out.retirements = { count: retirements };
+  if (realityPct !== null && realityPct < 100) out.rosters = { dot: true };
+  return out;
+}
+
+/** Spoken text for screen readers, e.g. "6 pending". */
+export function badgeLabel(badge: NavBadge | undefined, t: (s: string, v?: Record<string, string | number>) => string) {
+  if (!badge) return '';
+  if ('dot' in badge) return t('Not 100% real yet');
+  return badge.count === 1 ? t('1 pending') : t('{n} pending', { n: badge.count });
+}

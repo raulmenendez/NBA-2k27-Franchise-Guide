@@ -1,6 +1,6 @@
 import { ArrowLeftRight, BookOpen, Check, LayoutGrid, List, Lock, MoreHorizontal, Plus, RotateCcw, Trash2, UserMinus, UserX, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ERA, FREE_AGENT_ID, PLAYERS_DATABASE, TEAM_MAP, TEAMS } from '../data/era';
+import { ERA, FREE_AGENT_ID, TEAM_MAP, TEAMS } from '../data/era';
 import { Division, LeagueLedgerState, Player, RetiredPlayerEntry, Team } from '../types/nba';
 import { computeLeagueRosters, isTeamActiveInSeason, teamAlignment } from '../utils/rosterEngine';
 import { TeamCrest } from './TeamCrest';
@@ -9,10 +9,11 @@ import { PlayerNameWithHonor } from './HonorBadge';
 import { PlayerActionSheet } from './PlayerActionSheet';
 import { useTeamLook } from '../teamLook';
 import { usePrefs } from '../i18n/PreferencesContext';
-import { buildNameIndex, compareTeam, realSeasonFor, RETIRED_LOCATION, TeamComparison, useRealRosters } from '../utils/realRosters';
+import { realSeasonFor } from '../utils/realRosters';
 import { RealityMeter, RealMatchChip, RealRecord, RealTeamCardBody, RealTeamPanel } from './RealRosterPanels';
 import { GapHandlers, RealityGapsSheet, TeamGapsNote } from './RealityGaps';
-import { findRealityGaps, midSeasonDepartures, RealityGap } from '../utils/realityGaps';
+import { RealityGap } from '../utils/realityGaps';
+import { useLeagueReality } from '../hooks/useLeagueReality';
 
 interface LeagueRostersViewProps {
   state: LeagueLedgerState;
@@ -115,38 +116,9 @@ export function LeagueRostersView({
     rosterViewMode === 'baseline-2k27' ? baselineRosters : liveRosters;
 
   // Real-life NBA rosters for the active season (loaded on demand) and the comparison with your league
-  const realData = useRealRosters(ERA.id);
   const realSeason = realSeasonFor(state.activeSeason);
   const realSeasonText = seasonShort(realSeason);
-  const realTeams = realData?.seasons[realSeason];
-  const realComparisons = useMemo(() => {
-    const out: Record<string, TeamComparison> = {};
-    if (!realTeams) return out;
-    const index = buildNameIndex([...PLAYERS_DATABASE, ...(state.customPlayers ?? [])]);
-    const locations: Record<string, string> = {};
-    for (const snap of Object.values(liveRosters)) {
-      for (const r of snap.retiredPlayers) locations[r.player.id] = RETIRED_LOCATION;
-    }
-    for (const [teamId, snap] of Object.entries(liveRosters)) {
-      for (const e of snap.activePlayers) locations[e.player.id] = teamId;
-    }
-    const departures = midSeasonDepartures(state, liveRosters);
-    for (const [teamId, snap] of Object.entries(liveRosters)) {
-      const real = realTeams[teamId];
-      if (!real) continue;
-      out[teamId] = compareTeam(
-        real,
-        new Set(snap.activePlayers.map((e) => e.player.id)),
-        index,
-        locations,
-        departures[teamId]
-      );
-    }
-    return out;
-  }, [realTeams, liveRosters, state]);
-
-  // What keeps your league from 100% real, and what already counts because it left mid-season
-  const realityGaps = useMemo(() => findRealityGaps(state, realComparisons), [state, realComparisons]);
+  const { realTeams, realComparisons, realityGaps, leagueReality } = useLeagueReality(state, liveRosters);
   const gapsByTeam = useMemo(() => {
     const out: Record<string, RealityGap[]> = {};
     for (const g of realityGaps) (out[g.teamId] ??= []).push(g);
@@ -162,25 +134,6 @@ export function LeagueRostersView({
   const [gapsOpen, setGapsOpen] = useState(false);
   const gapHandlers: GapHandlers = { onJumpToTeamTrades, onJumpToTeamSignings, onBringToRealTeam };
 
-  // League-wide closeness to the real season (only players the app tracks count)
-  const leagueReality = useMemo(() => {
-    const all = Object.values(realComparisons);
-    const starters = all.reduce((n, c) => n + c.startersOnRoster, 0);
-    const startersOf = all.reduce((n, c) => n + c.startersTracked, 0);
-    const rotation = all.reduce((n, c) => n + c.rotationOnRoster, 0);
-    const rotationOf = all.reduce((n, c) => n + c.rotationTracked, 0);
-    if (!startersOf) return null;
-    return {
-      starters,
-      startersOf,
-      rotation,
-      rotationOf,
-      // Rotation already includes the starters, so starters weigh double and bench moves still count
-      // Floor: 100% only when every tracked player matches
-      pct: Math.floor(((starters + rotation) / (startersOf + rotationOf)) * 100),
-      pending: realityGaps.length,
-    };
-  }, [realComparisons, realityGaps]);
   const selectedSnapshot = activeRosters[selectedTeamId] ?? activeRosters['CHI'];
 
   const visibleTeams = useMemo(

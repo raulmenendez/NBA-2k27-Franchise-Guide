@@ -1,5 +1,5 @@
 import { TeamLookProvider } from './teamLook';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { BackToTop } from './components/BackToTop';
 import {
   buildSeedFromHistoricalTrade,
@@ -34,7 +34,9 @@ import {
   SeasonId,
   TradeDecisionStatus,
 } from './types/nba';
-import { resolvePlayer } from './utils/rosterEngine';
+import { computeLeagueRosters, resolvePlayer } from './utils/rosterEngine';
+import { useLeagueReality } from './hooks/useLeagueReality';
+import { computeNavBadges } from './utils/pendingBadges';
 
 function defaultState(): LeagueLedgerState {
   return {
@@ -122,6 +124,12 @@ export default function App() {
   const [installBannerDismissed, setInstallBannerDismissed] = useState(false);
   const { isInstallable, isInstalled, isIOS } = usePWAInstall();
   const { t, formatDate } = usePrefs();
+
+  // What is still to do this season, shown as badges on the navigation
+  const liveRosters = useMemo(() => computeLeagueRosters(state, 'live'), [state]);
+  const { leagueReality } = useLeagueReality(state, liveRosters);
+  const realityPct = leagueReality?.pct ?? null;
+  const navBadges = useMemo(() => computeNavBadges(state, realityPct), [state, realityPct]);
 
   useEffect(() => {
     try {
@@ -461,6 +469,7 @@ export default function App() {
       <TopBar
         activeTab={activeTab}
         onSelectTab={setActiveTab}
+        badges={navBadges}
         onOpenCustomTrade={handleOpenBlankCustomTrade}
         mobileMenuOpen={mobileMenuOpen}
         onToggleMobileMenu={() => setMobileMenuOpen((prev) => !prev)}
@@ -605,7 +614,7 @@ export default function App() {
       </div>
 
       {/* Mobile Fixed Thumb-Zone Navigation */}
-      <MobileBottomNav activeTab={activeTab} onSelectTab={setActiveTab} />
+      <MobileBottomNav activeTab={activeTab} onSelectTab={setActiveTab} badges={navBadges} />
 
       {/* Custom Trade Modal */}
       <CustomTradeModal
