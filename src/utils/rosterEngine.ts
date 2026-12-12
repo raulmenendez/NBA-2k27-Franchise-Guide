@@ -18,6 +18,7 @@ import {
   RosterPlayerEntry,
   SeasonId,
   TeamRosterSnapshot,
+  Team,
 } from '../types/nba';
 
 // Season order for the active era (recomputed per call: the era can change at runtime).
@@ -35,6 +36,12 @@ export function isTeamActiveInSeason(teamId: string, activeSeason: SeasonId): bo
   if (!team) return false;
   if (!team.expansionSeason) return true;
   return isSeasonIncluded(team.expansionSeason, activeSeason);
+}
+
+/** Conference and division a team played in that season (after a realignment, if any). */
+export function teamAlignment(team: Team, season: SeasonId): { conference: Team['conference']; division: Team['division'] } {
+  if (team.realignment && isSeasonIncluded(team.realignment.from, season)) return team.realignment;
+  return { conference: team.conference, division: team.division };
 }
 
 export function resolvePlayer(playerId: string, customPlayers?: Player[]): Player | undefined {

@@ -14,6 +14,10 @@ interface IdentityChange {
   secondary: string;
   city?: string;
   name?: string;
+  /** Short code shown on the crest when it differs from the team id (VAN → MEM). */
+  abbr?: string;
+  /** Only in the read-only real-NBA view: a move the player decides on in their own league (e.g. Seattle → OKC). */
+  realOnly?: boolean;
 }
 
 const IDENTITY_CHANGES: IdentityChange[] = [
@@ -39,10 +43,20 @@ const IDENTITY_CHANGES: IdentityChange[] = [
   { teamId: 'DET', from: '2001-02', primary: '#C8102E', secondary: '#1D42BA' }, // back to red & blue
   { teamId: 'DAL', from: '2001-02', primary: '#00538C', secondary: '#B8C4CA' }, // blue & silver
   { teamId: 'SEA', from: '2001-02', primary: '#00653A', secondary: '#FFC200' }, // green & gold again
+  { teamId: 'VAN', from: '2001-02', primary: '#5D76A9', secondary: '#12173F', city: 'Memphis', abbr: 'MEM' }, // Vancouver → Memphis
+
+  // ---- Kobe Era (2003–2010) ----
+  // Hurricane Katrina: the Hornets played in Oklahoma City for two seasons
+  { teamId: 'NOH', from: '2005-06', primary: '#00778B', secondary: '#C8A970', city: 'New Orleans/Oklahoma City' },
+  { teamId: 'NOH', from: '2007-08', primary: '#00778B', secondary: '#C8A970', city: 'New Orleans' },
+  // Seattle → Oklahoma City (2008). In your league it only happens if you allow it, so only the real view shows it
+  { teamId: 'SEA', from: '2008-09', primary: '#007AC1', secondary: '#EF3B24', city: 'Oklahoma City', name: 'Thunder', abbr: 'OKC', realOnly: true },
 ];
 
 export interface TeamLook {
   id: string;
+  /** Code shown on the crest (usually the id). */
+  abbr: string;
   city: string;
   name: string;
   primary: string;
@@ -203,8 +217,9 @@ export async function importLogosFromZip(
 
 interface TeamLookValue {
   season?: SeasonId;
-  getLook: (teamId: string, atSeason?: SeasonId) => TeamLook | null;
-  fullName: (teamId: string) => string;
+  /** `real`: as the team was known in the real NBA that season (moves you may not have made yet). */
+  getLook: (teamId: string, atSeason?: SeasonId, real?: boolean) => TeamLook | null;
+  fullName: (teamId: string, real?: boolean) => string;
   hasCustomLogo: (teamId: string) => boolean;
   setLogo: (teamId: string, dataUrl: string) => boolean;
   clearLogo: (teamId: string) => void;
@@ -219,26 +234,26 @@ function seasonIndex(season: SeasonId) {
   return SEASONS.findIndex((s) => s.id === season);
 }
 
-export function resolveIdentity(teamId: string, season: SeasonId) {
+export function resolveIdentity(teamId: string, season: SeasonId, real = false) {
   const team = TEAM_MAP[teamId];
   if (!team) return null;
   const current = seasonIndex(season);
-  let look = { primary: team.primaryColor, secondary: team.secondaryColor, city: team.city, name: team.name };
+  let look = { primary: team.primaryColor, secondary: team.secondaryColor, city: team.city, name: team.name, abbr: team.id };
   if (current < 0) return look;
   let best = -1;
   for (const c of IDENTITY_CHANGES) {
-    if (c.teamId !== teamId) continue;
+    if (c.teamId !== teamId || (c.realOnly && !real)) continue;
     const idx = seasonIndex(c.from);
     if (idx < 0 || idx > current || idx < best) continue;
     best = idx;
-    look = { primary: c.primary, secondary: c.secondary, city: c.city ?? team.city, name: c.name ?? team.name };
+    look = { primary: c.primary, secondary: c.secondary, city: c.city ?? team.city, name: c.name ?? team.name, abbr: c.abbr ?? team.id };
   }
   return look;
 }
 
 /** "City Name" as the team was known in a given season of the active era. */
-export function teamFullName(teamId: string, season: SeasonId): string {
-  const look = resolveIdentity(teamId, season);
+export function teamFullName(teamId: string, season: SeasonId, real = false): string {
+  const look = resolveIdentity(teamId, season, real);
   return look ? `${look.city} ${look.name}` : teamId;
 }
 
@@ -247,8 +262,8 @@ export function TeamLookProvider({ season, children }: { season: SeasonId; child
   const prefix = `${ERA.id}:`;
 
   const getLook = useCallback(
-    (teamId: string, atSeason?: SeasonId): TeamLook | null => {
-      const identity = resolveIdentity(teamId, atSeason ?? season);
+    (teamId: string, atSeason?: SeasonId, real?: boolean): TeamLook | null => {
+      const identity = resolveIdentity(teamId, atSeason ?? season, real);
       if (!identity) return null;
       return { id: teamId, ...identity, logo: logos[prefix + teamId] };
     },
@@ -259,7 +274,7 @@ export function TeamLookProvider({ season, children }: { season: SeasonId; child
     () => ({
       season,
       getLook,
-      fullName: (teamId) => teamFullName(teamId, season),
+      fullName: (teamId, real) => teamFullName(teamId, season, real),
       hasCustomLogo: (teamId) => Boolean(logos[prefix + teamId]),
       setLogo: (teamId, dataUrl) => {
         const next = { ...logos, [prefix + teamId]: dataUrl };
@@ -298,7 +313,7 @@ export function useTeamLook(): TeamLookValue {
     getLook: (teamId) => {
       const team = TEAM_MAP[teamId];
       return team
-        ? { id: teamId, city: team.city, name: team.name, primary: team.primaryColor, secondary: team.secondaryColor }
+        ? { id: teamId, abbr: teamId, city: team.city, name: team.name, primary: team.primaryColor, secondary: team.secondaryColor }
         : null;
     },
     fullName: (teamId) => {

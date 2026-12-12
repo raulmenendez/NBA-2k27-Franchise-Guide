@@ -92,4 +92,18 @@ export const KOBE_TEAMS: Team[] = [
   { id: 'CHA', city: 'Charlotte', name: 'Bobcats', conference: 'East', division: 'Central', primaryColor: '#E35205', secondaryColor: '#0C2340', expansionSeason: '2004-05' },
 ];
 
+// 2004-05 realignment: three divisions per conference (New Orleans moves to the West)
+const REALIGNMENT_2004: Record<string, [Team['conference'], Team['division']]> = {
+  BOS: ['East', 'Atlantic'], NJN: ['East', 'Atlantic'], NYK: ['East', 'Atlantic'], PHI: ['East', 'Atlantic'], TOR: ['East', 'Atlantic'],
+  CHI: ['East', 'Central'], CLE: ['East', 'Central'], DET: ['East', 'Central'], IND: ['East', 'Central'], MIL: ['East', 'Central'],
+  ATL: ['East', 'Southeast'], CHA: ['East', 'Southeast'], MIA: ['East', 'Southeast'], ORL: ['East', 'Southeast'], WAS: ['East', 'Southeast'],
+  DEN: ['West', 'Northwest'], MIN: ['West', 'Northwest'], POR: ['West', 'Northwest'], SEA: ['West', 'Northwest'], UTA: ['West', 'Northwest'],
+  GSW: ['West', 'Pacific'], LAC: ['West', 'Pacific'], LAL: ['West', 'Pacific'], PHX: ['West', 'Pacific'], SAC: ['West', 'Pacific'],
+  DAL: ['West', 'Southwest'], HOU: ['West', 'Southwest'], MEM: ['West', 'Southwest'], NOH: ['West', 'Southwest'], SAS: ['West', 'Southwest'],
+};
+for (const team of KOBE_TEAMS) {
+  const [conference, division] = REALIGNMENT_2004[team.id];
+  team.realignment = { from: '2004-05', conference, division };
+}
+
 export const KOBE_TEAM_MAP: Record<string, Team> = Object.fromEntries(KOBE_TEAMS.map((t) => [t.id, t]));

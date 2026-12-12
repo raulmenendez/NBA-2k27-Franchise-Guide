@@ -10,7 +10,8 @@ import { isTeamActiveInSeason } from '../utils/rosterEngine';
 interface TeamFilter {
   value: string; // team id or 'ALL'
   onChange: (teamId: string) => void;
-  season: SeasonId;
+  /** Only teams that exist that season; leave out to list every team of the era (whole-era scope). */
+  season?: SeasonId;
 }
 
 /**
@@ -20,7 +21,7 @@ interface TeamFilter {
 export function TeamFilterChip({ value, onChange, season }: TeamFilter) {
   const { t } = usePrefs();
   const { fullName } = useTeamLook();
-  const teams = TEAMS.filter((tm) => isTeamActiveInSeason(tm.id, season)).sort((a, b) =>
+  const teams = TEAMS.filter((tm) => !season || tm.id === value || isTeamActiveInSeason(tm.id, season)).sort((a, b) =>
     a.city.localeCompare(b.city)
   );
   const active = value !== 'ALL';

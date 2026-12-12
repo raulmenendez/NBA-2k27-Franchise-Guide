@@ -82,7 +82,7 @@ export function SigningQueueView({
       </div>
 
       <FilterBar
-        teamFilter={{ value: selectedTeamFilter, onChange: onSelectTeamFilter, season: state.activeSeason }}
+        teamFilter={{ value: selectedTeamFilter, onChange: onSelectTeamFilter, season: scope === 'season' ? state.activeSeason : undefined }}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         searchPlaceholder={t('Search player or team...')}
