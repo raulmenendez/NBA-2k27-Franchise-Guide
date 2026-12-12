@@ -1,10 +1,34 @@
 import { ArrowLeftRight, History, ClipboardList, Compass, PenLine, UserMinus, UserPlus, Users } from 'lucide-react';
 import { usePrefs } from '../i18n/PreferencesContext';
 import { ActiveTab, NAV_ITEMS } from './TopBar';
+import { badgeLabel, NavBadge, NavBadges } from '../utils/pendingBadges';
 
 interface MobileBottomNavProps {
   activeTab: ActiveTab;
   onSelectTab: (tab: ActiveTab) => void;
+  /** Still to do in the active season, per section */
+  badges?: NavBadges;
+}
+
+/** Red count or amber dot on the icon's top-right corner, cut out from the bar. */
+function IconBadge({ badge }: { badge?: NavBadge }) {
+  if (!badge) return null;
+  if ('dot' in badge) {
+    return (
+      <span
+        aria-hidden="true"
+        className="absolute -top-0.5 -right-1 w-[9px] h-[9px] rounded-full bg-[#f59e0b] ring-2 ring-white"
+      />
+    );
+  }
+  return (
+    <span
+      aria-hidden="true"
+      className="absolute -top-2 left-3 min-w-[17px] h-[17px] px-1 rounded-full bg-[#dc2626] text-[#fff] text-[10.5px] font-bold leading-[17px] text-center tabular-nums ring-2 ring-white"
+    >
+      {badge.count > 99 ? '99+' : badge.count}
+    </span>
+  );
 }
 
 const ICONS: Record<ActiveTab, typeof ArrowLeftRight> = {
@@ -18,7 +42,7 @@ const ICONS: Record<ActiveTab, typeof ArrowLeftRight> = {
   history: History,
 };
 
-export function MobileBottomNav({ activeTab, onSelectTab }: MobileBottomNavProps) {
+export function MobileBottomNav({ activeTab, onSelectTab, badges = {} }: MobileBottomNavProps) {
   const { t, lang } = usePrefs();
   return (
     <nav
@@ -29,6 +53,7 @@ export function MobileBottomNav({ activeTab, onSelectTab }: MobileBottomNavProps
         {NAV_ITEMS.filter((item) => item.id !== 'timeline' && item.id !== 'log' && item.id !== 'history').map(({ id, short, shortEs }) => {
           const Icon = ICONS[id];
           const isActive = activeTab === id;
+          const badge = badges[id];
           return (
             <button
               key={id}
@@ -45,7 +70,10 @@ export function MobileBottomNav({ activeTab, onSelectTab }: MobileBottomNavProps
                   aria-hidden="true"
                 />
               )}
-              <Icon className="w-5 h-5 shrink-0" strokeWidth={isActive ? 2.25 : 1.75} />
+              <span className="relative inline-flex">
+                <Icon className="w-5 h-5 shrink-0" strokeWidth={isActive ? 2.25 : 1.75} />
+                <IconBadge badge={badge} />
+              </span>
               <span
                 className={`text-[11px] leading-none mt-1 whitespace-nowrap ${
                   isActive ? 'font-semibold' : 'font-medium'
@@ -53,6 +81,7 @@ export function MobileBottomNav({ activeTab, onSelectTab }: MobileBottomNavProps
               >
                 {lang === 'es' ? shortEs : short}
               </span>
+              {badge && <span className="sr-only">, {badgeLabel(badge, t)}</span>}
             </button>
           );
         })}

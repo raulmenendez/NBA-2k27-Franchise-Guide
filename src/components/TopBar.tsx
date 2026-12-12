@@ -4,12 +4,15 @@ import { usePrefs } from '../i18n/PreferencesContext';
 import { LeagueLedgerState, SeasonId } from '../types/nba';
 import { SeasonPill } from './SeasonSwitcher';
 import { BackupActions, BackupActionsProps } from './BackupActions';
+import { badgeLabel, NavBadges } from '../utils/pendingBadges';
 
 export type ActiveTab = 'queue' | 'signings' | 'retirements' | 'rosters' | 'freeAgents' | 'log' | 'timeline' | 'history';
 
 interface TopBarProps extends Omit<BackupActionsProps, 'onDone'> {
   activeTab: ActiveTab;
   onSelectTab: (tab: ActiveTab) => void;
+  /** Still to do in the active season, per section */
+  badges?: NavBadges;
   onOpenCustomTrade: () => void;
   mobileMenuOpen: boolean;
   onToggleMobileMenu: () => void;
@@ -194,6 +197,7 @@ function SettingsMenu(backup: Omit<BackupActionsProps, 'onDone'>) {
 export function TopBar({
   activeTab,
   onSelectTab,
+  badges = {},
   onOpenCustomTrade,
   mobileMenuOpen,
   onToggleMobileMenu,
@@ -246,6 +250,7 @@ export function TopBar({
         <nav className="hidden lg:flex items-center gap-4 xl:gap-6 h-full" aria-label={t('Primary sections')}>
           {NAV_ITEMS.map((item) => {
             const isActive = activeTab === item.id;
+            const badge = badges[item.id];
             return (
               <button
                 key={item.id}
@@ -256,8 +261,22 @@ export function TopBar({
                   isActive ? 'text-brand-cream' : 'text-brand-cream/60 hover:text-brand-cream'
                 }`}
               >
-                <span className="xl:hidden">{lang === 'es' ? item.shortEs : item.short}</span>
-                <span className="hidden xl:inline">{t(item.label)}</span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="xl:hidden">{lang === 'es' ? item.shortEs : item.short}</span>
+                  <span className="hidden xl:inline">{t(item.label)}</span>
+                  {badge &&
+                    ('dot' in badge ? (
+                      <span aria-hidden="true" className="w-[7px] h-[7px] rounded-full bg-[#f59e0b]" />
+                    ) : (
+                      <span
+                        aria-hidden="true"
+                        className="min-w-[18px] h-[18px] px-[5px] rounded-full bg-[#dc2626] text-[#fff] text-[11px] font-bold leading-[18px] text-center tabular-nums"
+                      >
+                        {badge.count > 99 ? '99+' : badge.count}
+                      </span>
+                    ))}
+                  {badge && <span className="sr-only">, {badgeLabel(badge, t)}</span>}
+                </span>
                 {isActive && (
                   <span
                     className="absolute left-0 right-0 bottom-0 h-[3px] rounded-t bg-brand-orange"

@@ -612,5 +612,6 @@ export const ES: Record<string, string> = {
   "left mid-season, counts": "se fue a mitad de temporada, cuenta",
   "1 pending": "1 pendiente",
   "{n} pending": "{n} pendientes",
+  "Not 100% real yet": "Aún no es 100% real",
   "Moved {player} from {from} to {to}.": "{player} pasa de {from} a {to}.",
 };
