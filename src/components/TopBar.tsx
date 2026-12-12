@@ -1,6 +1,8 @@
-import { AArrowUp, Menu, Moon, Plus, Sun, X } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { AArrowUp, Menu, Moon, Plus, Settings, Sun, X } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePrefs } from '../i18n/PreferencesContext';
+import { LeagueLedgerState, SeasonId } from '../types/nba';
+import { SeasonPill } from './SeasonSwitcher';
 
 export type ActiveTab = 'queue' | 'signings' | 'retirements' | 'rosters' | 'freeAgents' | 'log' | 'timeline';
 
@@ -10,6 +12,8 @@ interface TopBarProps {
   onOpenCustomTrade: () => void;
   mobileMenuOpen: boolean;
   onToggleMobileMenu: () => void;
+  state: LeagueLedgerState;
+  onSelectSeason: (season: SeasonId) => void;
 }
 
 export const NAV_ITEMS: { id: ActiveTab; label: string; short: string; shortEs: string }[] = [
@@ -130,12 +134,67 @@ export function TextSizeToggle({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
   );
 }
 
+/** Language, text size and theme grouped behind one icon (tablet and up). */
+function SettingsMenu() {
+  const { t } = usePrefs();
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('pointerdown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  return (
+    <div ref={wrapRef} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-haspopup="true"
+        aria-label={t('Settings')}
+        title={t('Settings')}
+        className="inline-flex items-center justify-center w-10 h-10 rounded-md text-brand-cream/80 hover:text-brand-cream hover:bg-brand-cream/10 cursor-pointer focus-visible:outline-2 focus-visible:outline-brand-orange"
+      >
+        <Settings className="w-5 h-5" />
+      </button>
+      {open && (
+        <div className="absolute right-0 top-full mt-2 z-50 w-56 rounded-xl bg-white border border-slate-200 shadow-xl p-3 space-y-3 text-slate-900">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-slate-500">{t('Language')}</span>
+            <LanguageToggle tone="light" />
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-slate-500">{t('Text size')}</span>
+            <TextSizeToggle tone="light" />
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-slate-500">{t('Theme')}</span>
+            <ThemeToggle tone="light" />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function TopBar({
   activeTab,
   onSelectTab,
   onOpenCustomTrade,
   mobileMenuOpen,
   onToggleMobileMenu,
+  state,
+  onSelectSeason,
 }: TopBarProps) {
   const { t, lang } = usePrefs();
   const iconUrl = `${import.meta.env.BASE_URL}icon.svg`;
@@ -149,7 +208,7 @@ export function TopBar({
             type="button"
             onClick={onToggleMobileMenu}
             className="lg:hidden inline-flex items-center justify-center w-11 h-11 -ml-1 rounded-md text-brand-cream/80 hover:text-brand-cream hover:bg-brand-cream/10 focus-visible:outline-2 focus-visible:outline-brand-orange cursor-pointer"
-            aria-label={mobileMenuOpen ? t('Close season sidebar') : t('Open season sidebar')}
+            aria-label={mobileMenuOpen ? t('Close menu') : t('Open menu')}
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -162,7 +221,7 @@ export function TopBar({
             className="flex items-center gap-2.5 min-w-0"
           >
             <img src={iconUrl} alt="" className="w-8 h-8 lg:w-9 lg:h-9 rounded-lg shrink-0" />
-            <span className="min-w-0 leading-none">
+            <span className="hidden sm:block min-w-0 leading-none">
               <span className="block font-condensed text-[11px] font-semibold tracking-[0.18em] uppercase text-brand-orange">
                 NBA 2K Eras
               </span>
@@ -171,6 +230,9 @@ export function TopBar({
               </span>
             </span>
           </a>
+          <div className="lg:hidden min-w-0 ml-1 sm:ml-3">
+            <SeasonPill state={state} onSelectSeason={onSelectSeason} />
+          </div>
         </div>
 
         {/* Primary navigation (desktop) */}
@@ -202,19 +264,17 @@ export function TopBar({
 
         {/* Preferences + primary action */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <div className="hidden sm:flex items-center gap-1.5">
-            <LanguageToggle />
-            <TextSizeToggle />
-            <ThemeToggle />
+          <div className="hidden sm:block">
+            <SettingsMenu />
           </div>
           <button
             type="button"
             onClick={onOpenCustomTrade}
             aria-label={t('Custom Trade')}
-            className="inline-flex items-center justify-center gap-2 w-11 h-11 sm:w-auto sm:h-10 sm:px-4 lg:w-10 lg:px-0 xl:w-auto xl:px-4 rounded-md bg-brand-orange hover:brightness-110 text-brand-navy text-sm font-semibold transition whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-cream cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 w-11 h-11 sm:h-10 md:w-auto md:px-4 lg:w-10 lg:px-0 xl:w-auto xl:px-4 rounded-md bg-brand-orange hover:brightness-110 text-brand-navy text-sm font-semibold transition whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-cream cursor-pointer"
           >
             <Plus className="w-5 h-5 sm:w-4 sm:h-4 shrink-0" strokeWidth={2.5} />
-            <span className="hidden sm:inline lg:hidden xl:inline">{t('Custom Trade')}</span>
+            <span className="hidden md:inline lg:hidden xl:inline">{t('Custom Trade')}</span>
           </button>
         </div>
       </div>
