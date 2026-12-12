@@ -526,5 +526,7 @@ export const ES: Record<string, string> = {
   "Check this team’s pending trades": "Ver los traspasos de este equipo",
   "retired": "retirado",
   "free agent": "agente libre",
+  "Your league vs real NBA {season}": "Tu liga frente a la NBA real {season}",
+  "{n}/{of} real starters in place": "{n}/{of} titulares reales en su equipo",
   "Real starters elsewhere:": "Titulares reales en otro sitio:",
 };

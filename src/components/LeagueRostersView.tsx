@@ -1,5 +1,5 @@
 import { ArrowLeftRight, BookOpen, Check, LayoutGrid, List, Lock, MoreHorizontal, Plus, RotateCcw, Trash2, UserMinus, UserX, X } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ERA, FREE_AGENT_ID, PLAYERS_DATABASE, TEAM_MAP, TEAMS } from '../data/era';
 import { Division, LeagueLedgerState, Player, RetiredPlayerEntry } from '../types/nba';
 import { computeLeagueRosters, isTeamActiveInSeason } from '../utils/rosterEngine';
@@ -10,7 +10,7 @@ import { PlayerActionSheet } from './PlayerActionSheet';
 import { useTeamLook } from '../teamLook';
 import { usePrefs } from '../i18n/PreferencesContext';
 import { buildNameIndex, compareTeam, realSeasonFor, RETIRED_LOCATION, TeamComparison, useRealRosters } from '../utils/realRosters';
-import { RealMatchChip, RealRecord, RealTeamCardBody, RealTeamPanel } from './RealRosterPanels';
+import { RealityMeter, RealMatchChip, RealRecord, RealTeamCardBody, RealTeamPanel } from './RealRosterPanels';
 
 interface LeagueRostersViewProps {
   state: LeagueLedgerState;
@@ -54,8 +54,16 @@ export function LeagueRostersView({
     initialTeamId && initialTeamId !== 'ALL' ? initialTeamId : 'CHI'
   );
   const [rosterViewMode, setRosterViewMode] = useState<'baseline-2k27' | 'live' | 'real'>(
-    'baseline-2k27'
+    // Past the starting season, open on the real roster of the season you're in
+    state.activeSeason === ERA.startSeason ? 'baseline-2k27' : 'real'
   );
+  // Moving through the season switcher jumps to that season's real rosters
+  const lastSeason = useRef(state.activeSeason);
+  useEffect(() => {
+    if (lastSeason.current === state.activeSeason) return;
+    lastSeason.current = state.activeSeason;
+    setRosterViewMode('real');
+  }, [state.activeSeason]);
   const [layoutMode, setLayoutMode] = useState<'all-teams' | 'single-team'>(
     'all-teams'
   );
@@ -106,6 +114,17 @@ export function LeagueRostersView({
     }
     return out;
   }, [realTeams, liveRosters, state.customPlayers]);
+
+  // League-wide closeness to the real season (only players the app tracks count)
+  const leagueReality = useMemo(() => {
+    const all = Object.values(realComparisons);
+    const starters = all.reduce((n, c) => n + c.startersOnRoster, 0);
+    const startersOf = all.reduce((n, c) => n + c.startersTracked, 0);
+    const rotation = all.reduce((n, c) => n + c.rotationOnRoster, 0);
+    const rotationOf = all.reduce((n, c) => n + c.rotationTracked, 0);
+    if (!startersOf) return null;
+    return { starters, startersOf, rotation, rotationOf, pct: Math.round((starters / startersOf) * 100) };
+  }, [realComparisons]);
   const selectedSnapshot = activeRosters[selectedTeamId] ?? activeRosters['CHI'];
 
   const visibleTeams = useMemo(
@@ -185,21 +204,21 @@ export function LeagueRostersView({
             <button type="button" onClick={() => setRosterViewMode('baseline-2k27')}
               aria-pressed={rosterViewMode === 'baseline-2k27'}
               title={t('2K27 Start ({start})', { start: ERA.startLabel })}
-              className={`inline-flex items-center justify-center gap-1 px-2 sm:px-2.5 h-8 text-xs font-medium rounded transition-colors whitespace-nowrap cursor-pointer ${rosterViewMode === 'baseline-2k27' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}>
-              <Lock className="w-3 h-3" />
+              className={`inline-flex items-center justify-center gap-1 px-2 max-[359px]:px-1.5 sm:px-2.5 h-8 text-xs font-medium rounded transition-colors whitespace-nowrap cursor-pointer ${rosterViewMode === 'baseline-2k27' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}>
+              <Lock className="w-3 h-3 max-[359px]:hidden" />
               <span className="sm:hidden">{t('2K27 Start')}</span>
               <span className="hidden sm:inline">{t('2K27 Start ({start})', { start: ERA.startLabel })}</span>
             </button>
             <button type="button" onClick={() => setRosterViewMode('live')}
               aria-pressed={rosterViewMode === 'live'}
-              className={`px-2 sm:px-2.5 h-8 text-xs font-medium rounded transition-colors whitespace-nowrap cursor-pointer ${rosterViewMode === 'live' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}>
+              className={`px-2 max-[359px]:px-1.5 sm:px-2.5 h-8 text-xs font-medium rounded transition-colors whitespace-nowrap cursor-pointer ${rosterViewMode === 'live' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}>
               {t('Live Simulated')}
             </button>
             <button type="button" onClick={() => setRosterViewMode('real')}
               aria-pressed={rosterViewMode === 'real'}
               title={t('Real {season}', { season: realSeasonText })}
-              className={`inline-flex items-center justify-center gap-1 px-2 sm:px-2.5 h-8 text-xs font-medium rounded transition-colors whitespace-nowrap cursor-pointer ${rosterViewMode === 'real' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}>
-              <BookOpen className="w-3 h-3" />
+              className={`inline-flex items-center justify-center gap-1 px-2 max-[359px]:px-1.5 sm:px-2.5 h-8 text-xs font-medium rounded transition-colors whitespace-nowrap cursor-pointer ${rosterViewMode === 'real' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}>
+              <BookOpen className="w-3 h-3 max-[359px]:hidden" />
               <span className="sm:hidden">{t('Real')}</span>
               <span className="hidden sm:inline">{t('Real {season}', { season: realSeasonText })}</span>
             </button>
@@ -221,6 +240,10 @@ export function LeagueRostersView({
             ))}
           </div>
         </div>
+
+        {rosterViewMode !== 'baseline-2k27' && leagueReality && (
+          <RealityMeter {...leagueReality} seasonText={realSeasonText} />
+        )}
       </div>
 
       {/* ALL 27 TEAMS OVERVIEW GRID */}
