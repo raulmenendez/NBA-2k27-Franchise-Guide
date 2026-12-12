@@ -1,5 +1,6 @@
 /* Spanish (Spain) UI strings. Keys are the English source text. */
 export const ES: Record<string, string> = {
+  "Summer": "Verano",
   "Historical Timeline": "Cronología histórica",
   "Timeline": "Cronología",
   "Now": "Ahora",

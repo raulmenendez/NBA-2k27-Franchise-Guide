@@ -42,9 +42,9 @@ export function useRealRosters(era: EraId): RealEraData | null {
   return data;
 }
 
-/** The real season to compare against. The 1992 offseason looks ahead to 1992-93. */
+/** The real season to compare against (every app season maps to itself). */
 export function realSeasonFor(season: SeasonId): SeasonId {
-  return season === '1992-offseason' ? '1992-93' : season;
+  return season;
 }
 
 export const normalizeName = (name: string) =>
