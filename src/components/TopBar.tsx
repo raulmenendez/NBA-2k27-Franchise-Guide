@@ -3,10 +3,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePrefs } from '../i18n/PreferencesContext';
 import { LeagueLedgerState, SeasonId } from '../types/nba';
 import { SeasonPill } from './SeasonSwitcher';
+import { BackupActions, BackupActionsProps } from './BackupActions';
 
 export type ActiveTab = 'queue' | 'signings' | 'retirements' | 'rosters' | 'freeAgents' | 'log' | 'timeline';
 
-interface TopBarProps {
+interface TopBarProps extends Omit<BackupActionsProps, 'onDone'> {
   activeTab: ActiveTab;
   onSelectTab: (tab: ActiveTab) => void;
   onOpenCustomTrade: () => void;
@@ -135,7 +136,7 @@ export function TextSizeToggle({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
 }
 
 /** Language, text size and theme grouped behind one icon (tablet and up). */
-function SettingsMenu() {
+function SettingsMenu(backup: Omit<BackupActionsProps, 'onDone'>) {
   const { t } = usePrefs();
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -168,7 +169,7 @@ function SettingsMenu() {
         <Settings className="w-5 h-5" />
       </button>
       {open && (
-        <div className="absolute right-0 top-full mt-2 z-50 w-56 rounded-xl bg-white border border-slate-200 shadow-xl p-3 space-y-3 text-slate-900">
+        <div className="absolute right-0 top-full mt-2 z-50 w-64 max-h-[calc(100vh-80px)] overflow-y-auto rounded-xl bg-white border border-slate-200 shadow-xl p-3 space-y-3 text-slate-900">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold text-slate-500">{t('Language')}</span>
             <LanguageToggle tone="light" />
@@ -180,6 +181,9 @@ function SettingsMenu() {
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold text-slate-500">{t('Theme')}</span>
             <ThemeToggle tone="light" />
+          </div>
+          <div className="pt-3 border-t border-slate-200">
+            <BackupActions {...backup} onDone={() => setOpen(false)} />
           </div>
         </div>
       )}
@@ -195,6 +199,9 @@ export function TopBar({
   onToggleMobileMenu,
   state,
   onSelectSeason,
+  onExportJson,
+  onImportJson,
+  onResetLedger,
 }: TopBarProps) {
   const { t, lang } = usePrefs();
   const iconUrl = `${import.meta.env.BASE_URL}icon.svg`;
@@ -265,7 +272,7 @@ export function TopBar({
         {/* Preferences + primary action */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <div className="hidden sm:block">
-            <SettingsMenu />
+            <SettingsMenu onExportJson={onExportJson} onImportJson={onImportJson} onResetLedger={onResetLedger} />
           </div>
           <button
             type="button"

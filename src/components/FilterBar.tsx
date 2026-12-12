@@ -1,7 +1,75 @@
-import { Filter, Search, X } from 'lucide-react';
+import { ChevronDown, Filter, Search, Shield, X } from 'lucide-react';
 import { ReactNode, useState } from 'react';
 import { usePrefs } from '../i18n/PreferencesContext';
 import { useIsMobile } from '../hooks/useIsMobile';
+import { TEAMS } from '../data/era';
+import { useTeamLook } from '../teamLook';
+import { SeasonId } from '../types/nba';
+import { isTeamActiveInSeason } from '../utils/rosterEngine';
+
+interface TeamFilter {
+  value: string; // team id or 'ALL'
+  onChange: (teamId: string) => void;
+  season: SeasonId;
+}
+
+/**
+ * Franchise filter shown as a pill next to the search box. A native <select>
+ * sits invisibly on top, so phones get their own picker.
+ */
+export function TeamFilterChip({ value, onChange, season }: TeamFilter) {
+  const { t } = usePrefs();
+  const { fullName } = useTeamLook();
+  const teams = TEAMS.filter((tm) => isTeamActiveInSeason(tm.id, season)).sort((a, b) =>
+    a.city.localeCompare(b.city)
+  );
+  const active = value !== 'ALL';
+  return (
+    <div
+      className={`relative inline-flex items-center gap-1 sm:gap-1.5 h-10 pl-2.5 pr-2 rounded-md border shrink-0 text-sm font-medium transition-colors ${
+        active
+          ? 'border-red-700 bg-red-50 text-red-700'
+          : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+      }`}
+    >
+      <Shield className="w-4 h-4 shrink-0" />
+      <span className="whitespace-nowrap">
+        {active ? (
+          <span className="font-mono font-semibold">{value}</span>
+        ) : (
+          <>
+            <span className="hidden sm:inline">{t('Team')}: </span>
+            {t('All')}
+          </>
+        )}
+      </span>
+      <ChevronDown className={`w-3.5 h-3.5 shrink-0 opacity-70 ${active ? 'hidden sm:block' : ''}`} />
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        aria-label={t('Filter Franchise')}
+        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+      >
+        <option value="ALL">{t('All Franchises ({n})', { n: teams.length })}</option>
+        {teams.map((team) => (
+          <option key={team.id} value={team.id}>
+            {team.id} — {fullName(team.id)}
+          </option>
+        ))}
+      </select>
+      {active && (
+        <button
+          type="button"
+          onClick={() => onChange('ALL')}
+          aria-label={t('Clear Team ({team})', { team: value })}
+          className="relative z-10 -mr-1 ml-0.5 inline-flex items-center justify-center w-6 h-6 rounded hover:bg-red-100 cursor-pointer"
+        >
+          <X className="w-3.5 h-3.5" />
+        </button>
+      )}
+    </div>
+  );
+}
 
 interface FilterChip {
   label: string;
@@ -22,6 +90,8 @@ interface FilterBarProps {
   resultCount?: ReactNode;
   /** Hide the search input (for views that only need the filter toggle). */
   hideSearch?: boolean;
+  /** Franchise filter pill next to the search box. */
+  teamFilter?: TeamFilter;
 }
 
 /**
@@ -38,6 +108,7 @@ export function FilterBar({
   children,
   resultCount,
   hideSearch,
+  teamFilter,
 }: FilterBarProps) {
   const { t } = usePrefs();
   const isMobile = useIsMobile();
@@ -69,6 +140,8 @@ export function FilterBar({
             )}
           </div>
         )}
+
+        {teamFilter && <TeamFilterChip {...teamFilter} />}
 
         {/* Filter toggle — phone only */}
         {isMobile && (

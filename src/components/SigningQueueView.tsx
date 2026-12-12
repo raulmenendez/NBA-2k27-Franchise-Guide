@@ -1,4 +1,3 @@
-import { X } from 'lucide-react';
 import { FilterBar } from './FilterBar';
 import { useTeamLook } from '../teamLook';
 import { useMemo, useState } from 'react';
@@ -13,7 +12,7 @@ import { SigningCard } from './SigningCard';
 interface SigningQueueViewProps {
   state: LeagueLedgerState;
   selectedTeamFilter: string;
-  onClearTeamFilter: () => void;
+  onSelectTeamFilter: (teamId: string) => void;
   onSetSigningDecision: (signingId: string, status: TradeDecisionStatus) => void;
   onSignElsewhere: (playerId: string, teamId: string, basedOnSigningId: string) => void;
 }
@@ -21,7 +20,7 @@ interface SigningQueueViewProps {
 export function SigningQueueView({
   state,
   selectedTeamFilter,
-  onClearTeamFilter,
+  onSelectTeamFilter,
   onSetSigningDecision,
   onSignElsewhere,
 }: SigningQueueViewProps) {
@@ -80,19 +79,10 @@ export function SigningQueueView({
             {t('Real-life players who changed teams without a trade: free agency, waiver pickups and comebacks. Mark them signed to move them in your live rosters, or sign anyone yourself from the free-agent pool in League Rosters.')}
           </p>
         </div>
-        {selectedTeamFilter !== 'ALL' && (
-          <button
-            type="button"
-            onClick={onClearTeamFilter}
-            className="inline-flex items-center gap-1.5 px-3 py-2 min-h-11 sm:min-h-9 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 whitespace-nowrap cursor-pointer self-start"
-          >
-            <X className="w-3.5 h-3.5" />
-            <span>{t('Clear Team ({team})', { team: selectedTeamFilter })}</span>
-          </button>
-        )}
       </div>
 
       <FilterBar
+        teamFilter={{ value: selectedTeamFilter, onChange: onSelectTeamFilter, season: state.activeSeason }}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         searchPlaceholder={t('Search player or team...')}

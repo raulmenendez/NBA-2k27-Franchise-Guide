@@ -1,0 +1,69 @@
+import { Download, RotateCcw, Upload } from 'lucide-react';
+import { ChangeEvent, useRef } from 'react';
+import { ERA } from '../data/era';
+import { usePrefs } from '../i18n/PreferencesContext';
+import { PWAInstallButton } from './PWAInstallButton';
+
+export interface BackupActionsProps {
+  onExportJson: () => void;
+  onImportJson: (file: File) => void;
+  onResetLedger: () => void;
+  /** Called after any action, e.g. to close the menu that holds these buttons. */
+  onDone?: () => void;
+}
+
+/** Save note, app install, export/import of the ledger and reset to the 2K start. */
+export function BackupActions({ onExportJson, onImportJson, onResetLedger, onDone }: BackupActionsProps) {
+  const { t } = usePrefs();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      onImportJson(file);
+      e.target.value = '';
+      onDone?.();
+    }
+  };
+
+  const btn =
+    'inline-flex items-center justify-center gap-1.5 h-10 px-3 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 whitespace-nowrap cursor-pointer';
+
+  return (
+    <div className="space-y-2">
+      <div className="text-xs text-slate-500">
+        {t('2K {start} Base Rosters stay locked. Auto-saved offline.', { start: ERA.startLabel })}
+      </div>
+      <PWAInstallButton variant="full" />
+      <div className="grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            onExportJson();
+            onDone?.();
+          }}
+          className={btn}
+        >
+          <Download className="w-3.5 h-3.5" />
+          <span>{t('Export')}</span>
+        </button>
+        <button type="button" onClick={() => fileInputRef.current?.click()} className={btn}>
+          <Upload className="w-3.5 h-3.5" />
+          <span>{t('Import')}</span>
+        </button>
+        <input ref={fileInputRef} type="file" accept="application/json" onChange={handleFileChange} className="hidden" />
+      </div>
+      <button
+        type="button"
+        onClick={() => {
+          onResetLedger();
+          onDone?.();
+        }}
+        className={`${btn} w-full text-slate-600 hover:bg-red-50 hover:border-red-200 hover:text-red-700 transition-colors`}
+      >
+        <RotateCcw className="w-3.5 h-3.5" />
+        <span>{t('Reset to 2K Start')}</span>
+      </button>
+    </div>
+  );
+}
