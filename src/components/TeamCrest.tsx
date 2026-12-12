@@ -6,11 +6,13 @@ interface TeamCrestProps {
   size?: 'sm' | 'md' | 'lg';
   /** Show the team as it looked in this season (defaults to the simulated season). */
   season?: SeasonId;
+  /** As the real NBA knew the team that season (e.g. OKC from 2008-09). */
+  real?: boolean;
 }
 
-export function TeamCrest({ teamId, size = 'md', season }: TeamCrestProps) {
+export function TeamCrest({ teamId, size = 'md', season, real }: TeamCrestProps) {
   const { getLook } = useTeamLook();
-  const look = getLook(teamId, season);
+  const look = getLook(teamId, season, real);
   if (!look) return null;
 
   const dimensions =
@@ -45,7 +47,7 @@ export function TeamCrest({ teamId, size = 'md', season }: TeamCrestProps) {
       title={label}
       aria-label={label}
     >
-      {teamId}
+      {look.abbr}
     </span>
   );
 }

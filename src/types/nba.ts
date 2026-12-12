@@ -1,6 +1,6 @@
 export type Conference = 'East' | 'West';
 
-export type Division = 'Atlantic' | 'Central' | 'Midwest' | 'Pacific';
+export type Division = 'Atlantic' | 'Central' | 'Midwest' | 'Pacific' | 'Southeast' | 'Northwest' | 'Southwest';
 
 export type SeasonId =
   | '1991-92'
@@ -39,6 +39,8 @@ export interface Team {
   primaryColor: string;
   secondaryColor: string;
   expansionSeason?: SeasonId; // Present for 1995 expansion teams (TOR, VAN)
+  /** Conference/division from a league realignment onward (2004-05: six divisions). */
+  realignment?: { from: SeasonId; conference: Conference; division: Division };
 }
 
 export interface Player {
