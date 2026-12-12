@@ -1,5 +1,5 @@
 import { ArrowRight, FileText, Gauge, Layers, Printer, Sliders, UserMinus, Wrench } from 'lucide-react';
-import { ReactNode, useEffect, useState } from 'react';
+import { ReactNode, useEffect, useRef, useState } from 'react';
 import { SliderSetting } from '../data/gameplaySliders';
 import { SEASON_SLIDER_PROFILES } from '../data/era';
 import { HISTORICAL_RETIREMENTS } from '../data/era';
@@ -14,20 +14,117 @@ import { automationSettings, eraControlSettings, GAME_SPEED_TIP, SettingRow, Ton
 import { DossierModal, usePrintDossier } from './EraDossier';
 import { LogoImporter } from './LogoImporter';
 
-type EraSetupSection = 'all' | 'league' | 'sliders' | 'retirements' | 'roadmap';
+type EraSetupSection = 'league' | 'sliders' | 'retirements' | 'roadmap';
 
 interface TimelineViewProps {
   state: LeagueLedgerState;
   onJumpToSeasonQueue: (season: SeasonId) => void;
 }
 
-const SECTION_TABS: { id: EraSetupSection; label: string }[] = [
-  { id: 'all', label: 'All Sections' },
-  { id: 'league', label: '1. League & Drafts' },
-  { id: 'sliders', label: '2. Gameplay Sliders' },
-  { id: 'retirements', label: '3. Retirements' },
-  { id: 'roadmap', label: '4. Season Roadmap' },
+const SECTIONS: { id: EraSetupSection; num: string; Icon: typeof Wrench; label: string; short: string }[] = [
+  { id: 'league', num: '01', Icon: Wrench, label: 'League & Drafts', short: 'League' },
+  { id: 'sliders', num: '02', Icon: Sliders, label: 'Gameplay Sliders', short: 'Sliders' },
+  { id: 'retirements', num: '03', Icon: UserMinus, label: 'Retirements', short: 'Retirements' },
+  { id: 'roadmap', num: '04', Icon: Layers, label: 'Season Roadmap', short: 'Roadmap' },
 ];
+
+const sectionDomId = (id: EraSetupSection) => `era-setup-${id}`;
+
+function jumpTo(id: EraSetupSection) {
+  document.getElementById(sectionDomId(id))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/**
+ * Section shortcuts: a card index under the page header, plus a compact bar
+ * that sticks under the app header once the index scrolls away, highlighting
+ * the section on screen. Every section stays on the page; tapping just jumps.
+ */
+function SectionNav({ current }: { current: EraSetupSection | null }) {
+  const { t } = usePrefs();
+  const indexRef = useRef<HTMLElement>(null);
+  const [showBar, setShowBar] = useState(false);
+
+  useEffect(() => {
+    const el = indexRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setShowBar(!e.isIntersecting && e.boundingClientRect.top < 0));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  return (
+    <>
+      <nav ref={indexRef} aria-label={t('Jump to section')} className="grid grid-cols-2 lg:grid-cols-4 gap-2">
+        {SECTIONS.map(({ id, num, Icon, label }) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => jumpTo(id)}
+            className="group flex items-center gap-3 min-h-14 px-3 py-2.5 rounded-lg border border-slate-200 bg-white hover:border-slate-400 text-left cursor-pointer transition-colors"
+          >
+            <span className="inline-flex items-center justify-center w-9 h-9 rounded-md bg-red-50 text-red-700 shrink-0">
+              <Icon className="w-4.5 h-4.5" />
+            </span>
+            <span className="min-w-0">
+              <span className="block font-condensed text-sm font-bold text-red-700 leading-none">{num}</span>
+              <span className="block text-sm font-semibold text-slate-900 leading-tight mt-0.5">{t(label)}</span>
+            </span>
+          </button>
+        ))}
+      </nav>
+
+      <div
+        aria-hidden={!showBar}
+        className={`fixed left-0 right-0 top-[60px] lg:top-[68px] z-20 transition-all duration-200 ${
+          showBar ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-2 pointer-events-none'
+        }`}
+      >
+        <div className="bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+          <div className="max-w-[1440px] mx-auto px-2 sm:px-6 py-1.5 grid grid-cols-4 gap-1">
+            {SECTIONS.map(({ id, num, short }) => {
+              const active = current === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  tabIndex={showBar ? 0 : -1}
+                  aria-current={active ? 'true' : undefined}
+                  onClick={() => jumpTo(id)}
+                  className={`h-10 px-1 rounded-md text-[13px] font-medium whitespace-nowrap truncate cursor-pointer transition-colors ${
+                    active ? 'bg-brand-navy text-brand-cream dark:bg-brand-orange dark:text-brand-navy' : 'text-slate-600 hover:bg-slate-100'
+                  }`}
+                >
+                  <span className="font-condensed font-bold mr-1 opacity-80">{num}</span>
+                  {t(short)}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+/** Which section is under the sticky bars right now. */
+function useCurrentSection() {
+  const [current, setCurrent] = useState<EraSetupSection | null>(null);
+  useEffect(() => {
+    const onScroll = () => {
+      const line = window.innerWidth >= 1024 ? 220 : 200;
+      let found: EraSetupSection | null = null;
+      for (const { id } of SECTIONS) {
+        const el = document.getElementById(sectionDomId(id));
+        if (el && el.getBoundingClientRect().top <= line) found = id;
+      }
+      setCurrent(found);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  return current;
+}
 
 const TONE_CLASS: Record<Tone, string> = {
   off: 'text-red-700',
@@ -144,7 +241,7 @@ function SectionHeader({
 
 export function TimelineView({ state, onJumpToSeasonQueue }: TimelineViewProps) {
   const { t, seasonLabel, seasonShort, eraNote, tradeTitle } = usePrefs();
-  const [activeSection, setActiveSection] = useState<EraSetupSection>('all');
+  const currentSection = useCurrentSection();
   const [dossierOpen, setDossierOpen] = useState(false);
   const { print, portal: printPortal } = usePrintDossier();
 
@@ -164,8 +261,6 @@ export function TimelineView({ state, onJumpToSeasonQueue }: TimelineViewProps) 
     SEASON_SLIDER_PROFILES.find((p) => p.seasonId === selectedSliderSeason) ??
     SEASON_SLIDER_PROFILES[0];
 
-  const showSection = (section: Exclude<EraSetupSection, 'all'>) =>
-    activeSection === 'all' || activeSection === section;
 
   const categoryLabel = (c: SliderSetting['category']) => t(c);
   const controlSettings = eraControlSettings();
@@ -220,37 +315,12 @@ export function TimelineView({ state, onJumpToSeasonQueue }: TimelineViewProps) 
           </div>
         </div>
 
-        {/* Section filter */}
-        <div className="scroll-row overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
-          <div
-            className="inline-flex sm:flex-wrap gap-1 p-1 bg-slate-100 rounded-md"
-            role="tablist"
-            aria-label={t('Filter Era Setup sections')}
-          >
-            {SECTION_TABS.map((tab) => {
-              const isSelected = activeSection === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isSelected}
-                  onClick={() => setActiveSection(tab.id)}
-                  className={`px-3 py-1.5 min-h-10 sm:min-h-8 rounded text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
-                    isSelected ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  {t(tab.label)}
-                </button>
-              );
-            })}
-          </div>
-        </div>
+        <SectionNav current={currentSection} />
       </div>
 
       {/* 01 · LEAGUE SETUP & ANNUAL DRAFTS */}
-      {showSection('league') && (
-        <section className="space-y-3">
+      {(
+        <section id={sectionDomId('league')} className="space-y-3 scroll-mt-32 lg:scroll-mt-36">
           <SectionHeader
             num="01"
             Icon={Wrench}
@@ -338,8 +408,8 @@ export function TimelineView({ state, onJumpToSeasonQueue }: TimelineViewProps) 
       )}
 
       {/* 02 · GAMEPLAY & SIM SLIDERS */}
-      {showSection('sliders') && (
-        <section className="space-y-3">
+      {(
+        <section id={sectionDomId('sliders')} className="space-y-3 scroll-mt-32 lg:scroll-mt-36">
           <SectionHeader
             num="02"
             Icon={Sliders}
@@ -361,9 +431,9 @@ export function TimelineView({ state, onJumpToSeasonQueue }: TimelineViewProps) 
             </div>
 
             {/* Season selector */}
-            <div className="scroll-row overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
+            <div>
               <div
-                className="inline-flex sm:flex sm:flex-wrap gap-1.5 p-1 bg-slate-100 rounded-md"
+                className="grid grid-cols-4 sm:flex sm:flex-wrap gap-1.5 p-1 bg-slate-100 rounded-md"
                 role="tablist"
                 aria-label={t('Select season slider preset')}
               >
@@ -483,8 +553,8 @@ export function TimelineView({ state, onJumpToSeasonQueue }: TimelineViewProps) 
       )}
 
       {/* 03 · RETIREMENTS WORKFLOW */}
-      {showSection('retirements') && (
-        <section className="space-y-3">
+      {(
+        <section id={sectionDomId('retirements')} className="space-y-3 scroll-mt-32 lg:scroll-mt-36">
           <SectionHeader
             num="03"
             Icon={UserMinus}
@@ -520,8 +590,8 @@ export function TimelineView({ state, onJumpToSeasonQueue }: TimelineViewProps) 
       )}
 
       {/* 04 · SEASON ROADMAP */}
-      {showSection('roadmap') && (
-        <section className="space-y-3">
+      {(
+        <section id={sectionDomId('roadmap')} className="space-y-3 scroll-mt-32 lg:scroll-mt-36">
           <SectionHeader
             num="04"
             Icon={Layers}
