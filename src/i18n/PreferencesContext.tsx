@@ -21,6 +21,12 @@ interface Preferences {
   t: (text: string, vars?: Vars) => string;
   /** Format an ISO date (YYYY-MM-DD or full ISO) for the current language. */
   formatDate: (iso: string, style?: 'short' | 'long') => string;
+  /**
+   * Date of a historical move. When the source only knows the month or the season
+   * (displayDate "Jul 2006", "Late Feb 2006", "Summer 2005", "Fall 2006"), show that instead
+   * of the exact day used for sorting.
+   */
+  formatEventDate: (iso: string, displayDate?: string) => string;
   seasonLabel: (id: SeasonId) => string;
   seasonShort: (id: SeasonId) => string;
   eraNote: (id: SeasonId) => string;
@@ -147,6 +153,18 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       });
     };
 
+    const formatEventDate = (iso: string, displayDate?: string) => {
+      const label = displayDate?.trim() ?? '';
+      const season = label.match(/^(Summer|Fall) (\d{4})$/);
+      if (season) return t(season[1] === 'Summer' ? 'Summer {year}' : 'Fall {year}', { year: season[2] });
+      const month = label.match(/^(Late )?[A-Z][a-z]{2} \d{4}$/);
+      if (!month) return formatDate(iso);
+      const d = new Date(`${iso.slice(0, 10)}T12:00:00`);
+      if (Number.isNaN(d.getTime())) return label;
+      const monthYear = d.toLocaleDateString(locale, { month: 'short', year: 'numeric' });
+      return month[1] ? t('Late {month}', { month: monthYear }) : monthYear;
+    };
+
     const seasonMeta = (id: SeasonId) => SEASONS.find((s) => s.id === id);
 
     const seasonLabel = (id: SeasonId) => {
@@ -179,6 +197,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       setTheme,
       t,
       formatDate,
+      formatEventDate,
       seasonLabel,
       seasonShort,
       eraNote,

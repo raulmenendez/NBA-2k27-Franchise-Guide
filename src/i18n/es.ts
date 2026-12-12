@@ -1,5 +1,8 @@
 /* Spanish (Spain) UI strings. Keys are the English source text. */
 export const ES: Record<string, string> = {
+  "Summer {year}": "Verano {year}",
+  "Fall {year}": "Otoño {year}",
+  "Late {month}": "Finales de {month}",
   "Enter {era}": "Entrar en la {era}",
   "Tap the settings icon to set up that era in 2K.": "Toca el icono de ajustes para configurar esa era en 2K.",
   "1 move done": "1 movimiento hecho",

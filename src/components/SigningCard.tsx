@@ -60,7 +60,7 @@ export function SigningCard({
   onSetDecision,
   onSignElsewhere,
 }: SigningCardProps) {
-  const { t, formatDate, seasonShort, significance } = usePrefs();
+  const { t, formatEventDate, seasonShort, significance } = usePrefs();
   const isMobile = useIsMobile();
   const [open, setOpen] = useState(!isMobile);
   const [guideExpanded, setGuideExpanded] = useState(false);
@@ -105,7 +105,7 @@ export function SigningCard({
             <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${SIGNIFICANCE_STYLE[signing.significance]}`}>
               {significance(signing.significance)}
             </span>
-            <span className="font-mono tabular-nums font-medium text-slate-700">{formatDate(signing.date)}</span>
+            <span className="font-mono tabular-nums font-medium text-slate-700">{formatEventDate(signing.date, signing.displayDate)}</span>
             <span aria-hidden="true">·</span>
             <span className="font-mono tabular-nums">{seasonShort(signing.season)}</span>
             <span aria-hidden="true">·</span>
@@ -123,7 +123,7 @@ export function SigningCard({
           </h3>
           {player && (
             <span className="font-mono text-xs text-slate-500 tabular-nums">
-              {player.pos} · #{player.jersey}
+              {player.pos}{player.jersey ? ` · #${player.jersey}` : ''}
             </span>
           )}
         </div>

@@ -26,7 +26,7 @@ export function TransactionLogView({
   onRemoveRosterMove,
   onGoToQueue,
 }: TransactionLogViewProps) {
-  const { t, tier, formatDate, seasonShort, pick, tradeTitle, lang } = usePrefs();
+  const { t, tier, formatDate, formatEventDate, seasonShort, pick, tradeTitle, lang } = usePrefs();
   const single = (en: 'Executed' | 'Retired' | 'Skipped' | 'Signed' | 'Released') =>
     lang === 'es'
       ? { Executed: 'Ejecutado', Retired: 'Retirado', Skipped: 'Omitido', Signed: 'Fichado', Released: 'Cortado' }[en]
@@ -37,7 +37,7 @@ export function TransactionLogView({
     kind: 'historical' as const,
     id: tr.id,
     sortDate: tr.date,
-    displayDate: formatDate(tr.date),
+    displayDate: formatEventDate(tr.date, tr.displayDate),
     season: tr.season,
     title: tradeTitle(tr.title),
     teams: tr.teamsInvolved.join(' / '),
@@ -83,7 +83,7 @@ export function TransactionLogView({
       kind: 'historical-retirement' as const,
       id: r.id,
       sortDate: r.date,
-      displayDate: formatDate(r.date),
+      displayDate: formatEventDate(r.date, r.displayDate),
       season: r.season,
       title: t('{player} ({tier} retirement)', { player: player ? player.name : r.playerId, tier: tier(r.tier) }),
       teams: r.teamId,
@@ -116,7 +116,7 @@ export function TransactionLogView({
       kind: 'signing' as const,
       id: sg.id,
       sortDate: sg.date,
-      displayDate: formatDate(sg.date),
+      displayDate: formatEventDate(sg.date, sg.displayDate),
       season: sg.season,
       title: t('{player} signs with {team}', { player: player ? player.name : sg.playerId, team: sg.toTeamId }),
       teams: sg.fromTeamId ? `${sg.fromTeamId} → ${sg.toTeamId}` : sg.toTeamId,

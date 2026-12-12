@@ -317,7 +317,7 @@ export function CustomTradeModal({
                         </span>
                       </span>
                       <span className="font-mono text-xs text-slate-500 tabular-nums shrink-0 ml-2">
-                        {entry.player.pos} · #{entry.player.jersey}
+                        {entry.player.pos}{entry.player.jersey ? ` · #${entry.player.jersey}` : ''}
                       </span>
                     </label>
                   );
@@ -392,7 +392,7 @@ export function CustomTradeModal({
                         </span>
                       </span>
                       <span className="font-mono text-xs text-slate-500 tabular-nums shrink-0 ml-2">
-                        {entry.player.pos} · #{entry.player.jersey}
+                        {entry.player.pos}{entry.player.jersey ? ` · #${entry.player.jersey}` : ''}
                       </span>
                     </label>
                   );

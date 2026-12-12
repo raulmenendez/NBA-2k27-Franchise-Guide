@@ -163,8 +163,8 @@ const KOBE: EraDataset = {
     endLabel: '2009–10',
     storageKey: 'kobe-era-trade-ledger-v1',
     legacyStorageKeys: [],
-    readySeasons: ['2003-04', '2004-05'],
-    signingsReadySeasons: ['2003-04', '2004-05'],
+    readySeasons: ['2003-04', '2004-05', '2005-06', '2006-07'],
+    signingsReadySeasons: ['2003-04', '2004-05', '2005-06', '2006-07'],
     rosters: {
       kicker: 'NBA 2K Kobe Era Start · Official 2003–04 Rosters (29 Teams)',
       title: '2K Kobe Era Starting Rosters',

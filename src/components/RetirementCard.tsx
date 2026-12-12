@@ -37,7 +37,7 @@ export function RetirementCard({
   const isMobile = useIsMobile();
   const [open, setOpen] = useState(!isMobile);
   const [guideExpanded, setGuideExpanded] = useState(false);
-  const { t, tier, formatDate, seasonShort } = usePrefs();
+  const { t, tier, formatEventDate, seasonShort } = usePrefs();
 
   const player = resolvePlayer(retirement.playerId, customPlayers);
   const historicalTeam = TEAM_MAP[retirement.teamId];
@@ -90,7 +90,7 @@ export function RetirementCard({
               {tier(retirement.tier)}
             </span>
             <span className="font-mono tabular-nums font-medium text-slate-700">
-              {formatDate(retirement.date)}
+              {formatEventDate(retirement.date, retirement.displayDate)}
             </span>
             <span aria-hidden="true">·</span>
             <span className="font-mono tabular-nums">{seasonShort(retirement.season)}</span>
@@ -114,7 +114,7 @@ export function RetirementCard({
               </h3>
               {player && (
                 <span className="font-mono text-xs text-slate-500 tabular-nums">
-                  {player.pos} · #{player.jersey}
+                  {player.pos}{player.jersey ? ` · #${player.jersey}` : ''}
                 </span>
               )}
             </div>
