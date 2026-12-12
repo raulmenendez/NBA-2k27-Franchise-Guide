@@ -8,16 +8,10 @@ export const SEASONS: { id: SeasonId; label: string; shortLabel: string; eraNote
     eraNote: 'NBA 2K Jordan Era Opening Night (Nov 1991): Bird on Boston, Magic on LAL, Barkley on Philly; Bulls chase repeat through Hopson/Hansen, Bailey/Corbin, and deadline deals.',
   },
   {
-    id: '1992-offseason',
-    label: '1992 Offseason',
-    shortLabel: '92 Off',
-    eraNote: 'Summer 1992 overhaul: Barkley to PHX, Mark Jackson 3-team deal, Blackman to NYK, Blaylock to ATL, Salley to MIA.',
-  },
-  {
     id: '1992-93',
     label: '1992–93 Season',
     shortLabel: '1992–93',
-    eraNote: 'Bulls chase first three-peat; Sam Perkins to Seattle at the deadline.',
+    eraNote: 'Summer 1992 overhaul (Barkley to PHX, Mark Jackson 3-team deal, Blackman to NYK, Blaylock to ATL, Salley to MIA); Bulls chase first three-peat; Sam Perkins to Seattle at the deadline.',
   },
   {
     id: '1993-94',

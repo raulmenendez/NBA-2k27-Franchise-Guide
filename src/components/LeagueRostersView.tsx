@@ -1,8 +1,8 @@
 import { ArrowLeftRight, BookOpen, Check, LayoutGrid, List, Lock, MoreHorizontal, Plus, RotateCcw, Trash2, UserMinus, UserX, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ERA, FREE_AGENT_ID, PLAYERS_DATABASE, TEAM_MAP, TEAMS } from '../data/era';
-import { Division, LeagueLedgerState, Player, RetiredPlayerEntry } from '../types/nba';
-import { computeLeagueRosters, isTeamActiveInSeason } from '../utils/rosterEngine';
+import { Division, LeagueLedgerState, Player, RetiredPlayerEntry, Team } from '../types/nba';
+import { computeLeagueRosters, isTeamActiveInSeason, teamAlignment } from '../utils/rosterEngine';
 import { TeamCrest } from './TeamCrest';
 import { CrestEditor } from './CrestEditor';
 import { PlayerNameWithHonor } from './HonorBadge';
@@ -28,11 +28,20 @@ interface LeagueRostersViewProps {
   onRestoreRetiredPlayer: (entry: RetiredPlayerEntry) => void;
 }
 
-const DIVISIONS: { division: Division; conference: 'East' | 'West' }[] = [
+const DIVISIONS_4: { division: Division; conference: 'East' | 'West' }[] = [
   { division: 'Atlantic', conference: 'East' },
   { division: 'Central', conference: 'East' },
   { division: 'Midwest', conference: 'West' },
   { division: 'Pacific', conference: 'West' },
+];
+// From the 2004-05 realignment on
+const DIVISIONS_6: { division: Division; conference: 'East' | 'West' }[] = [
+  { division: 'Atlantic', conference: 'East' },
+  { division: 'Central', conference: 'East' },
+  { division: 'Southeast', conference: 'East' },
+  { division: 'Northwest', conference: 'West' },
+  { division: 'Pacific', conference: 'West' },
+  { division: 'Southwest', conference: 'West' },
 ];
 
 export function LeagueRostersView({
@@ -54,7 +63,7 @@ export function LeagueRostersView({
     lang === 'es' ? (c === 'East' ? 'Conferencia Este' : 'Conferencia Oeste') : `${c}ern Conference`;
   const divLabel = (d: Division) =>
     lang === 'es'
-      ? `División ${({ Atlantic: 'Atlántico', Central: 'Central', Midwest: 'Medio Oeste', Pacific: 'Pacífico' } as const)[d]}`
+      ? `División ${({ Atlantic: 'Atlántico', Central: 'Central', Midwest: 'Medio Oeste', Pacific: 'Pacífico', Southeast: 'Sureste', Northwest: 'Noroeste', Southwest: 'Suroeste' } as const)[d]}`
       : `${d} Division`;
   const [selectedTeamId, setSelectedTeamId] = useState<string>(
     initialTeamId && initialTeamId !== 'ALL' ? initialTeamId : 'CHI'
@@ -63,6 +72,14 @@ export function LeagueRostersView({
     // Always open on your live league, which shows the % vs the real NBA (2K Start and Real are reference)
     'live'
   );
+  // Real view names teams as the real NBA did (e.g. Oklahoma City from 2008-09)
+  const isReal = rosterViewMode === 'real';
+  // Divisions as they were that season (2K Start keeps the opening-season layout)
+  const alignSeason = rosterViewMode === 'baseline-2k27' ? ERA.startSeason : state.activeSeason;
+  const divisionOf = (tm: Team) => teamAlignment(tm, alignSeason).division;
+  const DIVISIONS = TEAMS.some((tm) => tm.realignment && teamAlignment(tm, alignSeason) === tm.realignment)
+    ? DIVISIONS_6
+    : DIVISIONS_4;
   // Moving through the season switcher goes back to your live league
   const lastSeason = useRef(state.activeSeason);
   useEffect(() => {
@@ -289,7 +306,7 @@ export function LeagueRostersView({
       {layoutMode === 'all-teams' ? (
         <div className="space-y-8">
           {DIVISIONS.map(({ division, conference }) => {
-            const divTeams = visibleTeams.filter((tm) => tm.division === division);
+            const divTeams = visibleTeams.filter((tm) => divisionOf(tm) === division);
             return (
               <section key={division} className="space-y-3">
                 <div className="flex items-baseline justify-between border-b border-slate-200 pb-2">
@@ -320,16 +337,16 @@ export function LeagueRostersView({
                       <article
                         key={team.id}
                         className={`bg-white border rounded-xl p-4 sm:p-5 flex flex-col justify-between ${teamGaps.length ? 'border-amber-700/70 ring-1 ring-amber-700/70' : 'border-slate-200'}`}
-                        style={{ borderTop: `4px solid ${getLook(team.id)?.primary ?? team.primaryColor}` }}
+                        style={{ borderTop: `4px solid ${getLook(team.id, undefined, isReal)?.primary ?? team.primaryColor}` }}
                       >
                         <div>
                           {/* Team Header */}
                           <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-100">
                             <div className="flex items-center gap-2.5 min-w-0">
-                              <TeamCrest teamId={team.id} size="md" />
+                              <TeamCrest teamId={team.id} size="md" real={isReal} />
                               <div className="min-w-0">
                                 <h3 className="font-display text-sm font-bold text-slate-900 truncate">
-                                  {fullName(team.id)}
+                                  {fullName(team.id, isReal)}
                                 </h3>
                                 <div className="text-[11px] text-slate-500 font-mono tabular-nums">
                                   {rosterViewMode === 'real' ? (
@@ -442,10 +459,10 @@ export function LeagueRostersView({
               {DIVISIONS.map(({ division, conference }) => (
                 <optgroup key={division} label={`${confLabel(conference)} · ${divLabel(division)}`}>
                   {visibleTeams
-                    .filter((tm) => tm.division === division)
+                    .filter((tm) => divisionOf(tm) === division)
                     .map((tm) => (
                       <option key={tm.id} value={tm.id}>
-                        {fullName(tm.id)}
+                        {fullName(tm.id, isReal)}
                       </option>
                     ))}
                 </optgroup>
@@ -455,10 +472,10 @@ export function LeagueRostersView({
 
           {/* Single-Team Selector Matrix (tablet & desktop) */}
           <div className="hidden sm:block bg-white border border-slate-200 rounded-lg p-5">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className={`grid grid-cols-1 sm:grid-cols-2 ${DIVISIONS.length > 4 ? 'lg:grid-cols-3' : 'lg:grid-cols-4'} gap-6`}>
               {DIVISIONS.map(({ division, conference }) => {
                 const divTeams = visibleTeams.filter(
-                  (tm) => tm.division === division
+                  (tm) => divisionOf(tm) === division
                 );
                 return (
                   <div key={division}>
@@ -493,9 +510,9 @@ export function LeagueRostersView({
                             }`}
                           >
                             <span className="flex items-center gap-2 min-w-0">
-                              <TeamCrest teamId={team.id} size="sm" />
+                              <TeamCrest teamId={team.id} size="sm" real={isReal} />
                               <span className="truncate">
-                                {fullName(team.id)}
+                                {fullName(team.id, isReal)}
                               </span>
                             </span>
                             {acquiredCount > 0 && (
@@ -533,16 +550,16 @@ export function LeagueRostersView({
             <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
               <div className="p-5 sm:p-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-center gap-3.5">
-                  <TeamCrest teamId={selectedSnapshot.team.id} size="lg" />
+                  <TeamCrest teamId={selectedSnapshot.team.id} size="lg" real={isReal} />
                   <div>
                     <h2 className="font-display text-xl font-bold text-slate-900">
-                      {getLook(selectedSnapshot.team.id)?.city ?? selectedSnapshot.team.city}{' '}
-                      {getLook(selectedSnapshot.team.id)?.name ?? selectedSnapshot.team.name}
+                      {getLook(selectedSnapshot.team.id, undefined, isReal)?.city ?? selectedSnapshot.team.city}{' '}
+                      {getLook(selectedSnapshot.team.id, undefined, isReal)?.name ?? selectedSnapshot.team.name}
                     </h2>
                     <div className="text-xs text-slate-500 flex flex-wrap items-center gap-x-2 mt-0.5">
-                      <span>{confLabel(selectedSnapshot.team.conference)}</span>
+                      <span>{confLabel(teamAlignment(selectedSnapshot.team, alignSeason).conference)}</span>
                       <span aria-hidden="true">·</span>
-                      <span>{divLabel(selectedSnapshot.team.division)}</span>
+                      <span>{divLabel(divisionOf(selectedSnapshot.team))}</span>
                       <span aria-hidden="true">·</span>
                       <span className="font-mono tabular-nums">
                         {t('{n} tracked players', { n: selectedSnapshot.activePlayers.length })}

@@ -39,7 +39,7 @@ export const HISTORICAL_RETIREMENTS: HistoricalRetirement[] = [
     playerId: 'larry-bird',
     date: '1992-08-18',
     displayDate: 'Aug 18, 1992',
-    season: '1992-offseason',
+    season: '1992-93',
     teamId: 'BOS',
     tier: 'Legend',
     summary:

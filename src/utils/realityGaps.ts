@@ -1,11 +1,10 @@
 import { FREE_AGENT_ID, HISTORICAL_SIGNINGS, HISTORICAL_TRADES } from '../data/era';
 import { LeagueLedgerState, SeasonId, TeamRosterSnapshot } from '../types/nba';
-import { realSeasonFor, RealRowComparison, RETIRED_LOCATION, TeamComparison } from './realRosters';
+import { RealRowComparison, RETIRED_LOCATION, TeamComparison } from './realRosters';
 
 /**
  * Players each team moved out (or retired) in this season's moves you already made (historical or your own).
  * The real season totals still list them with that team, so they count as done there.
- * The 1992 offseason compares with the next season, so it has no mid-season moves.
  */
 export function midSeasonDepartures(
   state: LeagueLedgerState,
@@ -13,7 +12,6 @@ export function midSeasonDepartures(
 ): Record<string, Set<string>> {
   const season = state.activeSeason;
   const out: Record<string, Set<string>> = {};
-  if (realSeasonFor(season) !== season) return out;
   const titles = new Set<string>([
     ...HISTORICAL_TRADES.filter((t) => t.season === season && state.decisions[t.id] === 'executed').map((t) => t.title),
     ...HISTORICAL_SIGNINGS.filter((s) => s.season === season && state.signingDecisions?.[s.id] === 'executed').map((s) => s.id),

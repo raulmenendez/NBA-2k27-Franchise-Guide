@@ -132,7 +132,7 @@ export function RetirementQueueView({
 
       {/* Filter & Search */}
       <FilterBar
-        teamFilter={{ value: selectedTeamFilter, onChange: onSelectTeamFilter, season: state.activeSeason }}
+        teamFilter={{ value: selectedTeamFilter, onChange: onSelectTeamFilter, season: scope === 'season' ? state.activeSeason : undefined }}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         searchPlaceholder={t('Search player, team, or retirement note...')}

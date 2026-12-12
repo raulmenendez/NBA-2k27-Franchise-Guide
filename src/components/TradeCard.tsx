@@ -1,6 +1,7 @@
 import { resolveIdentity, teamFullName } from '../teamLook';
 import {
   ArrowLeftRight,
+  Sun,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
@@ -51,6 +52,12 @@ const SIGNIFICANCE_STYLE: Record<TradeSignificance, string> = {
   Notable: 'bg-slate-100 text-slate-700',
 };
 
+/** June–September: offseason moves made before the season tips off. */
+function isSummerDate(date: string) {
+  const month = Number(date.slice(5, 7));
+  return month >= 6 && month <= 9;
+}
+
 export function TradeCard({ trade, status, onSetDecision, onCustomizeTrade }: TradeCardProps) {
   const { t, formatDate, seasonShort, significance, pick, tradeTitle } = usePrefs();
   const isMobile = useIsMobile();
@@ -92,11 +99,11 @@ export function TradeCard({ trade, status, onSetDecision, onCustomizeTrade }: Tr
             </span>
             <span aria-hidden="true">·</span>
             <span className="font-mono tabular-nums">{seasonShort(trade.season)}</span>
-            {trade.preTipoff1992 && (
-              <>
-                <span aria-hidden="true">·</span>
-                <span>{t('Pre-Opening Night 1992')}</span>
-              </>
+            {isSummerDate(trade.date) && (
+              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-700/20 text-[10px] font-bold uppercase tracking-wider">
+                <Sun className="w-3 h-3" aria-hidden="true" />
+                {t('Summer')}
+              </span>
             )}
           </div>
 
