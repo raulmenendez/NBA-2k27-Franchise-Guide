@@ -1,10 +1,12 @@
-import { ArrowLeftRight, LayoutGrid, List, Lock, Plus, RotateCcw, Trash2, UserMinus, UserX, X } from 'lucide-react';
+import { ArrowLeftRight, LayoutGrid, List, Lock, MoreHorizontal, Plus, RotateCcw, Trash2, UserMinus, UserX, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { ERA, FREE_AGENT_ID, TEAM_MAP, TEAMS } from '../data/era';
 import { Division, LeagueLedgerState, Player, RetiredPlayerEntry } from '../types/nba';
 import { computeLeagueRosters, isTeamActiveInSeason } from '../utils/rosterEngine';
 import { TeamCrest } from './TeamCrest';
 import { CrestEditor } from './CrestEditor';
+import { PlayerNameWithHonor } from './HonorBadge';
+import { PlayerActionSheet } from './PlayerActionSheet';
 import { useTeamLook } from '../teamLook';
 import { usePrefs } from '../i18n/PreferencesContext';
 
@@ -63,6 +65,8 @@ export function LeagueRostersView({
   const [newJersey, setNewJersey] = useState('0');
   const [newRoleNote, setNewRoleNote] = useState('');
   const [newIsStarter, setNewIsStarter] = useState(false);
+  // Phone-only action sheet that replaces the row's three action buttons
+  const [actionSheetPlayer, setActionSheetPlayer] = useState<Player | null>(null);
   const [formError, setFormError] = useState('');
 
   const liveRosters = useMemo(
@@ -436,8 +440,8 @@ export function LeagueRostersView({
                 <table className="w-full text-left border-collapse">
                   <thead>
                     <tr className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-semibold text-slate-500 tracking-wide">
-                      <th className="py-2.5 pl-5 pr-3 w-14">{t('No.')}</th>
-                      <th className="py-2.5 px-3">{t('Player')}</th>
+                      <th className="py-2.5 pl-4 sm:pl-5 pr-2 sm:pr-3 w-14">{t('No.')}</th>
+                      <th className="py-2.5 px-2 sm:px-3">{t('Player')}</th>
                       <th className="py-2.5 px-3 w-16">{t('Pos')}</th>
                       <th className="py-2.5 px-3 w-24 hidden sm:table-cell">{t('Unit')}</th>
                       <th className="py-2.5 px-3 hidden md:table-cell">{t('Origin')}</th>
@@ -454,11 +458,11 @@ export function LeagueRostersView({
                           key={entry.player.id}
                           className="hover:bg-slate-50/80 transition-colors h-11"
                         >
-                          <td className="py-2 pl-5 pr-3 font-mono text-xs text-slate-500 tabular-nums">
+                          <td className="py-2 pl-4 sm:pl-5 pr-2 sm:pr-3 font-mono text-xs text-slate-500 tabular-nums">
                             #{entry.player.jersey}
                           </td>
-                          <td className="py-2 px-3 font-medium text-slate-900">
-                            {entry.player.name}
+                          <td className="py-2 px-2 sm:px-3 font-medium text-slate-900 whitespace-nowrap sm:whitespace-normal">
+                            <PlayerNameWithHonor player={entry.player} />
                           </td>
                           <td className="py-2 px-3 font-mono text-xs text-slate-600">
                             {entry.player.pos}
@@ -508,7 +512,21 @@ export function LeagueRostersView({
                             )}
                           </td>
                           <td className="py-2 pl-1 sm:pl-3 pr-2 sm:pr-5 text-right">
-                            <div className="inline-flex items-center justify-end gap-0.5 sm:gap-3">
+                            {(rosterViewMode === 'live' || isCustomAdded) ? (
+                              <button
+                                type="button"
+                                onClick={() => setActionSheetPlayer(entry.player)}
+                                aria-label={t('Actions for {player}', { player: entry.player.name })}
+                                className="sm:hidden inline-flex items-center justify-center min-w-11 min-h-11 -mr-1 text-slate-600 hover:text-slate-900 cursor-pointer"
+                              >
+                                <MoreHorizontal className="w-5 h-5" />
+                              </button>
+                            ) : (
+                              <span className="sm:hidden inline-flex items-center justify-center min-w-11 text-slate-400" title={t('Locked')}>
+                                <Lock className="w-3.5 h-3.5" aria-label={t('Locked')} />
+                              </span>
+                            )}
+                            <div className="hidden sm:inline-flex items-center justify-end gap-3">
                               {isCustomAdded && (
                                 <button
                                   type="button"
@@ -806,6 +824,19 @@ export function LeagueRostersView({
             </form>
           </div>
         </div>
+      )}
+
+      {actionSheetPlayer && (
+        <PlayerActionSheet
+          player={actionSheetPlayer}
+          canTrade={rosterViewMode === 'live'}
+          canRemoveCustom={customPlayerIds.has(actionSheetPlayer.id)}
+          onClose={() => setActionSheetPlayer(null)}
+          onTrade={() => onInitiateTradeForPlayer(selectedSnapshot.team.id, actionSheetPlayer.id)}
+          onRetire={() => onManualRetirePlayer(actionSheetPlayer.id, selectedSnapshot.team.id)}
+          onRelease={() => onReleasePlayer(actionSheetPlayer.id, selectedSnapshot.team.id)}
+          onRemoveCustom={() => onRemoveCustomPlayer(actionSheetPlayer.id)}
+        />
       )}
     </div>
   );
