@@ -1,7 +1,6 @@
-import { ArrowLeftRight, LayoutGrid, List, Lock, Plus, RotateCcw, Trash2, UserMinus, UserPlus, UserX, X } from 'lucide-react';
+import { ArrowLeftRight, LayoutGrid, List, Lock, Plus, RotateCcw, Trash2, UserMinus, UserX, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { ERA, FREE_AGENT_ID, TEAM_MAP, TEAMS } from '../data/era';
-import { FreeAgentPool } from './FreeAgentPool';
 import { Division, LeagueLedgerState, Player, RetiredPlayerEntry } from '../types/nba';
 import { computeLeagueRosters, isTeamActiveInSeason } from '../utils/rosterEngine';
 import { TeamCrest } from './TeamCrest';
@@ -18,7 +17,6 @@ interface LeagueRostersViewProps {
   onRemoveCustomPlayer: (playerId: string) => void;
   onManualRetirePlayer: (playerId: string, teamId: string) => void;
   onReleasePlayer: (playerId: string, teamId: string) => void;
-  onSignFreeAgent: (playerId: string, teamId: string) => void;
   onRestoreRetiredPlayer: (entry: RetiredPlayerEntry) => void;
 }
 
@@ -38,7 +36,6 @@ export function LeagueRostersView({
   onRemoveCustomPlayer,
   onManualRetirePlayer,
   onReleasePlayer,
-  onSignFreeAgent,
   onRestoreRetiredPlayer,
 }: LeagueRostersViewProps) {
   const { t, seasonLabel, pick, lang } = usePrefs();
@@ -55,7 +52,7 @@ export function LeagueRostersView({
   const [rosterViewMode, setRosterViewMode] = useState<'baseline-2k27' | 'live'>(
     'baseline-2k27'
   );
-  const [layoutMode, setLayoutMode] = useState<'all-teams' | 'single-team' | 'free-agents'>(
+  const [layoutMode, setLayoutMode] = useState<'all-teams' | 'single-team'>(
     'all-teams'
   );
 
@@ -167,10 +164,9 @@ export function LeagueRostersView({
             {([
               { mode: 'all-teams', Icon: LayoutGrid, label: t('All Teams') },
               { mode: 'single-team', Icon: List, label: t('Team Detail') },
-              { mode: 'free-agents', Icon: UserPlus, label: t('Free Agents') },
             ] as const).map(({ mode, Icon, label }) => (
               <button key={mode} type="button"
-                onClick={() => { setLayoutMode(mode); if (mode === 'free-agents') setRosterViewMode('live'); }}
+                onClick={() => setLayoutMode(mode)}
                 aria-pressed={layoutMode === mode}
                 aria-label={label}
                 title={label}
@@ -184,9 +180,7 @@ export function LeagueRostersView({
       </div>
 
       {/* ALL 27 TEAMS OVERVIEW GRID */}
-      {layoutMode === 'free-agents' ? (
-        <FreeAgentPool state={state} onSignFreeAgent={onSignFreeAgent} />
-      ) : layoutMode === 'all-teams' ? (
+      {layoutMode === 'all-teams' ? (
         <div className="space-y-8">
           {DIVISIONS.map(({ division, conference }) => {
             const divTeams = visibleTeams.filter((tm) => tm.division === division);
