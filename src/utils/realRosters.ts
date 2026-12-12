@@ -87,6 +87,8 @@ export interface RealRowComparison {
   isStarter: boolean;
   player?: Player; // undefined = not tracked by the app
   onRoster: boolean;
+  /** Played for this team this season and left in a mid-season move you already made: counts as done. */
+  leftMidSeason: boolean;
   liveTeamId?: string; // team in your league, RETIRED_LOCATION, or undefined (free agent)
 }
 
@@ -104,7 +106,9 @@ export function compareTeam(
   real: RealTeamSeason,
   liveRosterIds: Set<string>,
   index: NameIndex,
-  locations: Record<string, string>
+  locations: Record<string, string>,
+  /** Ids of players this team moved out in mid-season moves you already made. */
+  leftMidSeasonIds: Set<string> = new Set()
 ): TeamComparison {
   const liveMatches = new Map<string, RealMatch>();
   const rows = real.players.map((row, i) => {
@@ -117,16 +121,18 @@ export function compareTeam(
       isStarter,
       player,
       onRoster,
+      leftMidSeason: !!player && !onRoster && leftMidSeasonIds.has(player.id),
       liveTeamId: player && !onRoster ? locations[player.id] : undefined,
     };
   });
+  const done = (r: RealRowComparison) => r.onRoster || r.leftMidSeason;
   const starters = rows.filter((r) => r.isStarter && r.player);
   const all = rows.filter((r) => r.player);
   return {
     rows,
-    startersOnRoster: starters.filter((r) => r.onRoster).length,
+    startersOnRoster: starters.filter(done).length,
     startersTracked: starters.length,
-    rotationOnRoster: all.filter((r) => r.onRoster).length,
+    rotationOnRoster: all.filter(done).length,
     rotationTracked: all.length,
     liveMatches,
   };

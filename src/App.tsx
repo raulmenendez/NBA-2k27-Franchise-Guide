@@ -397,6 +397,27 @@ export default function App() {
     setToastMessage(t('Signed {player} with {team}.', { player: playerName, team: teamId }));
   };
 
+  // One tap from "What's missing": release from his current team (if any) and sign with his real team.
+  const handleBringToRealTeam = (playerId: string, fromTeamId: string | null, toTeamId: string) => {
+    const player = resolvePlayer(playerId, state.customPlayers);
+    const t0 = Date.now();
+    setState((prev) => {
+      const moves: RosterMove[] = [];
+      const add = (kind: RosterMove['kind'], teamId: string, at: number) => {
+        const iso = new Date(at).toISOString();
+        moves.push({ kind, playerId, teamId, id: `move-${at}-${kind}-${playerId}`, createdAt: iso, season: prev.activeSeason, displayDate: formatDate(iso) });
+      };
+      if (fromTeamId) add('release', fromTeamId, t0);
+      add('sign', toTeamId, t0 + 1);
+      return { ...prev, rosterMoves: [...(prev.rosterMoves ?? []), ...moves] };
+    });
+    setToastMessage(
+      fromTeamId
+        ? t('Moved {player} from {from} to {to}.', { player: player ? player.name : playerId, from: fromTeamId, to: toTeamId })
+        : t('Signed {player} with {team}.', { player: player ? player.name : playerId, team: toTeamId })
+    );
+  };
+
   const handleRemoveRosterMove = (moveId: string) => {
     setState((prev) => {
       const removed = (prev.rosterMoves ?? []).find((m) => m.id === moveId);
@@ -535,6 +556,11 @@ export default function App() {
                 setSelectedTeamFilter(teamId);
                 setActiveTab('queue');
               }}
+              onJumpToTeamSignings={(teamId) => {
+                setSelectedTeamFilter(teamId);
+                setActiveTab('signings');
+              }}
+              onBringToRealTeam={handleBringToRealTeam}
               onAddCustomPlayer={handleAddCustomPlayer}
               onRemoveCustomPlayer={handleRemoveCustomPlayer}
               onManualRetirePlayer={handleManualRetirePlayer}
