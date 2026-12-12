@@ -1,4 +1,4 @@
-import { Check, ChevronDown, ChevronLeft, ChevronRight, Clock, X } from 'lucide-react';
+import { Check, History, ChevronDown, ChevronLeft, ChevronRight, Clock, X } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ERA, HISTORICAL_RETIREMENTS, HISTORICAL_SIGNINGS, HISTORICAL_TRADES, SEASONS } from '../data/era';
@@ -292,7 +292,12 @@ function SeasonPickerPanel({
 /* Strip: thin bar under the header with arrows + season progress    */
 /* ------------------------------------------------------------------ */
 
-export function SeasonStrip({ state, onSelectSeason }: SeasonNavProps) {
+export function SeasonStrip({
+  state,
+  onSelectSeason,
+  onOpenHistory,
+  historyOpen = false,
+}: SeasonNavProps & { onOpenHistory: () => void; historyOpen?: boolean }) {
   const { t, seasonLabel } = usePrefs();
   const idx = SEASONS.findIndex((s) => s.id === state.activeSeason);
   const prev = idx > 0 ? SEASONS[idx - 1] : null;
@@ -327,7 +332,7 @@ export function SeasonStrip({ state, onSelectSeason }: SeasonNavProps) {
               </span>
               {ready && (
                 <span className="font-mono text-[11px] text-slate-500 tabular-nums">
-                  <span className="sm:hidden"> · {t('{a}/{b} decisions', { a: p.done, b: p.total })}</span>
+                  <span className="sm:hidden"> · {p.done}/{p.total}</span>
                   <span className="hidden sm:inline">
                     {' · '}
                     {t('{a}/{b} trades', { a: p.tradesDecided, b: p.trades.length })}
@@ -352,6 +357,20 @@ export function SeasonStrip({ state, onSelectSeason }: SeasonNavProps) {
           )}
         </div>
 
+        <button
+          type="button"
+          onClick={onOpenHistory}
+          aria-pressed={historyOpen}
+          title={t('Historical Timeline')}
+          className={`inline-flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 h-11 sm:h-10 px-2 sm:px-3 rounded-lg border shrink-0 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-brand-orange ${
+            historyOpen
+              ? 'bg-brand-orange border-brand-orange text-brand-navy'
+              : 'bg-red-50 border-brand-orange/60 text-slate-900 hover:border-brand-orange'
+          }`}
+        >
+          <History className={`w-4.5 h-4.5 ${historyOpen ? '' : 'text-brand-orange'}`} />
+          <span className="text-[10px] sm:text-xs font-semibold leading-none">{t('Timeline')}</span>
+        </button>
         <button
           type="button"
           className={arrow}

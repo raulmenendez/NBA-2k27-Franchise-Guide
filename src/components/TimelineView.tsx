@@ -1,11 +1,8 @@
-import { ArrowRight, FileText, Gauge, Layers, Printer, Sliders, UserMinus, Wrench } from 'lucide-react';
+import { FileText, Gauge, History, Layers, Printer, Sliders, UserMinus, Wrench } from 'lucide-react';
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import { SliderSetting } from '../data/gameplaySliders';
 import { SEASON_SLIDER_PROFILES } from '../data/era';
-import { HISTORICAL_RETIREMENTS } from '../data/era';
-import { ERA, HISTORICAL_TRADES } from '../data/era';
-import { PLAYER_MAP } from '../data/era';
-import { SEASONS } from '../data/era';
+import { ERA } from '../data/era';
 import { usePrefs } from '../i18n/PreferencesContext';
 import { Rich } from '../i18n/Rich';
 import { LeagueLedgerState, SeasonId } from '../types/nba';
@@ -18,7 +15,7 @@ type EraSetupSection = 'league' | 'sliders' | 'retirements' | 'roadmap';
 
 interface TimelineViewProps {
   state: LeagueLedgerState;
-  onJumpToSeasonQueue: (season: SeasonId) => void;
+  onOpenHistory: () => void;
 }
 
 const SECTIONS: { id: EraSetupSection; num: string; Icon: typeof Wrench; label: string; short: string }[] = [
@@ -239,8 +236,8 @@ function SectionHeader({
   );
 }
 
-export function TimelineView({ state, onJumpToSeasonQueue }: TimelineViewProps) {
-  const { t, seasonLabel, seasonShort, eraNote, tradeTitle } = usePrefs();
+export function TimelineView({ state, onOpenHistory }: TimelineViewProps) {
+  const { t, seasonLabel } = usePrefs();
   const currentSection = useCurrentSection();
   const [dossierOpen, setDossierOpen] = useState(false);
   const { print, portal: printPortal } = usePrintDossier();
@@ -589,85 +586,28 @@ export function TimelineView({ state, onJumpToSeasonQueue }: TimelineViewProps) 
         </section>
       )}
 
-      {/* 04 · SEASON ROADMAP */}
-      {(
-        <section id={sectionDomId('roadmap')} className="space-y-3 scroll-mt-32 lg:scroll-mt-36">
-          <SectionHeader
-            num="04"
-            Icon={Layers}
-            title={t('Season-by-Season Trade & Retirement Roadmap')}
-            aside={ERA.range}
-          />
-
-          <div className="bg-white border border-slate-200 rounded-xl divide-y divide-slate-100 overflow-hidden">
-            {SEASONS.map((season) => {
-              const seasonTrades = HISTORICAL_TRADES.filter((tr) => tr.season === season.id);
-              const executed = seasonTrades.filter((tr) => state.decisions[tr.id] === 'executed').length;
-              const skipped = seasonTrades.filter((tr) => state.decisions[tr.id] === 'skipped').length;
-              const blockbusters = seasonTrades.filter((tr) => tr.significance === 'Blockbuster');
-              const seasonRetirements = HISTORICAL_RETIREMENTS.filter((r) => r.season === season.id);
-              const retiredCount = seasonRetirements.filter(
-                (r) => state.retirementDecisions?.[r.id] === 'executed'
-              ).length;
-              const keyRetirements = seasonRetirements.filter(
-                (r) => r.tier === 'Legend' || r.tier === 'All-Star'
-              );
-              const isActive = state.activeSeason === season.id;
-
-              return (
-                <div
-                  key={season.id}
-                  className={`p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 ${
-                    isActive ? 'bg-red-50 border-l-4 border-l-red-700' : ''
-                  }`}
-                >
-                  <div className="space-y-1 max-w-2xl">
-                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
-                      <span className="font-display text-sm font-bold text-slate-900">
-                        {seasonLabel(season.id)}
-                      </span>
-                      {isActive && (
-                        <span className="px-1.5 py-0.5 rounded bg-red-700 text-white text-[10px] font-bold uppercase tracking-wider">
-                          {t('Active Season')}
-                        </span>
-                      )}
-                      <span className="font-mono text-slate-500 tabular-nums">
-                        {t('{a}/{b} trades', { a: executed, b: seasonTrades.length })}
-                        {skipped > 0 ? ` (${t('{n} skipped', { n: skipped })})` : ''}
-                        {seasonRetirements.length > 0
-                          ? ` · ${t('{a}/{b} retired', { a: retiredCount, b: seasonRetirements.length })}`
-                          : ''}
-                      </span>
-                    </div>
-                    <p className="text-xs text-slate-600 leading-relaxed">{eraNote(season.id)}</p>
-                    {blockbusters.length > 0 && (
-                      <div className="text-xs text-slate-500 pt-1">
-                        <span className="font-medium text-slate-700">{t('Marquee deals:')}</span>{' '}
-                        {blockbusters.map((b) => tradeTitle(b.title)).join(' · ')}
-                      </div>
-                    )}
-                    {keyRetirements.length > 0 && (
-                      <div className="text-xs text-slate-500 pt-0.5">
-                        <span className="font-medium text-slate-700">{t('Key retirements:')}</span>{' '}
-                        {keyRetirements.map((r) => PLAYER_MAP[r.playerId]?.name ?? r.playerId).join(' · ')}
-                      </div>
-                    )}
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => onJumpToSeasonQueue(season.id)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-11 sm:min-h-9 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 whitespace-nowrap shrink-0 self-start md:self-center cursor-pointer"
-                  >
-                    <span>{t('Open {season} Trades', { season: seasonShort(season.id) })}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-      )}
+      {/* 04 · SEASON ROADMAP: lives in its own view now (strip button) */}
+      <section id={sectionDomId('roadmap')} className="space-y-3 scroll-mt-32 lg:scroll-mt-36">
+        <SectionHeader
+          num="04"
+          Icon={Layers}
+          title={t('Season-by-Season Trade & Retirement Roadmap')}
+          aside={ERA.range}
+        />
+        <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <p className="text-sm text-slate-600 max-w-2xl">
+            {t('The season-by-season roadmap now has its own Historical Timeline, one tap away from the season bar on every screen.')}
+          </p>
+          <button
+            type="button"
+            onClick={onOpenHistory}
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-11 sm:min-h-9 rounded-md bg-brand-orange hover:brightness-110 text-brand-navy text-xs font-semibold whitespace-nowrap shrink-0 self-start sm:self-center cursor-pointer"
+          >
+            <History className="w-4 h-4" />
+            {t('Open Historical Timeline')}
+          </button>
+        </div>
+      </section>
     </div>
   );
 }

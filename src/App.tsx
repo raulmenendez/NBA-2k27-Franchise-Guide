@@ -17,6 +17,7 @@ import { SigningQueueView } from './components/SigningQueueView';
 import { SeasonStrip } from './components/SeasonSwitcher';
 import { Sidebar } from './components/Sidebar';
 import { TimelineView } from './components/TimelineView';
+import { HistoryTimeline } from './components/HistoryTimeline';
 import { ActiveTab, TopBar } from './components/TopBar';
 import { TradeQueueView } from './components/TradeQueueView';
 import { TransactionLogView } from './components/TransactionLogView';
@@ -436,7 +437,12 @@ export default function App() {
         onImportJson={handleImportJson}
         onResetLedger={() => setResetConfirmOpen(true)}
       />
-      <SeasonStrip state={state} onSelectSeason={handleSelectSeason} />
+      <SeasonStrip
+        state={state}
+        onSelectSeason={handleSelectSeason}
+        onOpenHistory={() => setActiveTab('history')}
+        historyOpen={activeTab === 'history'}
+      />
 
       <div className="flex-1 max-w-[1440px] w-full mx-auto flex">
         <Sidebar
@@ -542,13 +548,19 @@ export default function App() {
             />
           )}
 
+          {activeTab === 'history' && (
+            <HistoryTimeline
+              state={state}
+              onOpenSeason={(season) => {
+                handleSelectSeason(season);
+                setActiveTab('queue');
+              }}
+            />
+          )}
           {activeTab === 'timeline' && (
             <TimelineView
               state={state}
-              onJumpToSeasonQueue={(season) => {
-                setState((prev) => ({ ...prev, activeSeason: season }));
-                setActiveTab('queue');
-              }}
+              onOpenHistory={() => setActiveTab('history')}
             />
           )}
         </main>
