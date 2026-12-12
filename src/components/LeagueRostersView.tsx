@@ -54,15 +54,15 @@ export function LeagueRostersView({
     initialTeamId && initialTeamId !== 'ALL' ? initialTeamId : 'CHI'
   );
   const [rosterViewMode, setRosterViewMode] = useState<'baseline-2k27' | 'live' | 'real'>(
-    // Starting season opens on your live league (shows the % vs real); later seasons open on the real roster
-    state.activeSeason === ERA.startSeason ? 'live' : 'real'
+    // Always open on your live league, which shows the % vs the real NBA (2K Start and Real are reference)
+    'live'
   );
-  // Moving through the season switcher jumps to that season's real rosters
+  // Moving through the season switcher goes back to your live league
   const lastSeason = useRef(state.activeSeason);
   useEffect(() => {
     if (lastSeason.current === state.activeSeason) return;
     lastSeason.current = state.activeSeason;
-    setRosterViewMode('real');
+    setRosterViewMode('live');
   }, [state.activeSeason]);
   const [layoutMode, setLayoutMode] = useState<'all-teams' | 'single-team'>(
     'all-teams'
