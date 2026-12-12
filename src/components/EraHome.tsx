@@ -1,7 +1,6 @@
 import { ArrowRight, Lock } from 'lucide-react';
 import { ERA_DATASETS, EraId } from '../data/eras';
 import { usePrefs } from '../i18n/PreferencesContext';
-import { EraEmblem } from './EraEmblem';
 
 /** Every MyNBA era in NBA 2K24–2K27, in chronological order. */
 type HomeEra = {
@@ -10,18 +9,17 @@ type HomeEra = {
   year: string;
   start: string;
   name: string;
-  editions: string;
   from: string;
   to: string;
 };
 
 const HOME_ERAS: HomeEra[] = [
-  { key: 'magic', year: '1983', start: '1983–84', name: 'Magic vs. Bird', editions: '2K24–27', from: '#5b3a8c', to: '#2e1d4d' },
-  { key: 'jordan', id: 'jordan', year: '1991', start: '1991–92', name: 'Jordan Era', editions: '2K24–27', from: '#c8102e', to: '#3a0a12' },
-  { key: 'kobe', id: 'kobe', year: '2003', start: '2003–04', name: 'Kobe Era', editions: '2K24–27', from: '#4b2a7b', to: '#1b1030' },
-  { key: 'lebron', year: '2010', start: '2010–11', name: 'LeBron Era', editions: '2K24–27', from: '#8a1c3c', to: '#2a0a14' },
-  { key: 'steph', year: '2016', start: '2016–17', name: 'Steph Era', editions: '2K25–27', from: '#1d4fa0', to: '#0b1e45' },
-  { key: 'modern', year: '2025', start: '2025–26', name: 'Modern Era', editions: '2K24–27', from: '#1f8a8a', to: '#0b2e33' },
+  { key: 'magic', year: '1983', start: '1983–84', name: 'Magic vs. Bird', from: '#5b3a8c', to: '#2e1d4d' },
+  { key: 'jordan', id: 'jordan', year: '1991', start: '1991–92', name: 'Jordan Era', from: '#c8102e', to: '#3a0a12' },
+  { key: 'kobe', id: 'kobe', year: '2003', start: '2003–04', name: 'Kobe Era', from: '#4b2a7b', to: '#1b1030' },
+  { key: 'lebron', year: '2010', start: '2010–11', name: 'LeBron Era', from: '#8a1c3c', to: '#2a0a14' },
+  { key: 'steph', year: '2016', start: '2016–17', name: 'Steph Era', from: '#1d4fa0', to: '#0b1e45' },
+  { key: 'modern', year: '2025', start: '2025–26', name: 'Modern Era', from: '#1f8a8a', to: '#0b2e33' },
 ];
 
 type Status = 'ready' | 'partial' | 'locked';
@@ -79,10 +77,7 @@ function EraTile({ era, current, onEnter }: { era: HomeEra; current: boolean; on
         className="pointer-events-none absolute -right-5 -bottom-8 w-28 h-28 sm:w-36 sm:h-36 rounded-full border-[14px] border-[#fff]/10"
         aria-hidden="true"
       />
-      <span className="flex items-start justify-between gap-2">
-        <span className="font-condensed text-[10.5px] sm:text-xs font-semibold uppercase tracking-[0.1em] opacity-85 truncate max-[359px]:invisible">
-          {era.editions}
-        </span>
+      <span className="flex items-start justify-end">
         <span className="shrink-0">
           {badge}
         </span>
@@ -96,6 +91,11 @@ function EraTile({ era, current, onEnter }: { era: HomeEra; current: boolean; on
       </span>
     </button>
   );
+}
+
+/** The app icon (ball + arrow), the same one shown in the header once inside an era. */
+function AppIcon({ className = '' }: { className?: string }) {
+  return <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" className={`shrink-0 ${className}`} />;
 }
 
 export function EraHome({ eraId, onEnter }: { eraId: EraId; onEnter: (id: EraId) => void }) {
@@ -121,7 +121,7 @@ export function EraHome({ eraId, onEnter }: { eraId: EraId; onEnter: (id: EraId)
       <div className="max-w-[1040px] mx-auto px-4 sm:px-8 pt-5 sm:pt-8 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
         {/* Brand (phones; on larger screens the emblem sits in the middle of the grid) */}
         <div className="flex items-center gap-3.5 sm:hidden">
-          <EraEmblem size={88} />
+          <AppIcon className="w-16 h-16 rounded-2xl shadow-sm" />
           <div className="leading-tight">
             <div className="font-condensed text-xs font-bold uppercase tracking-[0.18em] text-brand-orange">NBA 2K Eras</div>
             <div className="font-display text-xl font-bold tracking-tight">Franchise Guide</div>
@@ -138,10 +138,15 @@ export function EraHome({ eraId, onEnter }: { eraId: EraId; onEnter: (id: EraId)
           <p className="mt-2 text-sm sm:text-base leading-relaxed text-slate-600">
             {t('It tells you which trades, signings and retirements to make each season so your 2K save follows real NBA history.')}
           </p>
-          <ul className="mt-3 flex flex-wrap gap-1.5 text-xs text-slate-600">
-            {['🔁 Real trades', '👋 Retirements', '✍️ Signings', '📊 Reality %'].map((x) => (
-              <li key={x} className="rounded-full bg-white border border-slate-200 px-2.5 py-1">
-                {t(x)}
+          <ul className="mt-3 flex flex-nowrap gap-[clamp(3px,1vw,6px)] text-[clamp(10px,2.75vw,12px)] text-slate-600 whitespace-nowrap">
+            {[
+              ['🔁', 'Trades'],
+              ['👋', 'Retirements'],
+              ['✍️', 'Signings'],
+              ['📊', 'Reality %'],
+            ].map(([icon, label]) => (
+              <li key={label} className="rounded-full bg-white border border-slate-200 px-[clamp(6px,1.7vw,10px)] py-1">
+                <span aria-hidden="true" className="max-[359px]:hidden">{icon} </span>{t(label)}
               </li>
             ))}
           </ul>
@@ -159,8 +164,8 @@ export function EraHome({ eraId, onEnter }: { eraId: EraId; onEnter: (id: EraId)
         <div className="hidden sm:grid grid-cols-3 gap-3.5">
           {tiles.slice(0, 4)}
           <div className="flex flex-col items-center justify-center rounded-2xl bg-white border border-slate-200 p-3">
-            <EraEmblem size={160} className="max-w-full h-auto" />
-            <div className="mt-1.5 font-condensed text-[13px] font-bold uppercase tracking-[0.14em] text-slate-500">
+            <AppIcon className="w-32 h-32 lg:w-36 lg:h-36 rounded-[28px] shadow-sm" />
+            <div className="mt-3 font-condensed text-[13px] font-bold uppercase tracking-[0.14em] text-slate-500">
               {t('6 eras · 42 seasons')}
             </div>
           </div>
@@ -194,7 +199,7 @@ export function EraHome({ eraId, onEnter }: { eraId: EraId; onEnter: (id: EraId)
         </button>
 
         <p className="mt-4 text-center text-[11px] text-slate-500">
-          {t('MyNBA eras in NBA 2K24–2K27 · Fan project, not affiliated with the NBA or 2K')}
+          {t('Fan project, not affiliated with the NBA or 2K')}
         </p>
       </div>
     </main>
