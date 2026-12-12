@@ -1,7 +1,7 @@
 import { HistoricalRetirement } from '../../types/nba';
 
 /**
- * NBA 2K27 Kobe Era historical retirements — 2003–04 and 2004–05 (phase 1).
+ * NBA 2K Kobe Era historical retirements — 2003–04 and 2004–05 (phase 1).
  * Retirements announced after the 2004 Finals are filed under 2004–05, the
  * season they affect.
  */

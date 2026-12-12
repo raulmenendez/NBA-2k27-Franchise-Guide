@@ -58,7 +58,7 @@ interface LeagueComputation {
 }
 
 /**
- * Computes the live league without ever mutating the active era's immutable 2K27 baseline.
+ * Computes the live league without ever mutating the active era's immutable 2K baseline.
  * Starts from Opening Night rosters (plus custom players), adds draftees and free agents up
  * through `activeSeason`, applies every executed trade, signing and manual roster move in date
  * order, then removes retired players (unless a later signing brought them back).

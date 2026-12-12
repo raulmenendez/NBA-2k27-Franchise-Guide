@@ -115,7 +115,7 @@ export function TradeQueueView({
           <p className="hidden sm:block mt-1 text-sm text-slate-600 max-w-2xl">
             {scope === 'season'
               ? eraNote(state.activeSeason)
-              : t('Review and manually decide every significant NBA trade from {start} through {end} while preserving your 2K27 starting rosters.', { start: ERA.startLabel, end: ERA.endLabel })}
+              : t('Review and manually decide every significant NBA trade from {start} through {end} while preserving your 2K starting rosters.', { start: ERA.startLabel, end: ERA.endLabel })}
           </p>
         </div>
 

@@ -67,7 +67,7 @@ export function PWAInstallButton({ variant = 'full' }: PWAInstallButtonProps) {
                   {t('Install on iPhone / iPad')}
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  {t('Use NBA 2K27 Franchise Guide full-screen & offline next to 2K27.')}
+                  {t('Use NBA 2K Eras Franchise Guide full-screen & offline next to NBA 2K.')}
                 </p>
               </div>
               <button

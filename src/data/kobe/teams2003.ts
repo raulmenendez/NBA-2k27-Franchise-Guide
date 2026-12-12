@@ -6,7 +6,7 @@ export const KOBE_SEASONS: { id: SeasonId; label: string; shortLabel: string; er
     label: '2003–04 Season (Start)',
     shortLabel: '2003–04',
     eraNote:
-      'NBA 2K27 Kobe Era Opening Night (Oct 2003): Shaq, Kobe, Malone and Payton form the Lakers super-team while LeBron, Carmelo, Bosh and Wade debut. Marbury heads home to New York and Rasheed Wallace lands in Detroit for a title run.',
+      'NBA 2K Kobe Era Opening Night (Oct 2003): Shaq, Kobe, Malone and Payton form the Lakers super-team while LeBron, Carmelo, Bosh and Wade debut. Marbury heads home to New York and Rasheed Wallace lands in Detroit for a title run.',
   },
   {
     id: '2004-05',

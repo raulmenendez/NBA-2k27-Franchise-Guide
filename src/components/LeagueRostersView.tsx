@@ -203,11 +203,11 @@ export function LeagueRostersView({
           <div className="inline-flex items-center p-0.5 bg-slate-100 rounded-md">
             <button type="button" onClick={() => setRosterViewMode('baseline-2k27')}
               aria-pressed={rosterViewMode === 'baseline-2k27'}
-              title={t('2K27 Start ({start})', { start: ERA.startLabel })}
+              title={t('2K Start ({start})', { start: ERA.startLabel })}
               className={`inline-flex items-center justify-center gap-1 px-2 max-[359px]:px-1.5 sm:px-2.5 h-8 text-xs font-medium rounded transition-colors whitespace-nowrap cursor-pointer ${rosterViewMode === 'baseline-2k27' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}>
               <Lock className="w-3 h-3 max-[359px]:hidden" />
-              <span className="sm:hidden">{t('2K27 Start')}</span>
-              <span className="hidden sm:inline">{t('2K27 Start ({start})', { start: ERA.startLabel })}</span>
+              <span className="sm:hidden">{t('2K Start')}</span>
+              <span className="hidden sm:inline">{t('2K Start ({start})', { start: ERA.startLabel })}</span>
             </button>
             <button type="button" onClick={() => setRosterViewMode('live')}
               aria-pressed={rosterViewMode === 'live'}
@@ -909,7 +909,7 @@ export function LeagueRostersView({
                   type="text"
                   value={newRoleNote}
                   onChange={(e) => setNewRoleNote(e.target.value)}
-                  placeholder={t('e.g., Custom 2K27 Bench Wing')}
+                  placeholder={t('e.g., Custom 2K Bench Wing')}
                   className="w-full h-10 px-3 rounded-md border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-slate-400"
                 />
               </div>

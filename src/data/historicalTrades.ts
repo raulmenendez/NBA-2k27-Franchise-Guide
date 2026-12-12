@@ -2,7 +2,7 @@ import { HistoricalTrade } from '../types/nba';
 
 export const HISTORICAL_TRADES: HistoricalTrade[] = [
   // =========================================================================
-  // 1991–92 SEASON (NBA 2K27 Jordan Era Start)
+  // 1991–92 SEASON (NBA 2K Jordan Era Start)
   // =========================================================================
   {
     id: 'trade-1991-hopson-sac',
@@ -27,7 +27,7 @@ export const HISTORICAL_TRADES: HistoricalTrade[] = [
     historicalImpact:
       'Chicago added veteran shooting guard Bob Hansen off the bench for their 1992 repeat run while sending Hopson to Sacramento for expanded minutes.',
     nba2kExecutionNote:
-      'Execute on Nov 4, 1991 early in Year 1 of your 2K27 Jordan Era save.',
+      'Execute on Nov 4, 1991 early in Year 1 of your 2K Jordan Era save.',
   },
   {
     id: 'trade-1991-bailey-min',
@@ -77,7 +77,7 @@ export const HISTORICAL_TRADES: HistoricalTrade[] = [
     historicalImpact:
       'Gave Washington an athletic perimeter scorer alongside Michael Adams and Harvey Grant while Charlotte cleared guard minutes for Kendall Gill and Dell Curry.',
     nba2kExecutionNote:
-      'Execute right before the Feb 20, 1992 Trade Deadline in Year 1 of your 2K27 Jordan Era save.',
+      'Execute right before the Feb 20, 1992 Trade Deadline in Year 1 of your 2K Jordan Era save.',
   },
   {
     id: 'trade-1992-donaldson-nyk',
@@ -106,7 +106,7 @@ export const HISTORICAL_TRADES: HistoricalTrade[] = [
   },
 
   // =========================================================================
-  // 1992 OFFSEASON (Bridge from 1991-92 2K27 Start to 1992-93 Season)
+  // 1992 OFFSEASON (Bridge from 1991-92 2K Start to 1992-93 Season)
   // =========================================================================
   {
     id: 'trade-1992-barkley-phx',

@@ -85,8 +85,8 @@ const JORDAN: EraDataset = {
     readySeasons: 'all',
     signingsReadySeasons: 'all',
     rosters: {
-      kicker: 'NBA 2K27 Custom 1991–92 Start · Full Stars Included (27 Teams)',
-      title: '2K27 Jordan Era Starting Rosters',
+      kicker: 'NBA 2K Custom 1991–92 Start · Full Stars Included (27 Teams)',
+      title: '2K Jordan Era Starting Rosters',
       blurb:
         'All 27 teams with Barkley on Philadelphia, Reggie Miller on Indiana, Bird on Boston, and Magic on Los Angeles. Locked as your starting baseline.',
       defaultRole: '1991–92 Custom Starting Roster',
@@ -166,8 +166,8 @@ const KOBE: EraDataset = {
     readySeasons: ['2003-04', '2004-05'],
     signingsReadySeasons: ['2003-04', '2004-05'],
     rosters: {
-      kicker: 'NBA 2K27 Kobe Era Start · Official 2003–04 Rosters (29 Teams)',
-      title: '2K27 Kobe Era Starting Rosters',
+      kicker: 'NBA 2K Kobe Era Start · Official 2003–04 Rosters (29 Teams)',
+      title: '2K Kobe Era Starting Rosters',
       blurb:
         'All 29 teams on Opening Night 2003: Kobe, Shaq, Malone and Payton in Los Angeles, rookie LeBron in Cleveland and Marbury in Phoenix. Locked as your starting baseline.',
       defaultRole: '2003–04 Opening Night Roster',
@@ -176,7 +176,7 @@ const KOBE: EraDataset = {
       step1Label: 'Step 1 · Load the 2003–04 Kobe Era',
       step1Title: 'Start From the Official Era Rosters',
       step1Body:
-        'Start a MyNBA Eras save in the Kobe Era (2003–04 Opening Night) with the official 2K27 rosters and leave them unedited. Select all 29 teams so you act as league commissioner.',
+        'Start a MyNBA Eras save in the Kobe Era (2003–04 Opening Night) with the official 2K rosters and leave them unedited. Select all 29 teams so you act as league commissioner.',
       teamControlValue: 'All 29–30 Teams',
       rulesWhy:
         'Control the 2004 Charlotte Bobcats expansion and rule changes (2004–05 hand-check crackdown) manually instead of random CPU votes.',
@@ -202,7 +202,7 @@ const KOBE: EraDataset = {
       resources: [
         {
           label: 'Starting Rosters:',
-          body: 'Official NBA 2K27 Kobe Era rosters (MyNBA Eras). Install the latest 2K roster update before creating your save.',
+          body: 'Official NBA 2K Kobe Era rosters (MyNBA Eras). Install the latest 2K roster update before creating your save.',
         },
         {
           label: 'Free Agency:',

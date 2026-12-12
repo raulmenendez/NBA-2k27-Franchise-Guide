@@ -1,7 +1,7 @@
 import { Player, SeasonId } from '../../types/nba';
 
 /**
- * NBA 2K27 Kobe Era — official Opening Night rosters (Oct 28, 2003) for all 29 teams,
+ * NBA 2K Kobe Era — official Opening Night rosters (Oct 28, 2003) for all 29 teams,
  * plus the 2004 draft class. Sources: Basketball-Reference 2003-04 team pages and
  * 2003-04 / 2004-05 transaction logs. Players traded during 2003-04 are listed with the
  * team they belonged to on Opening Night; the trade queue moves them.

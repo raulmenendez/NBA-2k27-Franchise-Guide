@@ -2,7 +2,7 @@ import { HistoricalTrade, TradeLeg } from '../../types/nba';
 import { slugify } from './rosters2003';
 
 /**
- * NBA 2K27 Kobe Era historical trades — 2003–04 and 2004–05 (phase 1).
+ * NBA 2K Kobe Era historical trades — 2003–04 and 2004–05 (phase 1).
  * Source: Basketball-Reference NBA_2004 and NBA_2005 transaction logs.
  * Summer moves (draft night, July–September) belong to the season that follows.
  */
@@ -15,7 +15,7 @@ const leg = (receivingTeamId: string, players: string[], picksIn: string[] = [])
 
 export const KOBE_TRADES: HistoricalTrade[] = [
   // =========================================================================
-  // 2003–04 SEASON (NBA 2K27 Kobe Era start)
+  // 2003–04 SEASON (NBA 2K Kobe Era start)
   // =========================================================================
   {
     id: 'k-2003-rose-toronto',

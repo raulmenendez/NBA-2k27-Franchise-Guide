@@ -2,7 +2,7 @@ import { HistoricalSigning } from '../../types/nba';
 import { slugify } from './rosters2003';
 
 /**
- * NBA 2K27 Kobe Era free-agent signings, waiver pickups and comebacks — 2003–04 and 2004–05.
+ * NBA 2K Kobe Era free-agent signings, waiver pickups and comebacks — 2003–04 and 2004–05.
  * Only moves where a player changes team. Source: Basketball-Reference NBA_2004 / NBA_2005
  * transaction logs. Summer signings belong to the season that follows.
  */
