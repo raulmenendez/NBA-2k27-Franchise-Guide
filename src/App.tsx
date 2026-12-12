@@ -412,6 +412,10 @@ export default function App() {
             setActiveTab('timeline');
             setMobileMenuOpen(false);
           }}
+          onOpenLog={() => {
+            setActiveTab('log');
+            setMobileMenuOpen(false);
+          }}
           isOpenMobile={mobileMenuOpen}
           onCloseMobile={() => setMobileMenuOpen(false)}
         />
