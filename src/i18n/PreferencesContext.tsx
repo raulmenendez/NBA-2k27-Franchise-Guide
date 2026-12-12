@@ -23,7 +23,7 @@ interface Preferences {
   formatDate: (iso: string, style?: 'short' | 'long') => string;
   /**
    * Date of a historical move. When the source only knows the month or the season
-   * (displayDate "Jul 2006", "Late Feb 2006", "Summer 2005", "Fall 2006"), show that instead
+   * (displayDate "Jul 2006", "Late Feb 2006", "Spring/Summer/Fall/Winter 2005"), show that instead
    * of the exact day used for sorting.
    */
   formatEventDate: (iso: string, displayDate?: string) => string;
@@ -155,8 +155,8 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
 
     const formatEventDate = (iso: string, displayDate?: string) => {
       const label = displayDate?.trim() ?? '';
-      const season = label.match(/^(Summer|Fall) (\d{4})$/);
-      if (season) return t(season[1] === 'Summer' ? 'Summer {year}' : 'Fall {year}', { year: season[2] });
+      const season = label.match(/^(Spring|Summer|Fall|Winter) (\d{4})$/);
+      if (season) return t(`${season[1]} {year}`, { year: season[2] });
       const month = label.match(/^(Late )?[A-Z][a-z]{2} \d{4}$/);
       if (!month) return formatDate(iso);
       const d = new Date(`${iso.slice(0, 10)}T12:00:00`);
