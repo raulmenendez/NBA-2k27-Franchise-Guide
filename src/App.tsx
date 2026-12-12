@@ -13,7 +13,7 @@ import { OfflineIndicator } from './components/OfflineIndicator';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { RetirementQueueView } from './components/RetirementQueueView';
 import { SigningQueueView } from './components/SigningQueueView';
-import { SeasonSwitcher } from './components/SeasonSwitcher';
+import { SeasonStrip } from './components/SeasonSwitcher';
 import { Sidebar } from './components/Sidebar';
 import { TimelineView } from './components/TimelineView';
 import { ActiveTab, TopBar } from './components/TopBar';
@@ -410,6 +410,9 @@ export default function App() {
     setToastMessage(t('Removed custom player.'));
   };
 
+  const handleSelectSeason = (season: SeasonId) =>
+    setState((prev) => ({ ...prev, activeSeason: season }));
+
   const handleConfirmReset = () => {
     setState(defaultState());
     setSelectedTeamFilter('ALL');
@@ -426,14 +429,14 @@ export default function App() {
         onOpenCustomTrade={handleOpenBlankCustomTrade}
         mobileMenuOpen={mobileMenuOpen}
         onToggleMobileMenu={() => setMobileMenuOpen((prev) => !prev)}
+        state={state}
+        onSelectSeason={handleSelectSeason}
       />
+      <SeasonStrip state={state} onSelectSeason={handleSelectSeason} />
 
       <div className="flex-1 max-w-[1440px] w-full mx-auto flex">
         <Sidebar
           state={state}
-          onSelectSeason={(season) =>
-            setState((prev) => ({ ...prev, activeSeason: season }))
-          }
           selectedTeamFilter={selectedTeamFilter}
           onSelectTeamFilter={setSelectedTeamFilter}
           onExportJson={handleExportJson}
@@ -452,10 +455,6 @@ export default function App() {
         />
 
         <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 pb-24 lg:pb-8">
-          <SeasonSwitcher
-            state={state}
-            onSelectSeason={(season) => setState((prev) => ({ ...prev, activeSeason: season }))}
-          />
           {!isInstalled && (isInstallable || isIOS) && !installBannerDismissed && (
             <div className="lg:hidden mb-4 bg-white border border-slate-200 rounded-lg px-4 py-3 flex items-center justify-between gap-3">
               <div className="min-w-0">

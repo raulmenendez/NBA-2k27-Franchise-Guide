@@ -529,4 +529,13 @@ export const ES: Record<string, string> = {
   "Your league vs real NBA {season}": "Tu liga frente a la NBA real {season}",
   "{n}/{of} real starters in place": "{n}/{of} titulares reales en su equipo",
   "Real starters elsewhere:": "Titulares reales en otro sitio:",
+  "In preparation": "En preparación",
+  "{a}/{b} decisions": "{a}/{b} decisiones",
+  "Era and season": "Era y temporada",
+  "Change era and season ({era} · {season})": "Cambiar era y temporada ({era} · {season})",
+  "Settings": "Ajustes",
+  "Open menu": "Abrir menú",
+  "Close menu": "Cerrar menú",
+  "Text size": "Tamaño del texto",
+  "Theme": "Tema",
 };
