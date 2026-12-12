@@ -1,10 +1,21 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import App from './App';
+import { EraHome } from './components/EraHome';
 import { setActiveEra } from './data/era';
 import { ERA_DATASETS, EraId } from './data/eras';
 import { EraContext } from './eraContext';
 
 const ERA_KEY = 'ui-era';
+/** Set once the start screen has been passed in this app session (tab or PWA launch). */
+const HOME_SEEN_KEY = 'ui-home-seen';
+
+function readHomeSeen(): boolean {
+  try {
+    return sessionStorage.getItem(HOME_SEEN_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
 
 function readEra(): EraId {
   try {
@@ -22,6 +33,9 @@ function readEra(): EraId {
  */
 export function EraRoot() {
   const [eraId, setEraId] = useState<EraId>(readEra);
+  // The start screen shows when the app is opened, then stays out of the way
+  // until it is asked for again (reloads in the same session skip it).
+  const [showHome, setShowHome] = useState(() => !readHomeSeen());
 
   // Must run before <App> renders so every component reads this era's data.
   setActiveEra(eraId);
@@ -39,11 +53,27 @@ export function EraRoot() {
     window.scrollTo({ top: 0 });
   }, []);
 
-  const value = useMemo(() => ({ eraId, switchEra }), [eraId, switchEra]);
+  const openHome = useCallback(() => {
+    setShowHome(true);
+    window.scrollTo({ top: 0 });
+  }, []);
+
+  const enterEra = useCallback((id: EraId) => {
+    try {
+      sessionStorage.setItem(HOME_SEEN_KEY, '1');
+    } catch {
+      /* ignore */
+    }
+    setEraId(id);
+    setShowHome(false);
+    window.scrollTo({ top: 0 });
+  }, []);
+
+  const value = useMemo(() => ({ eraId, switchEra, openHome }), [eraId, switchEra, openHome]);
 
   return (
     <EraContext.Provider value={value}>
-      <App key={eraId} />
+      {showHome ? <EraHome eraId={eraId} onEnter={enterEra} /> : <App key={eraId} />}
     </EraContext.Provider>
   );
 }
