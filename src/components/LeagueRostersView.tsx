@@ -54,8 +54,8 @@ export function LeagueRostersView({
     initialTeamId && initialTeamId !== 'ALL' ? initialTeamId : 'CHI'
   );
   const [rosterViewMode, setRosterViewMode] = useState<'baseline-2k27' | 'live' | 'real'>(
-    // Past the starting season, open on the real roster of the season you're in
-    state.activeSeason === ERA.startSeason ? 'baseline-2k27' : 'real'
+    // Starting season opens on your live league (shows the % vs real); later seasons open on the real roster
+    state.activeSeason === ERA.startSeason ? 'live' : 'real'
   );
   // Moving through the season switcher jumps to that season's real rosters
   const lastSeason = useRef(state.activeSeason);
