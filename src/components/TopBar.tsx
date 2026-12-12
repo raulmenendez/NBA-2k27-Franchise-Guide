@@ -5,7 +5,7 @@ import { LeagueLedgerState, SeasonId } from '../types/nba';
 import { SeasonPill } from './SeasonSwitcher';
 import { BackupActions, BackupActionsProps } from './BackupActions';
 
-export type ActiveTab = 'queue' | 'signings' | 'retirements' | 'rosters' | 'freeAgents' | 'log' | 'timeline';
+export type ActiveTab = 'queue' | 'signings' | 'retirements' | 'rosters' | 'freeAgents' | 'log' | 'timeline' | 'history';
 
 interface TopBarProps extends Omit<BackupActionsProps, 'onDone'> {
   activeTab: ActiveTab;
