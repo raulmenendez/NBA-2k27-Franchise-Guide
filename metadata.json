@@ -1,6 +1,0 @@
-{
-  "name": "Jordan Era Trade Ledger",
-  "description": "Manual NBA 2K27 MyNBA Jordan Era (1991–2002) historical trade commissioner and live roster tracker that keeps 1991–92 base rosters untouched.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
