@@ -2,7 +2,7 @@ import { Player, SeasonId } from '../../types/nba';
 
 /**
  * NBA 2K Kobe Era — official Opening Night rosters (Oct 28, 2003) for all 29 teams,
- * plus the 2004 draft class. Sources: Basketball-Reference 2003-04 team pages and
+ * plus the 2004, 2005 and 2006 draft classes. Sources: Basketball-Reference 2003-04 team pages and
  * 2003-04 / 2004-05 transaction logs. Players traded during 2003-04 are listed with the
  * team they belonged to on Opening Night; the trade queue moves them.
  */
@@ -502,7 +502,116 @@ export const KOBE_DRAFTEES: Player[] = [
   ...team('NYK', '2004-05', [['Trevor Ariza', 'SF', '21', 0, '2004 2nd-Round Pick']]),
 ];
 
-export const KOBE_PLAYERS_DATABASE: Player[] = [...KOBE_PLAYERS, ...KOBE_FREE_AGENTS, ...KOBE_DRAFTEES];
+// ── 2005 NBA DRAFT CLASS (enters in 2005–06) ────────────────────────────────
+// Listed with the team that made the pick; draft-night deals (Nate Robinson, Jarrett Jack,
+// Linas Kleiza) are trade cards. Jersey left blank where it could not be verified.
+export const KOBE_DRAFTEES_2005: Player[] = [
+  ...team('MIL', '2005-06', [['Andrew Bogut', 'C', '6', 0, '2005 #1 Overall Pick']]),
+  ...team('ATL', '2005-06', [
+    ['Marvin Williams', 'SF', '24', 0, '2005 #2 Overall Pick'],
+    ['Salim Stoudamire', 'SG', '', 0, '2005 #31 Pick'],
+  ]),
+  ...team('UTA', '2005-06', [
+    ['Deron Williams', 'PG', '8', 0, '2005 #3 Overall Pick'],
+    ['C.J. Miles', 'SF', '', 0, '2005 #34 Pick (from HS)'],
+  ]),
+  ...team('NOH', '2005-06', [
+    ['Chris Paul', 'PG', '3', 0, '2005 #4 Overall Pick'],
+    ['Brandon Bass', 'PF', '', 0, '2005 #33 Pick'],
+  ]),
+  ...team('CHA', '2005-06', [
+    ['Raymond Felton', 'PG', '2', 0, '2005 #5 Pick'],
+    ['Sean May', 'PF', '42', 0, '2005 #13 Pick'],
+  ]),
+  ...team('POR', '2005-06', [
+    ['Martell Webster', 'SG', '23', 0, '2005 #6 Pick (from HS)'],
+    ['Linas Kleiza', 'SF', '', 0, '2005 #27 Pick (POR)'],
+  ]),
+  ...team('TOR', '2005-06', [
+    ['Charlie Villanueva', 'PF', '31', 0, '2005 #7 Pick'],
+    ['Joey Graham', 'SF', '', 0, '2005 #16 Pick'],
+  ]),
+  ...team('NYK', '2005-06', [
+    ['Channing Frye', 'C', '7', 0, '2005 #8 Pick'],
+    ['David Lee', 'PF', '42', 0, '2005 #30 Pick'],
+  ]),
+  ...team('GSW', '2005-06', [
+    ['Ike Diogu', 'PF', '', 0, '2005 #9 Pick'],
+    ['Monta Ellis', 'SG', '8', 0, '2005 #40 Pick (from HS)'],
+  ]),
+  ...team('LAL', '2005-06', [
+    ['Andrew Bynum', 'C', '17', 0, '2005 #10 Pick (from HS)'],
+    ['Ronny Turiaf', 'PF', '21', 0, '2005 #37 Pick'],
+  ]),
+  ...team('MIN', '2005-06', [['Rashad McCants', 'SG', '', 0, '2005 #14 Pick']]),
+  ...team('NJN', '2005-06', [['Antoine Wright', 'SF', '', 0, '2005 #15 Pick']]),
+  ...team('IND', '2005-06', [['Danny Granger', 'SF', '33', 0, '2005 #17 Pick']]),
+  ...team('BOS', '2005-06', [
+    ['Gerald Green', 'SG', '', 0, '2005 #18 Pick (from HS)'],
+    ['Ryan Gomes', 'SF', '', 0, '2005 #50 Pick'],
+  ]),
+  ...team('MEM', '2005-06', [['Hakim Warrick', 'PF', '21', 0, '2005 #19 Pick']]),
+  ...team('PHX', '2005-06', [['Nate Robinson', 'PG', '4', 0, '2005 #21 Pick (PHX)']]),
+  ...team('DEN', '2005-06', [['Jarrett Jack', 'PG', '', 0, '2005 #22 Pick (DEN)']]),
+  ...team('SAC', '2005-06', [['Francisco García', 'SF', '', 0, '2005 #23 Pick']]),
+  ...team('HOU', '2005-06', [['Luther Head', 'SG', '4', 0, '2005 #24 Pick']]),
+  ...team('SEA', '2005-06', [['Johan Petro', 'C', '', 0, '2005 #25 Pick']]),
+  ...team('DET', '2005-06', [
+    ['Jason Maxiell', 'PF', '54', 0, '2005 #26 Pick'],
+    ['Amir Johnson', 'PF', '', 0, '2005 #56 Pick (from HS)'],
+  ]),
+  ...team('LAC', '2005-06', [['Daniel Ewing', 'PG', '', 0, '2005 #32 Pick']]),
+  ...team('PHI', '2005-06', [['Lou Williams', 'SG', '23', 0, '2005 #45 Pick (from HS)']]),
+  ...team('WAS', '2005-06', [['Andray Blatche', 'PF', '', 0, '2005 #49 Pick (from HS)']]),
+  // Drafted in 2005 but stayed overseas one more year.
+  ...team('MIL', '2006-07', [['Ersan İlyasova', 'PF', '', 0, '2005 #36 Pick (arrives from Europe)']]),
+  ...team('SEA', '2006-07', [['Mickaël Gelabale', 'SF', '', 0, '2005 #48 Pick (arrives from Spain)']]),
+];
+
+// ── 2006 NBA DRAFT CLASS (enters in 2006–07) ────────────────────────────────
+export const KOBE_DRAFTEES_2006: Player[] = [
+  ...team('TOR', '2006-07', [['Andrea Bargnani', 'PF', '7', 0, '2006 #1 Overall Pick']]),
+  ...team('CHI', '2006-07', [
+    ['LaMarcus Aldridge', 'PF', '12', 0, '2006 #2 Pick (CHI)'],
+    ['Rodney Carney', 'SF', '', 0, '2006 #16 Pick (CHI)'],
+  ]),
+  ...team('CHA', '2006-07', [['Adam Morrison', 'SF', '3', 0, '2006 #3 Pick']]),
+  ...team('POR', '2006-07', [['Tyrus Thomas', 'PF', '', 0, '2006 #4 Pick (POR)']]),
+  ...team('ATL', '2006-07', [['Shelden Williams', 'PF', '', 0, '2006 #5 Pick']]),
+  ...team('MIN', '2006-07', [
+    ['Brandon Roy', 'SG', '7', 0, '2006 #6 Pick (MIN)'],
+    ['Craig Smith', 'PF', '', 0, '2006 #36 Pick'],
+  ]),
+  ...team('BOS', '2006-07', [['Randy Foye', 'SG', '', 0, '2006 #7 Pick (BOS)']]),
+  ...team('HOU', '2006-07', [['Rudy Gay', 'SF', '22', 0, '2006 #8 Pick (HOU)']]),
+  ...team('ORL', '2006-07', [['JJ Redick', 'SG', '7', 0, '2006 #11 Pick']]),
+  ...team('PHI', '2006-07', [['Thabo Sefolosha', 'SG', '', 0, '2006 #13 Pick (PHI)']]),
+  ...team('UTA', '2006-07', [
+    ['Ronnie Brewer', 'SG', '', 0, '2006 #14 Pick'],
+    ['Paul Millsap', 'PF', '24', 0, '2006 #47 Pick'],
+  ]),
+  ...team('PHX', '2006-07', [
+    ['Rajon Rondo', 'PG', '9', 0, '2006 #21 Pick (PHX)'],
+    ['Sergio Rodríguez', 'PG', '', 0, '2006 #27 Pick (PHX)'],
+  ]),
+  ...team('NYK', '2006-07', [['Renaldo Balkman', 'SF', '', 0, '2006 #20 Pick']]),
+  ...team('NJN', '2006-07', [
+    ['Marcus Williams', 'PG', '', 0, '2006 #22 Pick'],
+    ['Josh Boone', 'PF', '', 0, '2006 #23 Pick'],
+  ]),
+  ...team('MEM', '2006-07', [['Kyle Lowry', 'PG', '', 0, '2006 #24 Pick']]),
+  ...team('LAL', '2006-07', [['Jordan Farmar', 'PG', '1', 0, '2006 #26 Pick']]),
+  ...team('CLE', '2006-07', [['Daniel Gibson', 'PG', '1', 0, '2006 #42 Pick']]),
+  ...team('DEN', '2006-07', [['Leon Powe', 'PF', '', 0, '2006 #49 Pick (DEN)']]),
+];
+
+export const KOBE_PLAYERS_DATABASE: Player[] = [
+  ...KOBE_PLAYERS,
+  ...KOBE_FREE_AGENTS,
+  ...KOBE_DRAFTEES,
+  ...KOBE_DRAFTEES_2005,
+  ...KOBE_DRAFTEES_2006,
+];
 
 export const KOBE_PLAYER_MAP: Record<string, Player> = Object.fromEntries(
   KOBE_PLAYERS_DATABASE.map((p) => [p.id, p])

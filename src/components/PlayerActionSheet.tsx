@@ -66,7 +66,7 @@ export function PlayerActionSheet({
             <HonorBadge playerId={player.id} />
           </div>
           <div className="font-mono text-xs text-slate-500 tabular-nums">
-            {player.pos} · #{player.jersey}
+            {player.pos}{player.jersey ? ` · #${player.jersey}` : ''}
           </div>
         </div>
         <div className="py-1">

@@ -361,7 +361,7 @@ export function LeagueRostersView({
                                     {rosterViewMode === 'live' && cmp?.liveMatches.get(entry.player.id) === 'starter' && (
                                       <Check className="inline w-3 h-3 mr-1 -mt-0.5 text-emerald-700" aria-label={t('Real starter')} />
                                     )}
-                                    {entry.player.pos} · #{entry.player.jersey}
+                                    {entry.player.pos}{entry.player.jersey ? ` · #${entry.player.jersey}` : ''}
                                   </span>
                                 </li>
                               ))}
@@ -567,7 +567,7 @@ export function LeagueRostersView({
                           className="hover:bg-slate-50/80 transition-colors h-11"
                         >
                           <td className="py-2 pl-4 sm:pl-5 pr-2 sm:pr-3 font-mono text-xs text-slate-500 tabular-nums">
-                            #{entry.player.jersey}
+                            {entry.player.jersey ? `#${entry.player.jersey}` : '–'}
                           </td>
                           <td className="py-2 px-2 sm:px-3 font-medium text-slate-900 whitespace-nowrap sm:whitespace-normal">
                             <PlayerNameWithHonor player={entry.player} />

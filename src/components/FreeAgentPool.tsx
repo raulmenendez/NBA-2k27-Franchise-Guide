@@ -29,7 +29,7 @@ function FreeAgentRow({
         <div className="flex items-baseline gap-2">
           <span className="font-medium text-slate-900">{entry.player.name}</span>
           <span className="font-mono text-xs text-slate-500 tabular-nums">
-            {entry.player.pos} · #{entry.player.jersey}
+            {entry.player.pos}{entry.player.jersey ? ` · #${entry.player.jersey}` : ''}
           </span>
         </div>
         <div className="text-xs text-slate-500 mt-0.5">

@@ -59,7 +59,7 @@ function isSummerDate(date: string) {
 }
 
 export function TradeCard({ trade, status, onSetDecision, onCustomizeTrade }: TradeCardProps) {
-  const { t, formatDate, seasonShort, significance, pick, tradeTitle } = usePrefs();
+  const { t, formatEventDate, seasonShort, significance, pick, tradeTitle } = usePrefs();
   const isMobile = useIsMobile();
   const [open, setOpen] = useState(!isMobile);
   const [guideExpanded, setGuideExpanded] = useState(false);
@@ -95,7 +95,7 @@ export function TradeCard({ trade, status, onSetDecision, onCustomizeTrade }: Tr
               {significance(trade.significance)}
             </span>
             <span className="font-mono tabular-nums font-medium text-slate-700">
-              {formatDate(trade.date)}
+              {formatEventDate(trade.date, trade.displayDate)}
             </span>
             <span aria-hidden="true">·</span>
             <span className="font-mono tabular-nums">{seasonShort(trade.season)}</span>
@@ -190,7 +190,7 @@ export function TradeCard({ trade, status, onSetDecision, onCustomizeTrade }: Tr
                         <li key={playerId} className="flex items-baseline justify-between gap-2 text-sm">
                           <span className="font-medium text-slate-900">{player.name}</span>
                           <span className="font-mono text-xs text-slate-500 tabular-nums shrink-0">
-                            {player.pos} · #{player.jersey}
+                            {player.pos}{player.jersey ? ` · #${player.jersey}` : ''}
                           </span>
                         </li>
                       );

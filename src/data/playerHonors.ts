@@ -14,6 +14,7 @@ const NBA_75: string[] = [
   'allen-iverson',
   'carmelo-anthony',
   'charles-barkley',
+  'chris-paul',
   'clyde-drexler',
   'david-robinson',
   'dennis-rodman',
