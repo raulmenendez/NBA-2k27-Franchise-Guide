@@ -11,12 +11,16 @@ import { useTeamLook } from '../teamLook';
 import { usePrefs } from '../i18n/PreferencesContext';
 import { buildNameIndex, compareTeam, realSeasonFor, RETIRED_LOCATION, TeamComparison, useRealRosters } from '../utils/realRosters';
 import { RealityMeter, RealMatchChip, RealRecord, RealTeamCardBody, RealTeamPanel } from './RealRosterPanels';
+import { GapHandlers, RealityGapsSheet, TeamGapsNote } from './RealityGaps';
+import { findRealityGaps, midSeasonDepartures, RealityGap } from '../utils/realityGaps';
 
 interface LeagueRostersViewProps {
   state: LeagueLedgerState;
   initialTeamId?: string;
   onInitiateTradeForPlayer: (teamId: string, playerId: string) => void;
   onJumpToTeamTrades: (teamId: string) => void;
+  onJumpToTeamSignings: (teamId: string) => void;
+  onBringToRealTeam: (playerId: string, fromTeamId: string | null, toTeamId: string) => void;
   onAddCustomPlayer: (player: Player) => void;
   onRemoveCustomPlayer: (playerId: string) => void;
   onManualRetirePlayer: (playerId: string, teamId: string) => void;
@@ -36,6 +40,8 @@ export function LeagueRostersView({
   initialTeamId,
   onInitiateTradeForPlayer,
   onJumpToTeamTrades,
+  onJumpToTeamSignings,
+  onBringToRealTeam,
   onAddCustomPlayer,
   onRemoveCustomPlayer,
   onManualRetirePlayer,
@@ -107,13 +113,37 @@ export function LeagueRostersView({
     for (const [teamId, snap] of Object.entries(liveRosters)) {
       for (const e of snap.activePlayers) locations[e.player.id] = teamId;
     }
+    const departures = midSeasonDepartures(state, liveRosters);
     for (const [teamId, snap] of Object.entries(liveRosters)) {
       const real = realTeams[teamId];
       if (!real) continue;
-      out[teamId] = compareTeam(real, new Set(snap.activePlayers.map((e) => e.player.id)), index, locations);
+      out[teamId] = compareTeam(
+        real,
+        new Set(snap.activePlayers.map((e) => e.player.id)),
+        index,
+        locations,
+        departures[teamId]
+      );
     }
     return out;
-  }, [realTeams, liveRosters, state.customPlayers]);
+  }, [realTeams, liveRosters, state]);
+
+  // What keeps your league from 100% real, and what already counts because it left mid-season
+  const realityGaps = useMemo(() => findRealityGaps(state, realComparisons), [state, realComparisons]);
+  const gapsByTeam = useMemo(() => {
+    const out: Record<string, RealityGap[]> = {};
+    for (const g of realityGaps) (out[g.teamId] ??= []).push(g);
+    return out;
+  }, [realityGaps]);
+  const leftMidSeason = useMemo(
+    () =>
+      Object.entries(realComparisons).flatMap(([teamId, c]) =>
+        c.rows.filter((r) => r.leftMidSeason).map((row) => ({ teamId, row }))
+      ),
+    [realComparisons]
+  );
+  const [gapsOpen, setGapsOpen] = useState(false);
+  const gapHandlers: GapHandlers = { onJumpToTeamTrades, onJumpToTeamSignings, onBringToRealTeam };
 
   // League-wide closeness to the real season (only players the app tracks count)
   const leagueReality = useMemo(() => {
@@ -131,8 +161,9 @@ export function LeagueRostersView({
       // Rotation already includes the starters, so starters weigh double and bench moves still count
       // Floor: 100% only when every tracked player matches
       pct: Math.floor(((starters + rotation) / (startersOf + rotationOf)) * 100),
+      pending: realityGaps.length,
     };
-  }, [realComparisons]);
+  }, [realComparisons, realityGaps]);
   const selectedSnapshot = activeRosters[selectedTeamId] ?? activeRosters['CHI'];
 
   const visibleTeams = useMemo(
@@ -250,7 +281,7 @@ export function LeagueRostersView({
         </div>
 
         {rosterViewMode !== 'baseline-2k27' && leagueReality && (
-          <RealityMeter {...leagueReality} seasonText={realSeasonText} />
+          <RealityMeter {...leagueReality} seasonText={realSeasonText} onOpenGaps={() => setGapsOpen(true)} />
         )}
       </div>
 
@@ -283,14 +314,12 @@ export function LeagueRostersView({
                         ? players.filter((p) => !p.player.isStarter)
                         : players.slice(5);
                     const cmp = rosterViewMode === 'live' ? realComparisons[team.id] : undefined;
-                    const missingStarters = cmp
-                      ? cmp.rows.filter((r) => r.isStarter && r.player && !r.onRoster)
-                      : [];
+                    const teamGaps = cmp ? gapsByTeam[team.id] ?? [] : [];
 
                     return (
                       <article
                         key={team.id}
-                        className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 flex flex-col justify-between"
+                        className={`bg-white border rounded-xl p-4 sm:p-5 flex flex-col justify-between ${teamGaps.length ? 'border-amber-700/70 ring-1 ring-amber-700/70' : 'border-slate-200'}`}
                         style={{ borderTop: `4px solid ${getLook(team.id)?.primary ?? team.primaryColor}` }}
                       >
                         <div>
@@ -311,6 +340,12 @@ export function LeagueRostersView({
                                       {rosterViewMode === 'live' && (snap?.retiredPlayers.length ?? 0) > 0
                                         ? ` · ${t('{n} retired', { n: snap?.retiredPlayers.length ?? 0 })}`
                                         : ''}
+                                      {teamGaps.length > 0 && (
+                                        <span className="font-semibold text-amber-700">
+                                          {' · '}
+                                          {teamGaps.length === 1 ? t('1 pending') : t('{n} pending', { n: teamGaps.length })}
+                                        </span>
+                                      )}
                                     </>
                                   )}
                                 </div>
@@ -361,22 +396,6 @@ export function LeagueRostersView({
                                 </li>
                               ))}
                             </ul>
-                            {rosterViewMode === 'live' && missingStarters.length > 0 && (
-                              <p className="pt-1 text-[11px] text-slate-500 leading-snug">
-                                {t('Real starters elsewhere:')}{' '}
-                                {missingStarters.map((r, i) => (
-                                  <span key={r.row[0]}>
-                                    {i > 0 && ', '}
-                                    <span className="font-medium text-red-700">{r.player?.name ?? r.row[0]}</span>
-                                    {` (${
-                                      r.liveTeamId === RETIRED_LOCATION
-                                        ? t('retired')
-                                        : r.liveTeamId ?? t('free agent')
-                                    })`}
-                                  </span>
-                                ))}
-                              </p>
-                            )}
                           </div>
 
                           {/* Bench */}
@@ -395,6 +414,7 @@ export function LeagueRostersView({
                               </p>
                             </div>
                           )}
+                          <TeamGapsNote gaps={teamGaps} handlers={gapHandlers} />
                           </>
                           )}
                         </div>
@@ -966,6 +986,16 @@ export function LeagueRostersView({
           onRetire={() => onManualRetirePlayer(actionSheetPlayer.id, selectedSnapshot.team.id)}
           onRelease={() => onReleasePlayer(actionSheetPlayer.id, selectedSnapshot.team.id)}
           onRemoveCustom={() => onRemoveCustomPlayer(actionSheetPlayer.id)}
+        />
+      )}
+
+      {gapsOpen && rosterViewMode === 'live' && (
+        <RealityGapsSheet
+          seasonText={realSeasonText}
+          gaps={realityGaps}
+          leftMidSeason={leftMidSeason}
+          handlers={gapHandlers}
+          onClose={() => setGapsOpen(false)}
         />
       )}
     </div>

@@ -6,6 +6,25 @@ import { HistoricalSigning } from '../types/nba';
  */
 export const JORDAN_SIGNINGS: HistoricalSigning[] = [
   // =========================================================================
+  // 1991-92 SEASON
+  // =========================================================================
+  {
+    id: 'j-fa-ajohnson-hou-92',
+    playerId: 'avery-johnson',
+    date: '1992-01-10',
+    displayDate: 'Jan 10, 1992',
+    season: '1991-92',
+    fromTeamId: 'SAS',
+    toTeamId: 'HOU',
+    kind: 'free-agent',
+    significance: 'Notable',
+    summary:
+      'Waived by San Antonio in December 1991, the point guard signed with Houston on January 10, 1992 and finished the season as a Rockets backup (49 games).',
+    nba2kExecutionNote:
+      'Release Avery Johnson from San Antonio, then sign him to Houston from the free-agent pool.',
+  },
+
+  // =========================================================================
   // 1993-94 SEASON
   // =========================================================================
   {

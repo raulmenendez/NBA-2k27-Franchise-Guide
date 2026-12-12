@@ -1,25 +1,26 @@
-import { ArrowLeftRight, BookOpen, Check } from 'lucide-react';
+import { ArrowLeftRight, BookOpen, Check, ChevronRight } from 'lucide-react';
 import { RosterPlayerEntry } from '../types/nba';
 import { usePrefs } from '../i18n/PreferencesContext';
 import { RealTeamSeason, RETIRED_LOCATION, TeamComparison } from '../utils/realRosters';
 
-/** "Real 4/5" pill: how many of the real starters are on the simulated roster. */
+/** "5/5 · 8/9" pill: real starters and real rotation players on the simulated roster. */
 export function RealMatchChip({ comparison, compact = false }: { comparison: TeamComparison; compact?: boolean }) {
   const { t } = usePrefs();
-  const { startersOnRoster: n, startersTracked: of } = comparison;
+  const { startersOnRoster: n, startersTracked: of, rotationOnRoster: rn, rotationTracked: rof } = comparison;
   if (of === 0) return null;
-  const tone =
-    n === of
-      ? 'bg-emerald-50 text-emerald-700'
-      : n >= of - 1
-        ? 'bg-amber-50 text-amber-700'
-        : 'bg-red-50 text-red-700';
+  const complete = n === of && rn === rof;
+  const tone = complete
+    ? 'bg-emerald-50 text-emerald-700'
+    : n >= of - 1
+      ? 'bg-amber-50 text-amber-700'
+      : 'bg-red-50 text-red-700';
   return (
     <span
-      title={t('Real starters on your roster')}
+      title={t('Real starters · real rotation on your roster')}
       className={`inline-flex items-center gap-1 px-2 h-5 rounded-full text-[11px] font-semibold tabular-nums whitespace-nowrap ${tone}`}
     >
-      {compact ? `${n}/${of}` : t('vs real {n}/{of}', { n, of })}
+      {compact ? `${n}/${of}` : `${n}/${of} · ${rn}/${rof}`}
+      {!compact && complete && <Check className="w-3 h-3" aria-label={t('Complete')} />}
     </span>
   );
 }
@@ -113,7 +114,7 @@ export function RealTeamPanel({
           ? ''
           : !cmp?.player
             ? 'bg-slate-50 text-slate-500'
-            : cmp.onRoster
+            : cmp.onRoster || cmp.leftMidSeason
               ? 'bg-emerald-50'
               : 'bg-red-50';
         return (
@@ -125,7 +126,10 @@ export function RealTeamPanel({
               <span className={`${i < 5 ? 'font-semibold' : ''} ${compare && !cmp?.player ? '' : 'text-slate-900'}`}>
                 {cmp?.player?.name ?? name}
               </span>
-              {compare && cmp?.player && !cmp.onRoster && (
+              {compare && cmp?.leftMidSeason && (
+                <span className="block sm:inline sm:ml-1.5 text-[11px] text-emerald-700">{t('left mid-season, counts')}</span>
+              )}
+              {compare && cmp?.player && !cmp.onRoster && !cmp.leftMidSeason && (
                 <span className="block sm:inline sm:ml-1.5 text-[11px] text-red-700">
                   <span className="sm:hidden">→ </span>
                   <span className="hidden sm:inline">{t('in your league: {team}', { team: '' })}</span>
@@ -167,9 +171,6 @@ export function RealTeamPanel({
         {compare && comparison && (
           <div className="flex items-center gap-2">
             <RealMatchChip comparison={comparison} />
-            <span className="text-[11px] font-mono text-slate-500 tabular-nums whitespace-nowrap">
-              {t('{n}/{of} rotation', { n: comparison.rotationOnRoster, of: comparison.rotationTracked })}
-            </span>
           </div>
         )}
       </div>
@@ -215,7 +216,7 @@ export function RealTeamPanel({
                 {realList}
               </div>
             </div>
-            {comparison.rows.some((r) => r.player && !r.onRoster) && onJumpToTeamTrades && (
+            {comparison.rows.some((r) => r.player && !r.onRoster && !r.leftMidSeason) && onJumpToTeamTrades && (
               <button
                 type="button"
                 onClick={() => onJumpToTeamTrades(teamId)}
@@ -236,6 +237,9 @@ export function RealTeamPanel({
 
 interface RealityMeterProps {
   pct: number;
+  /** Tracked real players not on their real team. */
+  pending: number;
+  onOpenGaps: () => void;
   starters: number;
   startersOf: number;
   rotation: number;
@@ -244,7 +248,7 @@ interface RealityMeterProps {
 }
 
 /** League-wide closeness of your simulated league to the real season. */
-export function RealityMeter({ pct, starters, startersOf, rotation, rotationOf, seasonText }: RealityMeterProps) {
+export function RealityMeter({ pct, pending, onOpenGaps, starters, startersOf, rotation, rotationOf, seasonText }: RealityMeterProps) {
   const { t } = usePrefs();
   const tone = pct >= 85 ? 'bg-emerald-700' : pct >= 65 ? 'bg-amber-700' : 'bg-red-700';
   const text = pct >= 85 ? 'text-emerald-700' : pct >= 65 ? 'text-amber-700' : 'text-red-700';
@@ -265,6 +269,23 @@ export function RealityMeter({ pct, starters, startersOf, rotation, rotationOf, 
         <span>{t('{n}/{of} real starters in place', { n: starters, of: startersOf })}</span>
         <span>{t('{n}/{of} rotation', { n: rotation, of: rotationOf })}</span>
       </div>
+      <button
+        type="button"
+        onClick={onOpenGaps}
+        className={`mt-2 pt-1.5 w-full flex items-center justify-between gap-2 min-h-9 border-t border-slate-100 text-xs font-semibold text-left cursor-pointer ${pending ? 'text-red-700 hover:text-red-800' : 'text-emerald-700 hover:text-emerald-800'}`}
+      >
+        <span>
+          {pending === 0
+            ? t('Every real player on his real team')
+            : pending === 1
+              ? t('1 player away from his real team')
+              : t('{n} players away from their real team', { n: pending })}
+        </span>
+        <span className="inline-flex items-center gap-0.5 whitespace-nowrap">
+          {pending ? t('See what’s missing') : t('Details')}
+          <ChevronRight className="w-3.5 h-3.5" />
+        </span>
+      </button>
     </div>
   );
 }
