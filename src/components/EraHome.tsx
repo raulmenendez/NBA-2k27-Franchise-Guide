@@ -45,7 +45,17 @@ function readSave(id: EraId): { season: string; done: number } | null {
   }
 }
 
-function EraTile({ era, current, onEnter }: { era: HomeEra; current: boolean; onEnter: (id: EraId) => void }) {
+function EraTile({
+  era,
+  current,
+  onEnter,
+  onSetup,
+}: {
+  era: HomeEra;
+  current: boolean;
+  onEnter: (id: EraId) => void;
+  onSetup: (id: EraId) => void;
+}) {
   const { t } = usePrefs();
   const status = statusOf(era);
   const locked = status === 'locked';
@@ -62,35 +72,52 @@ function EraTile({ era, current, onEnter }: { era: HomeEra; current: boolean; on
       </span>
     );
 
+  const name = t(era.name);
+
   return (
-    <button
-      type="button"
-      disabled={locked}
-      aria-disabled={locked}
-      aria-current={current ? 'true' : undefined}
-      onClick={() => era.id && onEnter(era.id)}
+    <div
       style={{ backgroundImage: `linear-gradient(150deg, ${era.from}, ${era.to})` }}
-      className={`group relative overflow-hidden rounded-2xl p-3 sm:p-4 text-left text-[#fff] min-h-[132px] sm:min-h-[200px] flex flex-col justify-between transition focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand-orange ${
-        locked ? 'grayscale-[.85] opacity-55 cursor-not-allowed' : 'cursor-pointer hover:-translate-y-0.5 hover:shadow-lg'
+      className={`group relative overflow-hidden rounded-2xl p-3 sm:p-4 text-left text-[#fff] min-h-[132px] sm:min-h-[200px] flex flex-col justify-between transition has-[>button:first-of-type:focus-visible]:outline-3 has-[>button:first-of-type:focus-visible]:outline-offset-2 has-[>button:first-of-type:focus-visible]:outline-brand-orange ${
+        locked ? 'grayscale-[.85] opacity-55' : 'hover:-translate-y-0.5 hover:shadow-lg'
       } ${current ? 'outline-3 outline-offset-2 outline-brand-orange' : ''}`}
     >
+      {/* Whole tile enters the era; the gear on top opens its Era Setup. */}
+      <button
+        type="button"
+        disabled={locked}
+        aria-disabled={locked}
+        aria-current={current ? 'true' : undefined}
+        aria-label={locked ? `${name} · ${t('Coming soon')}` : t('Enter {era}', { era: name })}
+        onClick={() => era.id && onEnter(era.id)}
+        className={`absolute inset-0 z-0 rounded-2xl focus:outline-none ${locked ? 'cursor-not-allowed' : 'cursor-pointer'}`}
+      />
       <span
         className="pointer-events-none absolute -right-5 -bottom-8 w-28 h-28 sm:w-36 sm:h-36 rounded-full border-[14px] border-[#fff]/10"
         aria-hidden="true"
       />
-      <span className="flex items-start justify-end">
-        <span className="shrink-0">
-          {badge}
-        </span>
+      <span className="pointer-events-none relative flex items-start justify-end" aria-hidden="true">
+        <span className="shrink-0">{badge}</span>
       </span>
-      <span className="relative block">
+      <span className="pointer-events-none relative block whitespace-nowrap" aria-hidden="true">
         <span className="block font-condensed text-[40px] sm:text-5xl font-extrabold leading-[0.9] tabular-nums">{era.year}</span>
-        <span className="block font-display text-[15px] sm:text-lg font-bold mt-0.5">{t(era.name)}</span>
+        <span className="block font-display text-[15px] sm:text-lg font-bold mt-0.5">{name}</span>
         <span className="block font-condensed text-[10.5px] sm:text-xs font-semibold uppercase tracking-[0.1em] opacity-75">
-          {t('Starts in {season}', { season: era.start })}
+          <span className="max-[359px]:hidden">{t('Starts in')} </span>
+          {era.start}
         </span>
       </span>
-    </button>
+      {!locked && era.id && (
+        <button
+          type="button"
+          onClick={() => onSetup(era.id as EraId)}
+          aria-label={t('Set up {era}', { era: name })}
+          title={t('Set up {era}', { era: name })}
+          className="absolute z-10 right-2 bottom-2 sm:right-3 sm:bottom-3 inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#fff]/15 border border-[#fff]/35 text-[#fff] backdrop-blur-sm hover:bg-[#fff]/30 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#fff]"
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -113,7 +140,7 @@ export function EraHome({ eraId, onEnter }: { eraId: EraId; onEnter: (id: EraId,
     : t('Your progress is saved on this device.');
 
   const tiles = HOME_ERAS.map((e) => (
-    <EraTile key={e.key} era={e} current={e.id === eraId} onEnter={(id) => onEnter(id)} />
+    <EraTile key={e.key} era={e} current={e.id === eraId} onEnter={(id) => onEnter(id)} onSetup={(id) => onEnter(id, 'timeline')} />
   ));
 
   return (
@@ -158,6 +185,11 @@ export function EraHome({ eraId, onEnter }: { eraId: EraId; onEnter: (id: EraId,
           <span>{t('{n} of {total} available', { n: available, total: HOME_ERAS.length })}</span>
         </div>
 
+        <p className="-mt-1 mb-2.5 flex items-center gap-1.5 text-xs text-slate-500">
+          <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          {t('Tap the settings icon to set up that era in 2K.')}
+        </p>
+
         {/* Phones: 2 columns */}
         <div className="grid grid-cols-2 gap-2.5 sm:hidden">{tiles}</div>
 
@@ -198,36 +230,6 @@ export function EraHome({ eraId, onEnter }: { eraId: EraId; onEnter: (id: EraId,
           {save && <span className="max-[359px]:hidden font-sans text-xs font-medium opacity-75 tabular-nums whitespace-nowrap">{save.season}</span>}
           <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={2.5} />
         </button>
-
-        {/* Before you start: each era's own setup (Era Setup tab) */}
-        <section className="mt-4 sm:mt-3.5 rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 sm:flex sm:items-center sm:gap-5">
-          <div className="flex gap-3 sm:flex-1 min-w-0">
-            <span className="shrink-0 inline-flex items-center justify-center w-10 h-10 rounded-xl bg-brand-orange/15 text-brand-orange">
-              <SlidersHorizontal className="w-5 h-5" />
-            </span>
-            <div className="min-w-0">
-              <h2 className="font-display text-base font-bold leading-tight">{t('Before you start in 2K')}</h2>
-              <p className="mt-0.5 text-[13px] leading-snug text-slate-600">
-                {t('Each era has its own setup: starting roster, MyNBA settings and gameplay sliders for every season.')}
-              </p>
-            </div>
-          </div>
-          <div className="mt-3 sm:mt-0 grid grid-cols-2 sm:flex gap-2 sm:shrink-0">
-            {HOME_ERAS.filter((e) => e.id).map((e) => (
-              <button
-                key={e.key}
-                type="button"
-                onClick={() => onEnter(e.id as EraId, 'timeline')}
-                aria-label={t('Set up {era}', { era: t(e.name) })}
-                className="inline-flex items-center justify-center gap-1.5 min-h-11 px-3 rounded-xl border border-slate-300 text-sm font-semibold text-slate-800 hover:border-slate-500 hover:bg-slate-50 cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-brand-orange"
-              >
-                <span className="sm:hidden">{t(e.name)}</span>
-                <span className="hidden sm:inline">{t('Set up {era}', { era: t(e.name) })}</span>
-                <ArrowRight className="w-4 h-4 shrink-0 text-brand-orange" strokeWidth={2.5} />
-              </button>
-            ))}
-          </div>
-        </section>
 
         <p className="mt-4 text-center text-[11px] text-slate-500">
           {t('Fan project, not affiliated with the NBA or 2K')}
