@@ -27,6 +27,7 @@ export const ES: Record<string, string> = {
   "Action": "Acción",
   "Active Season": "Temporada actual",
   "Add App": "Añadir app",
+  "Actions for {player}": "Acciones para {player}",
   "Add Custom Player": "Añadir jugador",
   "Add Player to {team}": "Añadir jugador a {team}",
   "Add to Home Screen": "Añadir a pantalla de inicio",
