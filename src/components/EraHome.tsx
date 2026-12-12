@@ -98,11 +98,12 @@ function EraTile({
       <span className="pointer-events-none relative flex items-start justify-end" aria-hidden="true">
         <span className="shrink-0">{badge}</span>
       </span>
-      <span className="pointer-events-none relative block" aria-hidden="true">
+      <span className="pointer-events-none relative block whitespace-nowrap" aria-hidden="true">
         <span className="block font-condensed text-[40px] sm:text-5xl font-extrabold leading-[0.9] tabular-nums">{era.year}</span>
         <span className="block font-display text-[15px] sm:text-lg font-bold mt-0.5">{name}</span>
         <span className="block font-condensed text-[10.5px] sm:text-xs font-semibold uppercase tracking-[0.1em] opacity-75">
-          {t('Starts in {season}', { season: era.start })}
+          <span className="max-[359px]:hidden">{t('Starts in')} </span>
+          {era.start}
         </span>
       </span>
       {!locked && era.id && (
@@ -111,9 +112,9 @@ function EraTile({
           onClick={() => onSetup(era.id as EraId)}
           aria-label={t('Set up {era}', { era: name })}
           title={t('Set up {era}', { era: name })}
-          className="absolute z-10 left-2 top-2 sm:left-3 sm:top-3 inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#fff]/15 border border-[#fff]/35 text-[#fff] backdrop-blur-sm hover:bg-[#fff]/30 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#fff]"
+          className="absolute z-10 right-2 bottom-2 sm:right-3 sm:bottom-3 inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#fff]/15 border border-[#fff]/35 text-[#fff] backdrop-blur-sm hover:bg-[#fff]/30 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#fff]"
         >
-          <SlidersHorizontal className="w-5 h-5" />
+          <SlidersHorizontal className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
         </button>
       )}
     </div>

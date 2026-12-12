@@ -12,7 +12,7 @@ export const ES: Record<string, string> = {
   "LeBron Era": "Era LeBron",
   "Steph Era": "Era Steph",
   "Modern Era": "Era Moderna",
-  "Starts in {season}": "Empieza en {season}",
+  "Starts in": "Empieza en",
   "{era} · season {season}": "{era} · temporada {season}",
   "Start with the {era}": "Empezar con la {era}",
   "{n} moves done": "{n} movimientos hechos",
