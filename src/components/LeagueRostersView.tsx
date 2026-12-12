@@ -5,6 +5,7 @@ import { Division, LeagueLedgerState, Player, RetiredPlayerEntry } from '../type
 import { computeLeagueRosters, isTeamActiveInSeason } from '../utils/rosterEngine';
 import { TeamCrest } from './TeamCrest';
 import { CrestEditor } from './CrestEditor';
+import { HonorBadge } from './HonorBadge';
 import { useTeamLook } from '../teamLook';
 import { usePrefs } from '../i18n/PreferencesContext';
 
@@ -458,7 +459,10 @@ export function LeagueRostersView({
                             #{entry.player.jersey}
                           </td>
                           <td className="py-2 px-3 font-medium text-slate-900">
-                            {entry.player.name}
+                            <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                              {entry.player.name}
+                              <HonorBadge playerId={entry.player.id} />
+                            </span>
                           </td>
                           <td className="py-2 px-3 font-mono text-xs text-slate-600">
                             {entry.player.pos}
