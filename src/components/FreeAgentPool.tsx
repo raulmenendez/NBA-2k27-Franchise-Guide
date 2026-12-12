@@ -73,7 +73,7 @@ function FreeAgentRow({
 
 /** League-wide pool of players without a team in the live league. */
 export function FreeAgentPool({ state, onSignFreeAgent }: FreeAgentPoolProps) {
-  const { t } = usePrefs();
+  const { t, seasonLabel } = usePrefs();
   const pool = useMemo(() => computeFreeAgentPool(state), [state]);
   const teams = useMemo(
     () =>
@@ -84,34 +84,41 @@ export function FreeAgentPool({ state, onSignFreeAgent }: FreeAgentPoolProps) {
   );
 
   return (
-    <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-      <div className="p-4 sm:p-6 border-b border-slate-200">
-        <h2 className="font-display text-lg font-bold text-slate-900">{t('Free-Agent Pool')}</h2>
-        <p className="mt-1 text-sm text-slate-600 max-w-2xl">
+    <div className="space-y-5">
+      <div>
+        <div className="text-xs font-medium text-slate-500 mb-1">
+          {t('{season} · Live Simulated League', { season: seasonLabel(state.activeSeason) })}
+        </div>
+        <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-slate-900 text-balance">
+          {t('Free-Agent Pool')}
+        </h1>
+        <p className="mt-1.5 text-sm text-slate-600 max-w-2xl">
           {t('Players without a team in your live league: released players and free agents who have not signed yet. Release players from Team Detail to add them here, or sign them to any team.')}
         </p>
       </div>
-      {pool.length > 0 ? (
-        <ul className="px-4 sm:px-6 divide-y divide-slate-100">
-          {pool.map((entry) => (
-            <FreeAgentRow
-              key={entry.player.id}
-              entry={entry}
-              teams={teams}
-              onSign={(teamId) => onSignFreeAgent(entry.player.id, teamId)}
-            />
-          ))}
-        </ul>
-      ) : (
-        <div className="p-10 text-center">
-          <span className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-slate-100 text-slate-500 mb-3">
-            <UserX className="w-5 h-5" />
-          </span>
-          <p className="text-sm text-slate-500 max-w-md mx-auto">
-            {t('The pool is empty. Release a player from Team Detail (Live Simulated) to make him a free agent.')}
-          </p>
-        </div>
-      )}
+      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+        {pool.length > 0 ? (
+          <ul className="px-4 sm:px-6 divide-y divide-slate-100">
+            {pool.map((entry) => (
+              <FreeAgentRow
+                key={entry.player.id}
+                entry={entry}
+                teams={teams}
+                onSign={(teamId) => onSignFreeAgent(entry.player.id, teamId)}
+              />
+            ))}
+          </ul>
+        ) : (
+          <div className="p-10 text-center">
+            <span className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-slate-100 text-slate-500 mb-3">
+              <UserX className="w-5 h-5" />
+            </span>
+            <p className="text-sm text-slate-500 max-w-md mx-auto">
+              {t('The pool is empty. Release a player from Team Detail (Live Simulated) to make him a free agent.')}
+            </p>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

@@ -2,7 +2,7 @@ import { AArrowUp, Menu, Moon, Plus, Sun, X } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { usePrefs } from '../i18n/PreferencesContext';
 
-export type ActiveTab = 'queue' | 'signings' | 'retirements' | 'rosters' | 'log' | 'timeline';
+export type ActiveTab = 'queue' | 'signings' | 'retirements' | 'rosters' | 'freeAgents' | 'log' | 'timeline';
 
 interface TopBarProps {
   activeTab: ActiveTab;
@@ -17,6 +17,7 @@ export const NAV_ITEMS: { id: ActiveTab; label: string; short: string; shortEs: 
   { id: 'signings', label: 'Signings', short: 'Signings', shortEs: 'Fichajes' },
   { id: 'retirements', label: 'Retirements', short: 'Retire', shortEs: 'Retiradas' },
   { id: 'rosters', label: 'League Rosters', short: 'Rosters', shortEs: 'Plantillas' },
+  { id: 'freeAgents', label: 'Free Agents', short: 'Free Agents', shortEs: 'Libres' },
   { id: 'log', label: 'Transaction Log', short: 'Log', shortEs: 'Registro' },
   { id: 'timeline', label: 'Era Setup', short: 'Era Setup', shortEs: 'Era' },
 ];

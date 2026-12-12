@@ -7,6 +7,7 @@ import {
   CustomTradeSeed,
 } from './components/CustomTradeModal';
 import { LeagueRostersView } from './components/LeagueRostersView';
+import { FreeAgentPool } from './components/FreeAgentPool';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PWAInstallButton } from './components/PWAInstallButton';
@@ -490,9 +491,12 @@ export default function App() {
               onRemoveCustomPlayer={handleRemoveCustomPlayer}
               onManualRetirePlayer={handleManualRetirePlayer}
               onReleasePlayer={handleReleasePlayer}
-              onSignFreeAgent={handleSignFreeAgent}
               onRestoreRetiredPlayer={handleRestoreRetiredPlayer}
             />
+          )}
+
+          {activeTab === 'freeAgents' && (
+            <FreeAgentPool state={state} onSignFreeAgent={handleSignFreeAgent} />
           )}
 
           {activeTab === 'log' && (
