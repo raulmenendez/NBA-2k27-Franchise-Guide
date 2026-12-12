@@ -5,7 +5,7 @@ export const SEASONS: { id: SeasonId; label: string; shortLabel: string; eraNote
     id: '1991-92',
     label: '1991–92 Season (Start)',
     shortLabel: '1991–92',
-    eraNote: 'NBA 2K27 Jordan Era Opening Night (Nov 1991): Bird on Boston, Magic on LAL, Barkley on Philly; Bulls chase repeat through Hopson/Hansen, Bailey/Corbin, and deadline deals.',
+    eraNote: 'NBA 2K Jordan Era Opening Night (Nov 1991): Bird on Boston, Magic on LAL, Barkley on Philly; Bulls chase repeat through Hopson/Hansen, Bailey/Corbin, and deadline deals.',
   },
   {
     id: '1992-offseason',

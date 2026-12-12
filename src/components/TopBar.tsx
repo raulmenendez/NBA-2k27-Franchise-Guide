@@ -164,7 +164,7 @@ export function TopBar({
             <img src={iconUrl} alt="" className="w-8 h-8 lg:w-9 lg:h-9 rounded-lg shrink-0" />
             <span className="min-w-0 leading-none">
               <span className="block font-condensed text-[11px] font-semibold tracking-[0.18em] uppercase text-brand-orange">
-                NBA 2K27
+                NBA 2K Eras
               </span>
               <span className="block font-display text-[15px] sm:text-lg font-bold tracking-tight truncate">
                 Franchise Guide

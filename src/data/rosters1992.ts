@@ -1,6 +1,6 @@
 import { Player } from '../types/nba';
 
-// Complete NBA 2K27 Jordan Era Starting Rosters (1991-92 Season) for all 27 teams
+// Complete NBA 2K Jordan Era Starting Rosters (1991-92 Season) for all 27 teams
 // (Authentic Starting 5 + Key Bench Rotation) plus 1992-2001 Draft Classes.
 
 /** Players who start in the free-agent pool for the Jordan Era (not on any Opening Night roster). */

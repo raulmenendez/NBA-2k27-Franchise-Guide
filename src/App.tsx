@@ -414,7 +414,7 @@ export default function App() {
     setState(defaultState());
     setSelectedTeamFilter('ALL');
     setResetConfirmOpen(false);
-    setToastMessage(t('Reset all decisions back to untouched 2K27 {start} rosters.', { start: ERA.startLabel }));
+    setToastMessage(t('Reset all decisions back to untouched 2K {start} rosters.', { start: ERA.startLabel }));
   };
 
   return (
@@ -463,7 +463,7 @@ export default function App() {
                   {t('Install as Mobile App')}
                 </div>
                 <div className="text-[11px] text-slate-500 truncate">
-                  {t('Works offline next to NBA 2K27')}
+                  {t('Works offline next to NBA 2K')}
                 </div>
               </div>
               <div className="flex items-center gap-2 shrink-0">
@@ -579,10 +579,10 @@ export default function App() {
               id="reset-dialog-title"
               className="font-display text-lg font-bold text-slate-900"
             >
-              {t('Reset to 2K27 Starting Baseline?')}
+              {t('Reset to 2K Starting Baseline?')}
             </h2>
             <p className="text-sm text-slate-600 leading-relaxed">
-              {t('This clears all executed, skipped, custom trade, and retirement decisions and restores every franchise to its untouched {start} 2K27 {era} starting roster.', { start: ERA.startLabel, era: t(ERA.name) })}
+              {t('This clears all executed, skipped, custom trade, and retirement decisions and restores every franchise to its untouched {start} 2K {era} starting roster.', { start: ERA.startLabel, era: t(ERA.name) })}
             </p>
             <div className="flex items-center justify-end gap-3 pt-2">
               <button

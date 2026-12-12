@@ -65,7 +65,7 @@ export function DossierDocument() {
     <article className="dossier text-slate-800 leading-relaxed">
       <header className="border-b-4 border-red-700 pb-3">
         <div className="text-xs font-medium text-slate-500">
-          {t('NBA 2K27 MyNBA {era} Blueprint', { era: t(ERA.name) })}
+          {t('NBA 2K MyNBA {era} Blueprint', { era: t(ERA.name) })}
         </div>
         <h1 className="font-display text-2xl font-bold text-slate-900">
           {t('Master Setup & Simulation Dossier ({range})', range)}
@@ -171,7 +171,7 @@ export function DossierDocument() {
       <ul className="mt-2 space-y-1 text-xs">
         <li>
           <strong>{t('Locked Starting Baseline:')}</strong>{' '}
-          <Rich text={t('Retiring players only updates your **Live Simulated** rosters; your **2K27 Start ({start})** baseline remains untouched.', { start: ERA.startLabel })} />
+          <Rich text={t('Retiring players only updates your **Live Simulated** rosters; your **2K Start ({start})** baseline remains untouched.', { start: ERA.startLabel })} />
         </li>
         <li>
           <strong>{t(g.extraNote.label)}</strong> {t(g.extraNote.body)}

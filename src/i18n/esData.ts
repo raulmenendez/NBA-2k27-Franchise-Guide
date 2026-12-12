@@ -3,7 +3,7 @@ import { SeasonId } from '../types/nba';
 /** Spanish (Spain) era notes for each season header. */
 export const ERA_NOTES_ES: Record<SeasonId, string> = {
   '1991-92':
-    'Noche inaugural de la Era Jordan en NBA 2K27 (nov. 1991): Bird en Boston, Magic en los Lakers y Barkley en Filadelfia. Los Bulls buscan repetir anillo con Hopson/Hansen, Bailey/Corbin y los movimientos del cierre de mercado.',
+    'Noche inaugural de la Era Jordan en NBA 2K (nov. 1991): Bird en Boston, Magic en los Lakers y Barkley en Filadelfia. Los Bulls buscan repetir anillo con Hopson/Hansen, Bailey/Corbin y los movimientos del cierre de mercado.',
   '1992-offseason':
     'Gran revolución del verano de 1992: Barkley a Phoenix, el traspaso a tres bandas de Mark Jackson, Blackman a los Knicks, Blaylock a Atlanta y Salley a Miami.',
   '1992-93': 'Los Bulls van a por su primer three-peat; Sam Perkins llega a Seattle en el cierre de mercado.',
@@ -21,7 +21,7 @@ export const ERA_NOTES_ES: Record<SeasonId, string> = {
   '2001-02':
     'Intercambio Kidd/Marbury, Bibby a los Kings, traspasos en el draft de Gasol y Brand, y el cambio Artest/Jalen Rose al cierre de mercado.',
   '2003-04':
-    'Noche inaugural de la Era Kobe en NBA 2K27 (oct. 2003): Shaq, Kobe, Malone y Payton forman el superequipo de los Lakers mientras debutan LeBron, Carmelo, Bosh y Wade. Marbury vuelve a casa con los Knicks y Rasheed Wallace llega a Detroit para ganar el anillo.',
+    'Noche inaugural de la Era Kobe en NBA 2K (oct. 2003): Shaq, Kobe, Malone y Payton forman el superequipo de los Lakers mientras debutan LeBron, Carmelo, Bosh y Wade. Marbury vuelve a casa con los Knicks y Rasheed Wallace llega a Detroit para ganar el anillo.',
   '2004-05':
     'Shaq a Miami, T-Mac por Francis, la expansión de los Charlotte Bobcats, Vince Carter a New Jersey y Webber a Filadelfia; Nash gana el MVP en Phoenix.',
   '2005-06':

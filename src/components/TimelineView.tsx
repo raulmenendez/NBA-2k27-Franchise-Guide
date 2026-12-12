@@ -190,7 +190,7 @@ export function TimelineView({ state, onJumpToSeasonQueue }: TimelineViewProps) 
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
             <div className="text-xs font-medium text-slate-500 mb-1">
-              {t('NBA 2K27 MyNBA {era} Blueprint', { era: t(ERA.name) })}
+              {t('NBA 2K MyNBA {era} Blueprint', { era: t(ERA.name) })}
             </div>
             <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-slate-900 text-balance">
               {t('Era Setup & Simulation Guide ({range})', range)}
@@ -349,7 +349,7 @@ export function TimelineView({ state, onJumpToSeasonQueue }: TimelineViewProps) 
 
           <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-6 space-y-5">
             <p className="text-xs text-slate-600 max-w-3xl leading-relaxed">
-              {t('Tune these NBA 2K27 gameplay and simulation sliders at the start of each season so 3-point attempts, game speed/rhythm, pace, foul calls, and defense reflect real NBA history.')}
+              {t('Tune these NBA 2K gameplay and simulation sliders at the start of each season so 3-point attempts, game speed/rhythm, pace, foul calls, and defense reflect real NBA history.')}
             </p>
 
             <div className="flex gap-3 rounded-lg border border-red-200 bg-red-50 p-3 sm:p-4">
@@ -441,7 +441,7 @@ export function TimelineView({ state, onJumpToSeasonQueue }: TimelineViewProps) 
                 <thead>
                   <tr className="border-b border-slate-200 text-[11px] font-semibold text-slate-500 tracking-wide uppercase">
                     <th className="py-2 pr-3 whitespace-nowrap">{t('Area')}</th>
-                    <th className="py-2 px-3 whitespace-nowrap">{t('2K27 Slider')}</th>
+                    <th className="py-2 px-3 whitespace-nowrap">{t('2K Slider')}</th>
                     <th className="py-2 px-3 whitespace-nowrap">{t('Recommended')}</th>
                     <th className="py-2 pl-3">{t('Why / Simulation Impact')}</th>
                   </tr>
@@ -497,7 +497,7 @@ export function TimelineView({ state, onJumpToSeasonQueue }: TimelineViewProps) 
               <StepBlock step={t('Step 1 · Historical Queue')} title={t('Follow Real-Life Departures')}>
                 <Rich text={t(g.retireStep1)} />
               </StepBlock>
-              <StepBlock step={t('Step 2 · Sync 2K27 Offseasons')} title={t('Force or Delay CPU Retirements')}>
+              <StepBlock step={t('Step 2 · Sync 2K Offseasons')} title={t('Force or Delay CPU Retirements')}>
                 <Rich text={t(g.retireStep2)} />
               </StepBlock>
               <StepBlock step={t('Step 3 · Manual Retire & Comebacks')} title={t('Retire or Restore Any Player')}>
@@ -508,7 +508,7 @@ export function TimelineView({ state, onJumpToSeasonQueue }: TimelineViewProps) 
             <div className="mt-5 pt-4 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-slate-600">
               <div>
                 <span className="font-semibold text-slate-800">{t('Locked Starting Baseline:')}</span>{' '}
-                <Rich text={t('Retiring players only updates your **Live Simulated** rosters; your **2K27 Start ({start})** baseline remains untouched.', { start: ERA.startLabel })} />
+                <Rich text={t('Retiring players only updates your **Live Simulated** rosters; your **2K Start ({start})** baseline remains untouched.', { start: ERA.startLabel })} />
               </div>
               <div>
                 <span className="font-semibold text-slate-800">{t(g.extraNote.label)}</span>{' '}

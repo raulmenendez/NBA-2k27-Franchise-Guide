@@ -15,7 +15,7 @@ export type SeasonId =
   | '1999-00'
   | '2000-01'
   | '2001-02'
-  // Kobe Era (NBA 2K27 MyNBA Eras: 2003–2010)
+  // Kobe Era (NBA 2K MyNBA Eras: 2003–2010)
   | '2003-04'
   | '2004-05'
   | '2005-06'
@@ -46,8 +46,8 @@ export interface Player {
   name: string;
   pos: 'PG' | 'SG' | 'SF' | 'PF' | 'C';
   jersey: string;
-  originTeamId: string; // 1991-92 2K27 starting team or later draft/expansion team
-  entrySeason: SeasonId; // '1991-92' for 2K27 Jordan Era start, later for draftees
+  originTeamId: string; // 1991-92 2K starting team or later draft/expansion team
+  entrySeason: SeasonId; // '1991-92' for 2K Jordan Era start, later for draftees
   isStarter?: boolean; // True for authentic 1991-92 starting 5
   missingInDefault2K?: boolean; // True for Barkley & Reggie Miller (no default likeness rights)
   roleNote?: string;

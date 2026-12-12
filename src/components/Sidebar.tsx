@@ -238,7 +238,7 @@ export function Sidebar({
           <ThemeToggle tone="light" />
         </div>
         <div className="text-xs text-slate-500 mb-2">
-          {t('2K27 {start} Base Rosters stay locked. Auto-saved offline.', { start: ERA.startLabel })}
+          {t('2K {start} Base Rosters stay locked. Auto-saved offline.', { start: ERA.startLabel })}
         </div>
         <PWAInstallButton variant="full" />
         <div className="grid grid-cols-2 gap-2">
@@ -272,7 +272,7 @@ export function Sidebar({
           className="w-full inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-md border border-slate-200 bg-white hover:bg-red-50 hover:border-red-200 hover:text-red-700 text-xs font-medium text-slate-600 transition-colors whitespace-nowrap cursor-pointer"
         >
           <RotateCcw className="w-3.5 h-3.5" />
-          <span>{t('Reset to 2K27 Start')}</span>
+          <span>{t('Reset to 2K Start')}</span>
         </button>
       </div>
     </div>
