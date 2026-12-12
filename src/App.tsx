@@ -10,6 +10,7 @@ import { LeagueRostersView } from './components/LeagueRostersView';
 import { FreeAgentPool } from './components/FreeAgentPool';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import { UpdatePrompt } from './components/UpdatePrompt';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { RetirementQueueView } from './components/RetirementQueueView';
 import { SigningQueueView } from './components/SigningQueueView';
@@ -607,6 +608,7 @@ export default function App() {
 
       {/* Offline Connectivity Banner */}
       <OfflineIndicator />
+      <UpdatePrompt />
 
       {/* Subtle Action Feedback Toast */}
       {toastMessage && (

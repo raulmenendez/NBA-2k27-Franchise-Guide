@@ -1,10 +1,10 @@
 import {createRoot} from 'react-dom/client';
-import {registerSW} from 'virtual:pwa-register';
+import { initPwaUpdates } from './pwaUpdate';
 import { EraRoot } from './EraRoot';
 import './index.css';
 import { PreferencesProvider } from './i18n/PreferencesContext';
 
-registerSW({immediate: true});
+initPwaUpdates();
 
 createRoot(document.getElementById('root')!).render(
   <PreferencesProvider>
