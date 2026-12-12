@@ -54,15 +54,15 @@ export function LeagueRostersView({
     initialTeamId && initialTeamId !== 'ALL' ? initialTeamId : 'CHI'
   );
   const [rosterViewMode, setRosterViewMode] = useState<'baseline-2k27' | 'live' | 'real'>(
-    // Past the starting season, open on the real roster of the season you're in
-    state.activeSeason === ERA.startSeason ? 'baseline-2k27' : 'real'
+    // Always open on your live league, which shows the % vs the real NBA (2K Start and Real are reference)
+    'live'
   );
-  // Moving through the season switcher jumps to that season's real rosters
+  // Moving through the season switcher goes back to your live league
   const lastSeason = useRef(state.activeSeason);
   useEffect(() => {
     if (lastSeason.current === state.activeSeason) return;
     lastSeason.current = state.activeSeason;
-    setRosterViewMode('real');
+    setRosterViewMode('live');
   }, [state.activeSeason]);
   const [layoutMode, setLayoutMode] = useState<'all-teams' | 'single-team'>(
     'all-teams'
@@ -123,7 +123,15 @@ export function LeagueRostersView({
     const rotation = all.reduce((n, c) => n + c.rotationOnRoster, 0);
     const rotationOf = all.reduce((n, c) => n + c.rotationTracked, 0);
     if (!startersOf) return null;
-    return { starters, startersOf, rotation, rotationOf, pct: Math.round((starters / startersOf) * 100) };
+    return {
+      starters,
+      startersOf,
+      rotation,
+      rotationOf,
+      // Rotation already includes the starters, so starters weigh double and bench moves still count
+      // Floor: 100% only when every tracked player matches
+      pct: Math.floor(((starters + rotation) / (startersOf + rotationOf)) * 100),
+    };
   }, [realComparisons]);
   const selectedSnapshot = activeRosters[selectedTeamId] ?? activeRosters['CHI'];
 
